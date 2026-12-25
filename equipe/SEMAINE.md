@@ -3,8 +3,9 @@
 Une fois par semaine, une séance s'ouvre toute seule, améliore **une** chose que le joueur verra, la vérifie et la publie. Mieux vaut une petite
 amélioration sûre qu'une grande à moitié finie. Compter deux heures, trois au plus : le joueur a besoin du reste de son forfait.
 
-**La séance s'arrête dès que tu termines ton message** : tout se fait au premier plan, avec des commandes de moins de 10 minutes. Enregistre
-souvent ton travail sur la branche `semaine` (`git push origin HEAD:semaine`). Ne pose pas de question : personne ne répondra.
+**La séance s'arrête dès que tu termines ton message** : commandes et agents se lancent au premier plan, avec des commandes de moins de
+10 minutes. Enregistre souvent ton travail sur la branche `semaine` (`git push origin HEAD:semaine`). Ne pose pas de question : personne ne
+répondra. Si une partie du travail est bloquée, publie ce qui est prêt et dis ce qui ne l'est pas.
 
 ## 1. Se mettre au travail
 1. `git fetch origin main semaine`, puis `git log origin/main..origin/semaine`. S'il y a quelque chose, le passage précédent a été coupé : lis la
@@ -14,7 +15,8 @@ souvent ton travail sur la branche `semaine` (`git push origin HEAD:semaine`). N
 
 ## 2. Choisir
 - Prends le domaine qui a été travaillé il y a le plus longtemps (voir le journal), dans la liste de `.claude/agents/`.
-- Lance l'agent de ce domaine, **un seul à la fois, au premier plan**, avec ce que tu attends de lui : regarder l'état actuel, choisir le défaut
+- Lance l'agent de ce domaine, **un seul à la fois, au premier plan** (s'il n'est pas dans ta liste d'agents, un agent général à qui tu donnes
+  sa fiche), avec ce que tu attends de lui : regarder l'état actuel, choisir le défaut
   le plus visible ou l'idée la plus utile de `IDEES.md`, le corriger, le prouver par des images et un essai. Il travaille dans ce dossier.
 - Tu juges : regarde toi-même les images avant et après. Si ce n'est pas nettement mieux, ne publie pas.
 
