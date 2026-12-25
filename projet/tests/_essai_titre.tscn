@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://tests/_essai_titre.gd" id="1"]
 
-[node name="V" type="Control"]
+[node name="V" type="Control" unique_id=257156027]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

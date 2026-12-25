@@ -1,4 +1,4 @@
 [gd_scene load_steps=2 format=3]
 [ext_resource type="Script" path="res://tests/epreuves.gd" id="1"]
-[node name="Epreuves" type="Node"]
+[node name="Epreuves" type="Node" unique_id=1274545164]
 script = ExtResource("1")

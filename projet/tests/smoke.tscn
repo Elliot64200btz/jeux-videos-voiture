@@ -2,6 +2,6 @@
 
 [ext_resource type="Script" path="res://tests/smoke.gd" id="1"]
 
-[node name="Smoke" type="Node"]
+[node name="Smoke" type="Node" unique_id=445529764]
 process_mode = 3
 script = ExtResource("1")

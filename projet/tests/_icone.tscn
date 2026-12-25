@@ -2,6 +2,6 @@
 
 [ext_resource type="Script" path="res://tests/_icone.gd" id="1"]
 
-[node name="Icone" type="Node"]
+[node name="Icone" type="Node" unique_id=1411449261]
 process_mode = 3
 script = ExtResource("1")

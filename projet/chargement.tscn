@@ -2,5 +2,5 @@
 
 [ext_resource type="Script" path="res://scripts/chargement.gd" id="1"]
 
-[node name="Chargement" type="CanvasLayer"]
+[node name="Chargement" type="CanvasLayer" unique_id=406374958]
 script = ExtResource("1")

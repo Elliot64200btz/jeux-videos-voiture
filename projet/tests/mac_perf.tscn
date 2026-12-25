@@ -2,5 +2,5 @@
 
 [ext_resource type="Script" path="res://tests/mac_perf.gd" id="1"]
 
-[node name="MacPerf" type="Node"]
+[node name="MacPerf" type="Node" unique_id=229710599]
 script = ExtResource("1")

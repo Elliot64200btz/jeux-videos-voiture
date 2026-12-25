@@ -2,6 +2,6 @@
 
 [ext_resource type="Script" path="res://tests/_amis_vue.gd" id="1"]
 
-[node name="AmisVue" type="Node"]
+[node name="AmisVue" type="Node" unique_id=126879563]
 process_mode = 3
 script = ExtResource("1")

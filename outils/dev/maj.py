@@ -12,7 +12,7 @@ Le dossier mises_a_jour/ contient :
 
 Une mise à jour légère s'ouvre après le démarrage du moteur. Elle ne peut donc pas changer les réglages de project.godot, ni ajouter
 ou déplacer un « class_name », ni toucher à depart.gd : prepare le vérifie. Un nouveau script s'utilise avec « preload »."""
-import hashlib, json, os, re, shutil, struct, subprocess, sys
+import hashlib, json, os, re, shutil, struct, subprocess, sys, zlib
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 JEU = os.path.dirname(os.path.dirname(ICI))
@@ -79,7 +79,29 @@ def empreinte(chemin):
 
 # --- Le jeu tel qu'il est ici --------------------------------------------------------------------------
 
+def numerote():
+    """Donne un numéro fixe aux noeuds des scènes qui n'en ont pas. Sinon le moteur en tire un au hasard à chaque fabrication : deux
+    machines n'obtiennent jamais les mêmes fichiers, et « essai » croit qu'il en manque."""
+    for dossier, sous, noms in os.walk(PROJET):
+        sous[:] = [d for d in sous if d != ".godot"]
+        for nom in noms:
+            if not nom.endswith(".tscn"):
+                continue
+            chemin = os.path.join(dossier, nom)
+            texte = open(chemin, encoding="utf-8").read()
+            cle = os.path.relpath(chemin, PROJET).replace(os.sep, "/")
+            def pose(m):
+                if "unique_id=" in m[1]:
+                    return m[0]
+                return "[node %s unique_id=%d]" % (m[1], 1 + zlib.crc32((cle + "/" + m[1]).encode("utf-8")) % 0x7FFFFFFE)
+            neuf = re.sub(r"^\[node (.*)\]$", pose, texte, flags=re.M)
+            if neuf != texte:
+                with open(chemin, "w", encoding="utf-8") as f:
+                    f.write(neuf)
+
+
 def exporte(sortie):
+    numerote()
     maison = os.path.join(ATELIER, "home_exp")
     os.makedirs(maison, exist_ok=True)
     env = dict(os.environ, HOME=maison, XDG_DATA_HOME=maison, XDG_CONFIG_HOME=maison)

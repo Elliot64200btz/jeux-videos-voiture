@@ -2,6 +2,6 @@
 
 [ext_resource type="Script" path="res://tests/amis_epreuve.gd" id="1"]
 
-[node name="AmisEpreuve" type="Node"]
+[node name="AmisEpreuve" type="Node" unique_id=1683168289]
 process_mode = 3
 script = ExtResource("1")

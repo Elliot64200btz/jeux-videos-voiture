@@ -70,6 +70,8 @@ Un joueur ouvre la partie et relaie tout ; pas de serveur. Chacun calcule sa voi
 - `_garage_studio.tscn -- <dossier> jour nuit` : le garage seul, 18 photos et leur coût en moins d'une minute. Un bon modèle de « studio ».
 - `file.sh photo|calcul|lourd <commande>` : la file d'attente. `planche.py` : plusieurs images en une. `lit_pck.py` : le contenu d'un paquet.
 - `projet/tests/` : un nom qui commence par « _ » est une scène de photo ou de mesure et ne part pas avec le jeu.
+- Les scènes (`.tscn`) portent un `unique_id` : `maj.py` l'écrit tout seul s'il manque. Il faut l'enregistrer avec le reste, pour que deux
+  machines fabriquent exactement les mêmes fichiers.
 
 ## Modèles
 `outils/dev/atelier.sh modeles` télécharge ce qu'il faut (Blender, MakeHuman, mouvements CMU, écorces) dans `$ATELIER/{mh,cmu,amb}`.
