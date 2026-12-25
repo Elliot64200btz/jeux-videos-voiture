@@ -38,10 +38,11 @@ répondra. Si une partie du travail est bloquée, publie ce qui est prêt et dis
 2. `LISEZMOI.md` : une ligne ou deux dans « Les mises à jour ». `python3 outils/dev/plan.py` si des scripts ont changé.
 3. `python3 outils/dev/maj.py prepare "Première nouveauté" "Deuxième"` : une à trois phrases courtes, que le joueur lira avant d'installer.
    S'il refuse, corrige ce qu'il indique. Vise moins de 20 Mo : ces fichiers restent pour toujours dans l'historique.
-4. `python3 outils/dev/maj.py essai`, puis `outils/dev/tout_pack.sh <dossier indiqué>` : le jeu exactement comme chez un joueur. **0 échec,
-   sinon on n'envoie rien.**
-5. Écris l'entrée du journal, mets `IDEES.md` à jour, enregistre tout **en un seul envoi** sur `main` et pousse : c'est en ligne, les joueurs
-   verront la carte « Mise à jour » à l'accueil.
+4. `python3 outils/dev/maj.py essai`, puis `outils/dev/tout_pack.sh <dossier indiqué>` : le jeu exactement comme chez un joueur. Ensuite
+   `outils/dev/suivante.sh` : le vrai jeu, affiché, doit recevoir et ouvrir la mise à jour d'après. Une version qui ne sait plus se mettre à
+   jour ne peut plus être réparée à distance. **0 échec aux deux, sinon on n'envoie rien.**
+5. Écris l'entrée du journal, mets `IDEES.md` à jour, enregistre tout **en un seul envoi** sur `main` et pousse : c'est en ligne. Le jeu des
+   joueurs la prend tout seul (au-delà de 30 Mo, il demande) et l'ouvre au lancement suivant : raison de plus pour ne rien envoyer de douteux.
 6. `outils/dev/enligne.sh` télécharge la mise à jour depuis GitHub comme le ferait un joueur (GitHub met jusqu'à 5 minutes à la montrer).
    S'il échoue : `git revert` de cet envoi, pousse, et dis-le.
 
@@ -52,8 +53,8 @@ Pour retirer une mise à jour déjà publiée : `git revert` de son envoi, puis 
   fini sur `main`.
 - Après une publication, ramène la branche au point de `main` : `git push --force-with-lease origin main:semaine` (la supprimer est refusé dans
   le cloud, sans message clair). `outils/dev/reprise.sh` doit répondre « RIEN EN ATTENTE ».
-- Dernier message : en français simple, cinq lignes au plus. Ce qui change dans le jeu, comment l'avoir (ouvrir le jeu, cliquer sur
-  « Installer » à droite de l'accueil), ce qui n'a pas pu être vérifié. Pas de jargon, pas de nom de fichier.
+- Dernier message : en français simple, cinq lignes au plus. Ce qui change dans le jeu, comment l'avoir (ouvrir le jeu, le
+  fermer, le rouvrir : elle s'installe toute seule), ce qui n'a pas pu être vérifié. Pas de jargon, pas de nom de fichier.
 
 ## Quand une mise à jour légère ne suffit plus
 Nouveau réglage du moteur, plus de 95 Mo, ou plus de 15 mises à jour empilées : note-le dans `IDEES.md` sous « Avec une installation complète ».

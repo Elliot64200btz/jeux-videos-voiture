@@ -1,5 +1,5 @@
 extends Node
-## Photos de l'accueil avec une mise à jour : proposée, en cours, prête, ratée, écartée. _accueil.tscn -- <dossier>
+## Photos de l'accueil avec une mise à jour : proposée, en cours, prête, ratée, écartée, puis ce qu'elle a apporté. _accueil.tscn -- <dossier>
 
 const NEWS := ["Le garage de Marcel est enfin rempli : établis, pneus, bidons et vieilles affiches", "Les phares éclairent mieux la route sous la pluie", "La boîte de vitesses ne craque plus en marche arrière"]
 
@@ -27,6 +27,15 @@ func _ready() -> void:
 	updater.state = Updater.NOTHING
 	updater.changed.emit()
 	await _photo(folder, "6_ecartee")
+	Depart.dropped = ""
+	Depart.fresh = true
+	DirAccess.make_dir_recursive_absolute(Depart.UPDATES)
+	var list := ConfigFile.new()
+	list.set_value("maj", "nouveau", {"version": Depart.version, "lignes": PackedStringArray(NEWS)})
+	list.save(Depart.LIST)
+	updater.changed.emit()
+	await _photo(folder, "7_nouveau")
+	DirAccess.remove_absolute(Depart.LIST)
 	get_tree().quit()
 
 

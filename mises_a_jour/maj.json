@@ -18,6 +18,15 @@
     "Le garage de Marcel est rempli comme un vrai : étagères de pièces, pneus, compresseur, fûts, outils au mur.",
     "Des affiches et des plaques anciennes, et un sol taché d'huile et de traces de pneus."
    ]
+  },
+  {
+   "version": "0.5.4",
+   "taille": 102796,
+   "sha256": "5a2e7f932396c7bc07a4fe8c936313d60c77bd35ad42d2c3688d6ef484e0d17e",
+   "nouveau": [
+    "Le jeu installe maintenant ses mises à jour tout seul : tu n'as plus rien à faire.",
+    "Après chaque mise à jour, l'accueil te rappelle ce qui est nouveau."
+   ]
   }
  ]
 }

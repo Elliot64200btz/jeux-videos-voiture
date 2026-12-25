@@ -16,7 +16,8 @@ JOUER AVEC UN AMI
 Vous devez avoir la même version du jeu.
 
 LES MISES À JOUR
-Quand il y en a une, une carte apparaît à droite de l'accueil. Clique sur « Installer », puis relance le jeu.
+Le jeu les télécharge tout seul pendant que tu joues et les ouvre au lancement suivant. Pour qu'il te demande d'abord : menu pause,
+« Mises à jour ».
 Le jeu regarde sur GitHub s'il y a du nouveau et n'envoie rien sur toi.
 
 TOUCHES (clavier français)

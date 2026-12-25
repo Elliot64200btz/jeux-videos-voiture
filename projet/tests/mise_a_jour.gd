@@ -1,5 +1,5 @@
 extends Node
-## Les mises à jour : proposées, refusées si elles arrivent abîmées, rangées, puis ouvertes au lancement suivant.
+## Les mises à jour : proposées ou prises toutes seules, refusées si elles arrivent abîmées, rangées, puis ouvertes au lancement suivant.
 ## Sans argument : la liste et le téléchargement, avec un petit serveur d'essai.
 ## « ouvre <version> <nombre> [écartée] » : ce que Depart a ouvert à ce lancement. « ferme » : quitte avant l'accueil, comme une panne.
 ## « adresse <http…> » : lit la vraie liste publiée.
@@ -12,7 +12,7 @@ var server: Server
 
 class Server extends Node:
 	var files := {}
-	var cut := false                     # coupe la connexion au milieu du fichier
+	var cut := false                     # coupe la connexion au milieu d'un paquet
 	var port := 0
 	var _tcp := TCPServer.new()
 	var _open: Array[Array] = []
@@ -39,7 +39,7 @@ class Server extends Node:
 		if files.has(path):
 			var body: PackedByteArray = files[path]
 			peer.put_data(("HTTP/1.1 200 OK\r\nContent-Length: %d\r\nConnection: close\r\n\r\n" % body.size()).to_utf8_buffer())
-			peer.put_data(body.slice(0, floori(body.size() * 0.5)) if cut else body)
+			peer.put_data(body.slice(0, floori(body.size() * 0.5)) if cut and path.ends_with(".pck") else body)
 		else:
 			peer.put_data("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_utf8_buffer())
 		peer.disconnect_from_host()
@@ -88,8 +88,12 @@ func _until(u: Updater, states: Array, seconds := 8.0) -> bool:
 	return states.has(u.state)
 
 
-func _pause(seconds: float) -> void:
-	await get_tree().create_timer(seconds).timeout
+## Attend que la liste ait été lue : « rien à installer » ne veut rien dire avant.
+func _heard(u: Updater, seconds := 8.0) -> bool:
+	var end := Time.get_ticks_msec() + seconds * 1000.0
+	while not u.heard and Time.get_ticks_msec() < end:
+		await get_tree().process_frame
+	return u.heard
 
 
 ## Une vraie liste, sur Internet.
@@ -124,21 +128,25 @@ func _downloads() -> void:
 	print("--- listes vides ou trafiquées")
 	var u := _new()
 	u.check()
-	await _pause(0.6)
-	check("pas de liste", u.state == Updater.NOTHING)
+	check("pas de liste", await _heard(u) and u.state == Updater.NOTHING)
 	var good := "a".repeat(64)
 	for case: Array in [["vide", []], ["chemin caché dans la version", [{"version": "../../x", "sha256": good}]], ["empreinte trop courte", [{"version": "9.9.9", "sha256": "abc"}]],
 			["pas un objet", ["bonjour", 3, null]], ["empreinte qui remonte de dossier", [{"version": "9.9.9", "sha256": "../" + "a".repeat(61)}]]]:
 		_list(case[1])
 		u = _new()
 		u.check()
-		await _pause(0.3)
-		check(case[0], u.state == Updater.NOTHING)
+		check(case[0], await _heard(u) and u.state == Updater.NOTHING)
 	server.files["maj.json"] = "{ ceci n'est pas une liste".to_utf8_buffer()
 	u = _new()
 	u.check()
-	await _pause(0.3)
-	check("texte illisible", u.state == Updater.NOTHING)
+	check("texte illisible", await _heard(u) and u.state == Updater.NOTHING)
+
+	print("--- un chargement plus long que le délai de réponse")
+	_list([{"version": "9.9.9", "sha256": good, "taille": 10}])
+	u = _new()
+	u.check()
+	OS.delay_msec(13000)                 # la première image, celle où le monde se construit
+	check("la question part quand même", await _until(u, [Updater.OFFER]) and u.latest == "9.9.9")
 
 	print("--- un autre programme")
 	_list([], "9.0.0")
@@ -148,8 +156,7 @@ func _downloads() -> void:
 	_list([{"version": "9.9.9", "sha256": good}], "0.0.1")
 	u = _new()
 	u.check()
-	await _pause(0.3)
-	check("plus ancien : rien", u.state == Updater.NOTHING)
+	check("plus ancien : rien", await _heard(u) and u.state == Updater.NOTHING)
 
 	print("--- deux mises à jour à télécharger")
 	var one := PackedByteArray()
@@ -189,8 +196,7 @@ func _downloads() -> void:
 	stored.save(Depart.LIST)
 	u = _new()
 	u.check()
-	await _pause(0.3)
-	check("pas proposée de nouveau", u.state == Updater.NOTHING)
+	check("pas proposée de nouveau", await _heard(u) and u.state == Updater.NOTHING)
 	rows.append({"version": "9.1.2", "sha256": _digest("corrigé".to_utf8_buffer()), "taille": 8})
 	_list(rows)
 	u = _new()
@@ -202,9 +208,9 @@ func _downloads() -> void:
 	_list(rows.slice(0, 1))
 	u = _new()
 	u.check()
-	await _pause(0.4)
+	await _heard(u)
 	stored.load(Depart.LIST)
-	check("retour en arrière au prochain lancement", u.state == Updater.NOTHING and Depart.tidy(stored.get_value("maj", "paquets", [])).size() == 1)
+	check("retour en arrière au prochain lancement", u.heard and u.state == Updater.NOTHING and Depart.tidy(stored.get_value("maj", "paquets", [])).size() == 1)
 	Depart.packs = []
 
 	print("--- un programme refait, qui contient déjà les deux premières")
@@ -217,8 +223,7 @@ func _downloads() -> void:
 	Depart.own = "9.1.2"
 	u = _new()
 	u.check()
-	await _pause(0.3)
-	check("à jour : rien", u.state == Updater.NOTHING)
+	check("à jour : rien", await _heard(u) and u.state == Updater.NOTHING)
 	Depart.own = before
 
 	print("--- à l'accueil")
@@ -240,8 +245,71 @@ func _downloads() -> void:
 		await _until(u, [Updater.READY, Updater.FAILED])
 		await get_tree().process_frame
 		check("bouton pour relancer", _button(menu, "Relancer") != null, u.trouble)
+	menu.queue_free()
+	_empty()
+
+	print("--- toute seule")
+	rows[2]["nouveau"] = ["Une nouveauté de plus"]
+	_list(rows)
+	u = await _alone()
+	check("installée sans rien demander", u.state == Updater.READY, u.trouble)
+	stored = ConfigFile.new()
+	stored.load(Depart.LIST)
+	check("les trois sont rangées", Depart.tidy(stored.get_value("maj", "paquets", [])).size() == 3)
+	_empty()
+	rows[0]["taille"] = Updater.SMALL + 1
+	_list(rows)
+	u = await _alone()
+	check("trop lourde : on demande", u.state == Updater.OFFER and not FileAccess.file_exists(Depart.LIST))
+	rows[0]["taille"] = one.size()
+	_list(rows)
+	server.cut = true
+	u = await _alone()
+	check("connexion coupée : la partie continue, on peut réessayer", u.state == Updater.FAILED and not FileAccess.file_exists(Depart.LIST), u.trouble)
+	server.cut = false
+	u.install()
+	check("nouvel essai", await _until(u, [Updater.READY, Updater.LOADING]) and await _until(u, [Updater.READY, Updater.FAILED]) and u.state == Updater.READY, u.trouble)
+
+	print("--- ce qui est nouveau, au lancement suivant")
+	var kept := [Depart.version, Depart.fresh]
+	Depart.version = "9.1.2"
+	Depart.fresh = true
+	check("nouveautés gardées", Updater.fresh_news().size() == 4, str(Updater.fresh_news().size()))
+	check("rappelées à l'accueil", _title_seen("Nouveau dans la 9.1.2"))
+	Depart.version = "9.1.1"
+	check("pas celles d'une autre version", Updater.fresh_news().is_empty() and not _title_seen("Nouveau dans la"))
+	Depart.version = "9.1.2"
+	Depart.fresh = false
+	check("une seule fois", Updater.fresh_news().is_empty() and not _title_seen("Nouveau dans la"))
+	Depart.version = kept[0]
+	Depart.fresh = kept[1]
+	_empty()
+
+
+func _empty() -> void:
 	for file in DirAccess.get_files_at(Depart.UPDATES):
 		DirAccess.remove_absolute(Depart.UPDATES + file)
+
+
+## Un joueur qui laisse le jeu se mettre à jour : on attend que ce soit fini, raté, ou qu'on lui demande.
+func _alone() -> Updater:
+	var u := _new()
+	u.alone = true
+	u.check()
+	await _until(u, [Updater.READY, Updater.FAILED, Updater.OFFER])
+	return u
+
+
+## Ce titre est-il sur la carte de l'accueil quand il n'y a rien à télécharger ?
+func _title_seen(words: String) -> bool:
+	var menu := StartMenu.new()
+	menu.updater = _new()
+	add_child(menu)
+	var seen := false
+	for l: Label in menu.find_children("*", "Label", true, false):
+		seen = seen or (l.text.begins_with(words) and l.is_visible_in_tree())
+	menu.free()
+	return seen
 
 
 func _digest(bytes: PackedByteArray) -> String:

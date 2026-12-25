@@ -13,12 +13,15 @@ Liste des scripts et de leurs fonctions : `outils/dev/PLAN_DU_CODE.md`.
 - Le programme et son paquet : tout le jeu en un fichier, ou `jeu.pck` (le code et ce qui a changé) devant `donnees.pck` (les grosses images).
 - `scripts/depart.gd`, premier script lancé, ouvre `donnees.pck`, un éventuel `correctif-<version>.pck`, puis les mises à jour téléchargées.
   Si le jeu n'arrive pas à l'accueil deux fois de suite, il écarte la dernière et le dit.
-- `scripts/updater.gd` lit `mises_a_jour/maj.json` sur GitHub au menu, propose, télécharge, vérifie l'empreinte. Rien du joueur n'est envoyé.
+- `scripts/updater.gd` lit `mises_a_jour/maj.json` sur GitHub au lancement, une fois le jeu fluide, puis télécharge et vérifie l'empreinte. Sous
+  30 Mo, il n'y a rien à cliquer (menu pause : « Mises à jour »). Rien du joueur n'est envoyé.
 - `outils/dev/maj.py` fabrique ces mises à jour. `mises_a_jour/empreintes.txt` garde l'empreinte de chaque fichier publié. Deux importations du
   même modèle ne donnent pas les mêmes octets : pour ce qui est importé, c'est l'original qui dit s'il a changé.
 - `GameVersion.NUMBER` est la version affichée, `GameVersion.ONLINE` celle que deux joueurs doivent avoir en commun, `rouille/maj/base` (dans
   `project.godot`) le programme auquel les mises à jour s'ajoutent.
 - `outils/dev/pack_unique.py jeu.pck donnees.pck sortie.pck [correctif.pck…]` réunit plusieurs paquets en un seul, pour une version à donner.
+- `outils/mac/entretien.py`, à lancer sur un Mac : `maj` installe les mises à jour en ligne sans ouvrir le jeu, `amis` refait les archives Windows
+  et Mac à donner, mises à jour comprises.
 - `RG_DOSSIER` : dossier des paquets pendant les essais. `RG_MAJ` : une autre adresse pour les mises à jour.
 
 ## Le jeu entre amis (`projet/scripts/net/`)

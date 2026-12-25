@@ -1,6 +1,7 @@
 class_name UpdateCard
 extends PanelContainer
 ## Carte posée à droite de l'accueil quand il y a une mise à jour : ce qu'elle apporte, le bouton pour l'installer, puis l'avancement.
+## Au premier lancement qui suit, elle rappelle ce qui est nouveau.
 
 const WIDTH := 400.0
 const LINES := 7                         # nouveautés montrées ; au-delà, leur nombre
@@ -56,10 +57,7 @@ func _show() -> void:
 	match _updater.state:
 		Updater.OFFER:
 			_title("Mise à jour %s" % _updater.latest)
-			for i in mini(LINES, _updater.news.size()):
-				_line("•  " + _updater.news[i], UIKit.TEXT)
-			if _updater.news.size() > LINES:
-				_line("et %d autres nouveautés" % (_updater.news.size() - LINES))
+			_news(_updater.news)
 			_line("Ta partie et tes réglages sont gardés.")
 			action = UIKit.button("Installer (%s)" % Updater.megabytes(_updater.weight), _updater.install, true, 19)
 		Updater.LOADING:
@@ -74,7 +72,8 @@ func _show() -> void:
 			_box.add_child(_bar)
 		Updater.READY:
 			_title("La mise à jour %s est prête" % _updater.latest)
-			_line("Elle s'installe au prochain lancement du jeu.")
+			_news(_updater.news)
+			_line("Elle s'ouvrira toute seule au prochain lancement du jeu.")
 			action = UIKit.button("Relancer le jeu maintenant", _updater.restart, true, 19)
 		Updater.FAILED:
 			_title("Mise à jour %s interrompue" % _updater.latest)
@@ -88,6 +87,11 @@ func _show() -> void:
 			if Depart.dropped != "":
 				_title("Mise à jour %s mise de côté" % Depart.dropped)
 				_line("Le jeu ne démarrait plus avec elle : il est revenu à la version d'avant. Ta partie est intacte.")
+			else:
+				var lines := Updater.fresh_news()
+				if not lines.is_empty():
+					_title("Nouveau dans la %s" % Depart.version)
+					_news(lines)
 	visible = not away and _box.get_child_count() > 0
 	if action != null:
 		_box.add_child(action)
@@ -97,6 +101,13 @@ func _show() -> void:
 				b.focus_neighbor_right = b.get_path_to(action)
 	if had_focus and _home != null:
 		(action if action != null else _home).grab_focus.call_deferred()
+
+
+func _news(lines: PackedStringArray) -> void:
+	for i in mini(LINES, lines.size()):
+		_line("•  " + lines[i], UIKit.TEXT)
+	if lines.size() > LINES:
+		_line("et %d autres nouveautés" % (lines.size() - LINES))
 
 
 func _title(text: String) -> void:

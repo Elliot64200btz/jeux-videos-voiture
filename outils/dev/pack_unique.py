@@ -1,7 +1,13 @@
-"""pack_unique.py <jeu.pck> <donnees.pck> <sortie.pck> [<correctif.pck>…] : réunit les paquets du jeu en un seul, pour la version des amis.
-Les correctifs l'emportent, puis le premier paquet. Les images et les scènes remplacées depuis (plus aucun fichier « .import » ou « .remap » ne les cite)
-sont laissées de côté. Même entrée, même sortie : l'empreinte affichée doit être la même partout."""
+"""pack_unique.py [--version 0.5.4] <jeu.pck> <donnees.pck> <sortie.pck> [<correctif.pck>…] : réunit les paquets du jeu en un seul, pour la
+version des amis. Les correctifs l'emportent, le dernier d'abord, puis le premier paquet. Les images et les scènes remplacées depuis (plus aucun
+fichier « .import » ou « .remap » ne les cite) sont laissées de côté. Même entrée, même sortie : l'empreinte affichée doit être la même partout.
+--version : le numéro du programme obtenu quand on y a réuni des mises à jour ; sans lui, le jeu les téléchargerait de nouveau."""
 import hashlib, re, struct, sys
+
+VERSION = ""
+if sys.argv[1] == "--version":
+    VERSION = sys.argv[2]
+    del sys.argv[1:3]
 
 
 def lit(chemin):
@@ -25,6 +31,25 @@ def lit(chemin):
 def contenu(e):
     e[0].seek(e[1])
     return e[0].read(e[2])
+
+
+def avec_version(b, numero):
+    """project.binary : « ECFG », le nombre de réglages, puis pour chacun son nom et sa valeur (ici un texte : type 4, longueur, octets)."""
+    assert b[:4] == b"ECFG"
+    i, out, vu = 8, b[:8], False
+    for _ in range(struct.unpack("<I", b[4:8])[0]):
+        n, = struct.unpack("<I", b[i:i + 4])
+        nom = b[i + 4:i + 4 + n]
+        t, = struct.unpack("<I", b[i + 4 + n:i + 8 + n])
+        valeur = b[i + 8 + n:i + 8 + n + t]
+        i += 8 + n + t
+        if nom.rstrip(b"\0") == b"application/config/version":
+            assert valeur[:4] == struct.pack("<I", 4)
+            texte, vu = numero.encode("ascii"), True
+            valeur = struct.pack("<II", 4, len(texte)) + texte + b"\0" * (-len(texte) % 4)
+        out += struct.pack("<I", n) + nom + struct.pack("<I", len(valeur)) + valeur
+    assert vu, "pas de numéro de version dans project.binary"
+    return out + b[i:]
 
 
 neuf, vieux = lit(sys.argv[1]), lit(sys.argv[2])
@@ -52,7 +77,9 @@ with open(sys.argv[3], "wb") as s:
     for nom in garde:
         b = contenu(tout[nom])
         assert len(b) == tout[nom][2] and hashlib.md5(b).digest() == tout[nom][3], "abîmé : %s" % nom
-        table.append((nom, s.tell() - base, len(b), tout[nom][3]))
+        if VERSION and nom == "project.binary":
+            b = avec_version(b, VERSION)
+        table.append((nom, s.tell() - base, len(b), hashlib.md5(b).digest()))
         ecrit(b)
         ecrit(b"\0" * (-s.tell() % ALIGNE))
     fin = s.tell()

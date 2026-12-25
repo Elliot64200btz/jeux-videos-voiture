@@ -73,6 +73,7 @@ var _away := false                       # une autre application est devant
 var _name := ""                          # nom montré aux amis
 var _badge := ""                         # numéro tiré au hasard, pour reconnaître cet ordinateur dans une partie
 var _updater := Updater.new()
+var _alone := true                       # les mises à jour s'installent toutes seules
 
 
 func _ready() -> void:
@@ -85,6 +86,7 @@ func _ready() -> void:
 		_volume = clampi(int(cfg.get_value("jeu", "volume", 100)), 0, 100)
 		_name = str(cfg.get_value("amis", "nom", ""))
 		_badge = str(cfg.get_value("amis", "carte", ""))
+		_alone = bool(cfg.get_value("jeu", "maj_seules", true))
 		_apply_volume()
 	Engine.max_fps = _fps
 	world = World.new()
@@ -101,6 +103,7 @@ func _ready() -> void:
 	_modal_layer.layer = 10
 	add_child(_modal_layer)
 	add_child(_updater)
+	_updater.alone = _alone
 	_updater.changed.connect(_on_update_changed)
 	if get_tree().current_scene == self and DisplayServer.get_name() != "headless":
 		_updater.check()
@@ -178,7 +181,7 @@ func _step_back(away: bool) -> void:
 ## Le téléchargement s'est terminé pendant la partie.
 func _on_update_changed() -> void:
 	if _updater.state == Updater.READY and _menu == null and hud != null:
-		hud.toast("La mise à jour %s est prête : elle s'installera au prochain lancement du jeu." % _updater.latest)
+		hud.toast("La mise à jour %s est prête : elle s'ouvrira au prochain lancement du jeu." % _updater.latest)
 
 
 func _open_menu() -> void:
@@ -1428,6 +1431,8 @@ func _pause_home(m: Modal) -> void:
 		m.add_button("Appeler Marcel : dépannage jusqu'au garage (40 €)", _pause_action.bind(m, _tow))
 	if not driving:
 		m.add_button("Changer mon personnage", _edit_person)
+	if Plateforme.profile.updates and not Plateforme.service.updates():
+		m.add_button("Mises à jour : %s (clique pour changer)" % ("toutes seules" if _alone else "me demander"), _toggle_alone.bind(m))
 	m.add_button("Retour à l'accueil", _back_to_menu)
 	if Plateforme.profile.can_quit:
 		m.add_button("Sauvegarder et quitter", _quit)
@@ -1493,6 +1498,15 @@ func _next_volume(m: Modal) -> void:
 	_pause_home(m)
 
 
+func _toggle_alone(m: Modal) -> void:
+	_alone = not _alone
+	_updater.alone = _alone
+	if _alone and _updater.state == Updater.OFFER and _updater.weight <= Updater.SMALL:
+		_updater.install()
+	_save_settings()
+	_pause_home(m)
+
+
 func _apply_volume() -> void:
 	Son.volumes["Master"] = _volume / 100.0
 	Son.apply_volumes()
@@ -1527,6 +1541,7 @@ func _save_settings() -> void:
 	cfg.load(SETTINGS_PATH)                  # garde le reste, dont « film déjà vu »
 	cfg.set_value("jeu", "aides", _aid)
 	cfg.set_value("jeu", "volume", _volume)
+	cfg.set_value("jeu", "maj_seules", _alone)
 	cfg.set_value("video", "max_fps", _fps)
 	cfg.set_value("video", "image", _quality)
 	cfg.set_value("amis", "nom", _name)

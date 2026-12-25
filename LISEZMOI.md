@@ -89,13 +89,17 @@ Si l'ordinateur chauffe : menu pause, « 30 images par seconde », ou une qualit
 
 ## Les mises à jour
 
-Quand il y en a une, une carte **« Mise à jour »** apparaît à droite de l'accueil et dit ce qu'elle apporte. Clique sur « Installer »,
-puis relance le jeu : c'est fait. Ta partie et tes réglages sont gardés, et si le jeu n'arrivait plus à démarrer, il reviendrait tout
-seul à la version d'avant.
+Le jeu s'en occupe tout seul : il télécharge ce qu'il y a de nouveau pendant que tu joues, et l'ouvre au lancement suivant. Une carte à
+droite de l'accueil dit alors ce qui a changé. Ta partie et tes réglages sont gardés, et si le jeu n'arrivait plus à démarrer, il
+reviendrait à la version d'avant.
+
+Au-delà de 30 Mo, il demande d'abord. Pour qu'il demande à chaque fois : menu pause, « Mises à jour ». Avant la 0.5.4, il faut cliquer
+sur « Installer » à droite de l'accueil, puis relancer le jeu.
 
 Pour savoir s'il y a du nouveau, le jeu lit un petit fichier sur GitHub quand tu es à l'accueil. Il n'envoie rien sur toi ni sur ta
 partie. Sans Internet, il marche pareil.
 
+- **0.5.4** : le jeu installe ses mises à jour tout seul, et l'accueil rappelle ce qui est nouveau.
 - **0.5.3** : le garage de Marcel ressemble enfin à un vrai garage : étagères de pièces, pneus, compresseur, fûts, outils au mur,
   affiches et sol taché d'huile.
 - **0.5.2** : l'accueil montre ta voiture, comme tu l'as laissée, et ton personnage. Tu peux y changer de tête ou de tenue sans lancer la partie.

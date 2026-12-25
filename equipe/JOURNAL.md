@@ -3,6 +3,16 @@
 La plus récente en haut. Une entrée par passage : la date, le domaine, ce que le joueur verra, les chiffres de fluidité, ce qui n'est pas vérifié,
 et ce que le passage suivant doit savoir.
 
+## 25 décembre 2026 : 0.5.4, des mises à jour sans rien faire (demande du joueur, hors passage)
+- Pour le joueur : le jeu télécharge et installe tout seul les mises à jour de moins de 30 Mo, puis l'accueil rappelle ce qui est nouveau au
+  lancement suivant. Menu pause, « Mises à jour » : il peut préférer qu'on lui demande.
+- Défaut corrigé : quand le chargement durait plus de 12 secondes, le jeu renonçait à demander s'il y avait du nouveau. Un ordinateur lent
+  n'aurait jamais rien reçu. Les 28 essais ne le voyaient pas : seul le vrai jeu, affiché, le montre. D'où le nouvel essai `suivante.sh`.
+- Fluidité : rien n'a changé pendant la conduite.
+- Pas vérifié : l'installation sur un vrai Mac et sur un vrai PC Windows.
+- À savoir : ce qui est poussé dans `mises_a_jour/` arrive désormais chez tout le monde sans clic. La phrase des nouveautés est lue deux fois :
+  quand la mise à jour est prête, et au lancement suivant. Essai : `mise_a_jour`. Images : `_accueil.tscn`.
+
 ## 25 décembre 2026 : 0.5.3, le garage de Marcel (premier passage de la semaine)
 - Domaine : `decor`.
 - Pour le joueur : étagères de pièces, râtelier et piles de pneus, compresseur, fûts, panneau d'outils, affiches de marques inventées, sol taché
