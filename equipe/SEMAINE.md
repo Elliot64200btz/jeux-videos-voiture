@@ -50,7 +50,8 @@ Pour retirer une mise à jour déjà publiée : `git revert` de son envoi, puis 
 ## 5. Finir
 - Rien de prêt à publier ? Laisse le travail sur la branche `semaine`, avec une entrée de journal qui dit où tu en es. Jamais de travail à moitié
   fini sur `main`.
-- Après une publication, `git push origin --delete semaine`.
+- Après une publication, ramène la branche au point de `main` : `git push --force-with-lease origin main:semaine` (la supprimer est refusé dans
+  le cloud, sans message clair). `git log origin/main..origin/semaine` ne doit plus rien montrer.
 - Dernier message : en français simple, cinq lignes au plus. Ce qui change dans le jeu, comment l'avoir (ouvrir le jeu, cliquer sur
   « Installer » à droite de l'accueil), ce qui n'a pas pu être vérifié. Pas de jargon, pas de nom de fichier.
 
