@@ -9,6 +9,7 @@ const RING := [Vector3(-95, 0, 90), Vector3(-30, 0, 90), Vector3(40, 0, 90), Vec
 	Vector3(-48, 0, -84), Vector3(-80, 0, -92), Vector3(-105, 0, -90), Vector3(-126, 0, -70),
 	Vector3(-130, 0, -40), Vector3(-130, 0, 42), Vector3(-122, 0, 77)]
 
+const GarageDecor := preload("res://scripts/world/garage_decor.gd")
 const GARAGE_ZONE := Rect2(-101, 24, 42, 44)
 const JUNKYARD_ZONE := Rect2(14, -52, 91, 50)
 const START_POINT := Vector3(-30, 0, 90)
@@ -63,6 +64,7 @@ func build() -> void:
 	region.world = self
 	add_child(region)
 	_make_materials()
+	_mb.ground = 0.02
 	houses = Houses.new()
 	add_child(houses)
 	houses.setup(scenery.noise())
@@ -918,11 +920,6 @@ func _garage() -> void:
 	for lx in [-73.2, -70.0, -66.8]:
 		_mb.box(_mats["steel"], Vector3(lx, 0.44, 27.3), Vector3(0.1, 0.88, 0.9))
 	_block("red", Vector3(-65.0, 0.75, 31), Vector3(0.9, 1.5, 2.2))
-	for k in 5:
-		_mb.box(_mats["steel"], Vector3(-64.55 - 0.02, 0.3 + k * 0.27, 31), Vector3(0.02, 0.03, 1.9))
-	for k in 9:
-		_mb.box(_mats["steel"], Vector3(-73.0 + k * 0.7, 2.0 + (k % 3) * 0.15, 26.05), Vector3(0.08, 0.6, 0.06))
-		_mb.box(_mats["black"], Vector3(-73.0 + k * 0.7, 1.68 + (k % 3) * 0.15, 26.07), Vector3(0.14, 0.18, 0.08))
 	for lift_x in [-76.0, -69.8]:
 		_block("yellow", Vector3(lift_x, 1.6, 38), Vector3(0.3, 3.2, 0.3))
 	# Cabine de peinture
@@ -930,17 +927,19 @@ func _garage() -> void:
 	for pz in [28.0, 41.0]:
 		for px in [-94.5, -83.0]:
 			_block("steel", Vector3(px, 1.6, pz), Vector3(0.12, 3.2, 0.12), 0.0, false)
-	_sign_text("PEINTURE", Vector3(-88.7, 3.4, 41.1), 0.0, 0.006, Color(0.8, 0.9, 1.0))
-	scenery.prop("tool_cart", Vector3(-66.4, 0.045, 33.6), -PI / 2 + 0.2, Vector3.ZERO, 1.0, true)
-	scenery.prop("metal_tool_chest", Vector3(-71.6, 0.96, 27.35))
+	for tools: Node3D in [scenery.prop("tool_cart", Vector3(-66.4, 0.045, 33.6), -PI / 2 + 0.2, Vector3.ZERO, 1.0, true),
+			scenery.prop("metal_tool_chest", Vector3(-71.6, 0.96, 27.35))]:
+		for part: MeshInstance3D in tools.find_children("*", "MeshInstance3D", true, false):
+			# 40 000 triangles à eux deux : simplifiés plus tôt, et leur ombre est peinte au sol (sous ce toit, le soleil ne les touche pas)
+			part.lod_bias = 0.35
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	scenery.prop("bench_vice_01", Vector3(-68.1, 1.05, 27.55), PI)
-	scenery.prop("metal_jerrycan_green", Vector3(-65.1, 0.045, 28.5), 0.7)
-	scenery.prop("barrel_03", Vector3(-94.9, 0.045, 27.2), 0.0, Vector3.ZERO, 1.0, true)
 	scenery.prop("Barrel_01", Vector3(-62.9, 0.0, 47.3), 1.0, Vector3.ZERO, 1.0, true)
 	scenery.prop("barrel_03", Vector3(-62.2, 0.0, 46.6), 2.0, Vector3.ZERO, 1.0, true)
-	for k in 4:
-		scenery.prop("old_tyre", Vector3(-93.6, 0.13 + k * 0.17, 43.6), k * 1.3, Vector3(PI / 2, 0, 0), 1.1)
-	_solid_box(Vector3(-93.6, 0.5, 43.6), Vector3(0.7, 1.0, 0.7))
+	# Tout le reste (étagères, pneus, affiches, taches du sol) tient en un seul maillage
+	add_child(GarageDecor.new())
+	for solid: Array in GarageDecor.SOLIDS:
+		_solid_box(solid[0], solid[1])
 
 
 func _junkyard() -> void:

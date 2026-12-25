@@ -9,6 +9,15 @@
     "À l'accueil, tu retrouves ta voiture, comme tu l'as laissée, et ton personnage.",
     "Tu peux y changer de tête ou de tenue sans lancer la partie."
    ]
+  },
+  {
+   "version": "0.5.3",
+   "taille": 2943948,
+   "sha256": "4e398d7720a10c6c9d88d6d648bf229a8124ca4687cb7ed2dedaadbacb4afbde",
+   "nouveau": [
+    "Le garage de Marcel est rempli comme un vrai : étagères de pièces, pneus, compresseur, fûts, outils au mur.",
+    "Des affiches et des plaques anciennes, et un sol taché d'huile et de traces de pneus."
+   ]
   }
  ]
 }

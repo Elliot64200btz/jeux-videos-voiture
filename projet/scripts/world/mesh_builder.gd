@@ -3,6 +3,9 @@ extends RefCounted
 ## Regroupe la géométrie par matériau pour limiter le nombre d'objets à dessiner.
 ## Les faces sont données dans le sens inverse des aiguilles d'une montre vues de face.
 
+var ground := -INF                         # le dessous d'une boîte posée plus bas que ça ne se voit jamais : on ne le dessine pas.
+                                           # Dès qu'il est donné, ce qui est à plat au sol ou au plafond ne porte pas d'ombre non plus
+
 var _surfaces := {}
 
 
@@ -38,7 +41,8 @@ func box(mat: Material, center: Vector3, size: Vector3, yaw := 0.0) -> void:
 	quad(mat, p.call(1, -1, 1), p.call(1, -1, -1), p.call(1, 1, -1), p.call(1, 1, 1))
 	quad(mat, p.call(-1, -1, -1), p.call(-1, -1, 1), p.call(-1, 1, 1), p.call(-1, 1, -1))
 	quad(mat, p.call(-1, 1, 1), p.call(1, 1, 1), p.call(1, 1, -1), p.call(-1, 1, -1))
-	quad(mat, p.call(-1, -1, -1), p.call(1, -1, -1), p.call(1, -1, 1), p.call(-1, -1, 1))
+	if center.y - h.y > ground:
+		quad(mat, p.call(-1, -1, -1), p.call(1, -1, -1), p.call(1, -1, 1), p.call(-1, -1, 1))
 
 
 ## Toit à deux pentes : "base" est le centre au niveau du haut des murs.
@@ -101,5 +105,9 @@ func commit(parent: Node3D) -> void:
 		var mi := MeshInstance3D.new()
 		mi.mesh = st.commit()
 		mi.material_override = mat
+		var room := mi.mesh.get_aabb()
+		# au sol, ou en hauteur sous un toit ou un capot ; entre les deux (tables du café), l'ombre se verrait
+		if ground > -INF and room.size.y < 0.07 and (room.end.y < 0.1 or room.position.y > 4.0):
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(mi)
 	_surfaces.clear()

@@ -3,6 +3,17 @@
 La plus récente en haut. Une entrée par passage : la date, le domaine, ce que le joueur verra, les chiffres de fluidité, ce qui n'est pas vérifié,
 et ce que le passage suivant doit savoir.
 
+## 25 décembre 2026 : 0.5.3, le garage de Marcel (premier passage de la semaine)
+- Domaine : `decor`.
+- Pour le joueur : étagères de pièces, râtelier et piles de pneus, compresseur, fûts, panneau d'outils, affiches de marques inventées, sol taché
+  d'huile. Une voiture enregistrée là où se trouvent maintenant ces objets est reposée au milieu du garage.
+- Fluidité en « Équilibrée » (`poids3.sh`, 6 vues, jour et nuit) : 20 à 36 appels de moins par vue ; triangles égaux à 0,02 M près, dans un sens
+  ou dans l'autre. Garage seul, sans le village : moins d'appels, mais plus de triangles la nuit (jusqu'à 5 600).
+- Pas vérifié : la fluidité sur un vrai Mac, le scintillement en mouvement, le garage sous la pluie.
+- À savoir : tout tient dans `scripts/world/garage_decor.gd` et une image faite par `outils/garage_murs.py`, qui peint aussi l'ombre au pied des
+  objets : en déplacer un, c'est refaire l'image. Essai : `garage` (« -- piege » doit échouer). Photos : `_garage_studio.tscn`.
+- `mesh_builder.gd` : au village, le dessous des boîtes posées au sol n'est plus dessiné, et ce qui est plat ne porte plus d'ombre.
+
 ## 25 décembre 2026 : 0.5.2, l'accueil (demande du joueur, hors passage)
 - Pour le joueur : l'accueil montre sa voiture, comme il l'a laissée, et son personnage, au lieu d'une épave neuve et d'un inconnu. Il peut s'y
   changer sans lancer la partie. « Nouvelle partie » garde le personnage et montre l'épave avant de demander confirmation.

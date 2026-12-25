@@ -12,6 +12,7 @@ func measure() -> Array:
 	return out
 
 func _ready() -> void:
+	seed(7)                                 # même tenue, même circulation : deux mesures se comparent
 	RenderingServer.render_loop_enabled = false
 	State.save_path = "user://poids3.json"
 	DirAccess.remove_absolute(State.save_path)

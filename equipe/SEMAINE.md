@@ -7,6 +7,14 @@ amélioration sûre qu'une grande à moitié finie. Compter deux heures, trois a
 10 minutes. Enregistre souvent ton travail sur la branche `semaine` (`git push origin HEAD:semaine`). Ne pose pas de question : personne ne
 répondra. Si une partie du travail est bloquée, publie ce qui est prêt et dis ce qui ne l'est pas.
 
+**Pour aller vite** (appris au premier passage, 1 h 45) :
+- Un agent peut partir en arrière-plan même si on demande le premier plan. Ne termine pas ton message : demande-lui de créer un fichier témoin à
+  la fin (`touch $ATELIER/decor.fini`) et attends ce fichier avec une commande de moins de 10 minutes.
+- Donne à l'agent ce que tu sais déjà (fichier, ligne, cotes, places à laisser libres) et une durée. Il a pris 55 minutes sur 1 h 45.
+- Pendant qu'il travaille, ne lance pas la série : elle est à refaire dès qu'il touche au code. Une fois le code fini, elle prend 5 à 6 minutes.
+- Une autre séance peut publier pendant la tienne. Avant de choisir le numéro, puis juste avant de pousser : `git fetch origin main`. S'il y a du
+  nouveau, réunis les deux (`PLAN_DU_CODE.md` se refait avec `plan.py`), prends le numéro suivant et relance la série.
+
 ## 1. Se mettre au travail
 1. `git fetch origin main semaine`, puis `git log origin/main..origin/semaine`. S'il y a quelque chose, le passage précédent a été coupé : lis la
    première entrée du journal de cette branche et finis ce travail au lieu d'en choisir un autre. Sinon, pars de `origin/main`.

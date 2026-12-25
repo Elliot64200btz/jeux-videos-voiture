@@ -96,6 +96,8 @@ seul à la version d'avant.
 Pour savoir s'il y a du nouveau, le jeu lit un petit fichier sur GitHub quand tu es à l'accueil. Il n'envoie rien sur toi ni sur ta
 partie. Sans Internet, il marche pareil.
 
+- **0.5.3** : le garage de Marcel ressemble enfin à un vrai garage : étagères de pièces, pneus, compresseur, fûts, outils au mur,
+  affiches et sol taché d'huile.
 - **0.5.2** : l'accueil montre ta voiture, comme tu l'as laissée, et ton personnage. Tu peux y changer de tête ou de tenue sans lancer la partie.
 - **0.5.1** : le jeu trouve et installe lui-même ses mises à jour ; le film d'ouverture ne revient plus quand on change un réglage.
 

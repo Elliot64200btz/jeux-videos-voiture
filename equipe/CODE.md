@@ -63,6 +63,11 @@ Un joueur ouvre la partie et relaie tout ; pas de serveur. Chacun calcule sa voi
 - `essai.sh`, `essais.sh`, `epreuves.sh`, `trafic.sh`, `banc.sh` : un essai à la fois. `tout.sh [mots]` : toute la série, sur une copie figée.
   `tout_pack.sh <dossier> [mots]` : la même série depuis les paquets livrés.
 - `photos.sh`, `vues.sh`, `photos_amis.sh`, `poids.sh`, `poids3.sh`, `poids_amis.sh` : photos et mesures sans carte graphique (xvfb et Mesa).
+- Une photo ou une mesure s'arrête sans rien dire au bout de 3 minutes environ : mettre `LIMITE=300` (`poids3.sh`, `vues.sh`) pour plusieurs vues.
+  `poids3.sh` tire toujours la même circulation ; il reste jusqu'à 30 appels d'écart, venus surtout de la voiture (regarder le total sans elle).
+- Comparer avec l'ancienne version : copier `$ATELIER/banc2`, y remettre `projet/scripts` et `projet/shaders` par `git archive`, importer, puis
+  lancer la même commande avec `PROJET=<copie>`.
+- `_garage_studio.tscn -- <dossier> jour nuit` : le garage seul, 18 photos et leur coût en moins d'une minute. Un bon modèle de « studio ».
 - `file.sh photo|calcul|lourd <commande>` : la file d'attente. `planche.py` : plusieurs images en une. `lit_pck.py` : le contenu d'un paquet.
 - `projet/tests/` : un nom qui commence par « _ » est une scène de photo ou de mesure et ne part pas avec le jeu.
 

@@ -289,7 +289,8 @@ func _appearance() -> Dictionary:
 func _saved_transform() -> Transform3D:
 	var t: Array = State.car_transform
 	if t.size() == 4:
-		return Transform3D(Basis(Vector3.UP, float(t[3])), Vector3(float(t[0]), float(t[1]) + 0.1, float(t[2])))
+		var where := Transform3D(Basis(Vector3.UP, float(t[3])), Vector3(float(t[0]), float(t[1]) + 0.1, float(t[2])))
+		return where if not World.GarageDecor.blocks(where) else Transform3D(Basis(Vector3.UP, PI), Vector3(-80, 0.12, 40))
 	return Transform3D(Basis(Vector3.UP, PI), CAR_START)
 
 
