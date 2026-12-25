@@ -16,8 +16,8 @@ répondra. Si une partie du travail est bloquée, publie ce qui est prêt et dis
   nouveau, réunis les deux (`PLAN_DU_CODE.md` se refait avec `plan.py`), prends le numéro suivant et relance la série.
 
 ## 1. Se mettre au travail
-1. `git fetch origin main semaine`, puis `git log origin/main..origin/semaine`. S'il y a quelque chose, le passage précédent a été coupé : lis la
-   première entrée du journal de cette branche et finis ce travail au lieu d'en choisir un autre. Sinon, pars de `origin/main`.
+1. `outils/dev/reprise.sh`. « TRAVAIL EN ATTENTE » : le passage précédent a été coupé, lis la première entrée du journal de cette branche et finis
+   ce travail au lieu d'en choisir un autre. « RIEN EN ATTENTE » : pars de `origin/main`.
 2. Lis `equipe/REGLES.md`, les trois dernières entrées de `equipe/JOURNAL.md` et `equipe/IDEES.md`.
 3. `outils/dev/atelier.sh`, à relancer jusqu'à « PRÊT » (7 minutes environ).
 
@@ -51,7 +51,7 @@ Pour retirer une mise à jour déjà publiée : `git revert` de son envoi, puis 
 - Rien de prêt à publier ? Laisse le travail sur la branche `semaine`, avec une entrée de journal qui dit où tu en es. Jamais de travail à moitié
   fini sur `main`.
 - Après une publication, ramène la branche au point de `main` : `git push --force-with-lease origin main:semaine` (la supprimer est refusé dans
-  le cloud, sans message clair). `git log origin/main..origin/semaine` ne doit plus rien montrer.
+  le cloud, sans message clair). `outils/dev/reprise.sh` doit répondre « RIEN EN ATTENTE ».
 - Dernier message : en français simple, cinq lignes au plus. Ce qui change dans le jeu, comment l'avoir (ouvrir le jeu, cliquer sur
   « Installer » à droite de l'accueil), ce qui n'a pas pu être vérifié. Pas de jargon, pas de nom de fichier.
 

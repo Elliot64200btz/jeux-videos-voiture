@@ -153,7 +153,7 @@ def plus_recente(a, b):
 
 def publie(nom, binaire=False):
     """Un fichier de mises_a_jour/ tel qu'il est en ligne (origin/main), et non tel qu'on est en train de le préparer."""
-    subprocess.run(["git", "-C", JEU, "fetch", "-q", "origin", "main"], capture_output=True)
+    subprocess.run(["git", "-C", JEU, "fetch", "-q", "origin", "+refs/heads/main:refs/remotes/origin/main"], capture_output=True)
     r = subprocess.run(["git", "-C", JEU, "show", "origin/main:mises_a_jour/" + nom], capture_output=True)
     if r.returncode:
         sys.exit("Rien n'est encore publié : mises_a_jour/%s manque dans origin/main." % nom)
