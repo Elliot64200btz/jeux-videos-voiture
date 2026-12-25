@@ -8,7 +8,7 @@ Le dossier mises_a_jour/ contient :
   maj.json            ce que lit le jeu : le programme concerné, puis chaque mise à jour (version, taille, empreinte, nouveautés)
   maj-<version>.pck   les fichiers changés depuis la version d'avant
   empreintes.txt      l'empreinte de chaque fichier du jeu publié, et celle de l'image ou du modèle dont il vient
-  base/               le code du programme d'origine, pour les essais
+  base/               le programme d'origine sans ses images ni ses modèles, pour les essais
 
 Une mise à jour légère s'ouvre après le démarrage du moteur. Elle ne peut donc pas changer les réglages de project.godot, ni ajouter
 ou déplacer un « class_name », ni toucher à depart.gd : prepare le vérifie. Un nouveau script s'utilise avec « preload »."""
@@ -253,7 +253,7 @@ def base():
     neuf = exporte(os.path.join(ATELIER, "complet.pck"))
     shutil.rmtree(MAJ, ignore_errors=True)
     os.makedirs(os.path.join(MAJ, "base"))
-    ecrit(os.path.join(MAJ, "base/code.pck"), {n: e for n, e in neuf.items() if not n.startswith(".godot/imported/") and not n.endswith(".bin")})
+    ecrit(os.path.join(MAJ, "base/code.pck"), {n: e for n, e in neuf.items() if not n.startswith((".godot/imported/", "assets/region/"))})
     shutil.copyfile(os.path.join(PROJET, "project.godot"), os.path.join(MAJ, "base/project.godot"))
     ecrit_liste({"base": numero, "paquets": []})
     ecrit_empreintes(neuf, sources())
