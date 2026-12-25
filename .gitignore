@@ -1,0 +1,11 @@
+# Fabriqué sur chaque machine
+.godot/
+__pycache__/
+*.pyc
+*.blend1
+override.cfg
+# Paquets complets : trop gros pour GitHub. Les mises à jour légères, elles, sont publiées.
+/*.pck
+/projet/*.pck
+/outils/pub/scenes.pck
+.DS_Store
