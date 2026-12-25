@@ -1,0 +1,16 @@
+"""fabrique.py : range les scènes de la vidéo dans scenes.pck, à poser par-dessus le jeu le temps du tournage."""
+import hashlib, os, struct
+ICI = os.path.dirname(os.path.abspath(__file__)); TESTS = os.path.join(ICI, "../../projet/tests")
+noms = ["_boulots.gd", "_carton.gd", "_pub.gd", "_pub.tscn", "_pub_boulots.gd", "_pub_film.gd"]
+s = bytearray(struct.pack("<4sIIIIIQQ", b"GDPC", 4, 4, 7, 2, 2, 0, 0) + b"\0" * 64)
+s += b"\0" * (-len(s) % 32); base = len(s); table = []
+for n in noms:
+    b = open(os.path.join(TESTS, n), "rb").read()
+    table.append(("tests/" + n, len(s) - base, len(b), hashlib.md5(b).digest())); s += b; s += b"\0" * (-len(s) % 32)
+fin = len(s); s += struct.pack("<I", len(table))
+for n, place, taille, md5 in table:
+    n = n.encode(); n += b"\0" * (-len(n) % 4)
+    s += struct.pack("<I", len(n)) + n + struct.pack("<QQ", place, taille) + md5 + struct.pack("<I", 0)
+s[24:40] = struct.pack("<QQ", base, fin)
+open(os.path.join(ICI, "scenes.pck"), "wb").write(s)
+print(len(table), "fichiers,", len(s), "octets")

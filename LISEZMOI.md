@@ -1,0 +1,168 @@
+# Rouille & Gomme (titre provisoire)
+
+Tu démarres avec une épave. Répare-la, fais-la à ton goût, et mesure-toi aux autres.
+
+## Jouer
+
+Double-clique sur **« Rouille et Gomme »**.
+Le premier lancement après une installation peut prendre deux ou trois minutes : l'ordinateur prépare les images.
+Le jeu s'ouvre sur un petit film ; **Espace** ou un clic le passe, et le bouton « Revoir le film d'ouverture » le relance.
+Ta partie précédente est reprise automatiquement. Pour partir d'une vraie ruine, choisis « Nouvelle partie ».
+
+## Pour bien commencer
+
+1. Choisis ton épave et crée ton personnage, puis « Nouvelle partie ».
+2. Marcel t'explique les bases. **F** pour monter et descendre.
+3. À pied, à côté de ta voiture, **E** pour ouvrir l'atelier : clique sur une pièce, puis garde **E** (ou le clic) appuyé sur chaque vis.
+4. La casse de Gérard vend des pièces d'occasion, Josiane des pièces neuves à la boutique, et la zone industrielle des voitures d'occasion.
+5. Ton épave sort d'un pré : dans l'atelier, onglet Entretien, arrache l'herbe et le lierre à la main (gratuit). Il manque aussi des pièces : cherche-les à la casse.
+6. Au garage de Marcel : peinture, rouille, autocollants, jantes, sièges, vitres, tôlerie, et tu peux te changer.
+7. La carte (**M**) montre les épreuves, les petits boulots, la station-service et le rassemblement du soir.
+
+## Gagner de l'argent sans conduire
+
+Le tableau d'annonces, près du garage, liste les petits boulots du jour. Bien fait, un travail rapporte plus et la
+réputation monte : remise sur les pièces, meilleurs clients.
+
+- **Coup de main au garage**, chez Marcel, de 8 h à 19 h : roue, plaquettes, vidange ou batterie, avec les vrais gestes.
+- **Tri des métaux**, à la casse de Gérard, de 7 h 30 à 19 h 30 : retrouve l'alu, le cuivre et l'acier, et vise la bonne benne.
+- **Tournée du pain et des journaux**, chez Paulette à la boulangerie, dès 6 h 30.
+- **Colis de Josiane**, à la boulangerie, de 13 h à 19 h : des paquets à porter chez les gens.
+
+## Si ta voiture prend feu
+
+Un gros choc, une fuite, un moteur mal réglé ou trop poussé peuvent mettre le feu sous le capot. Tu as toujours des signes
+avant : température, odeur, fumée, voyants.
+
+- Arrête-toi, coupe les gaz, descends (**F**).
+- Si tu as un **extincteur** (45 € chez Josiane, à la boutique), garde **E** appuyé en face du capot.
+- Trop tard ? Marcel remorque la carcasse et vous la refaites ensemble.
+- Dans l'atelier, onglet « Réglages » : mélange, avance, turbo, limiteur. Plus de force, c'est aussi plus de chaleur.
+
+## Jouer avec tes amis
+
+De 2 à 8 joueurs, gratuitement et sans abonnement. L'un de vous ouvre la partie, les autres entrent avec son code.
+Chacun garde sa voiture, son argent et sa partie.
+
+1. Dans le menu pause (**Échap**) ou à l'accueil : « Jouer avec des amis », puis « Ouvrir une partie ».
+2. Le jeu affiche un code de huit lettres. Envoie-le à tes amis.
+3. Eux choisissent « Jouer avec des amis », tapent le code, puis « Rejoindre ».
+4. Sur le même Wi-Fi, pas besoin de code : ta partie apparaît toute seule dans leur liste.
+
+Bon à savoir :
+
+- Tout le monde doit avoir **la même version du jeu**. Un Mac et un PC Windows peuvent jouer ensemble.
+- Si l'ordinateur demande si le jeu peut utiliser le réseau, réponds « Autoriser ».
+- Si personne ne répond, essayez dans l'autre sens : c'est l'ami qui ouvre la partie. Certaines box ne laissent
+  passer les joueurs que dans un sens, et quelques-unes dans aucun.
+- Si celui qui a ouvert la partie s'en va, chacun continue seul là où il est.
+- **Tab** montre les joueurs : tu peux rejoindre un ami sur la carte ou proposer une épreuve, avec ou sans mise.
+  Une invitation s'accepte avec **O** et se refuse avec **I**. **Entrée** ouvre les messages.
+- Le jeu passe en direct d'un ordinateur à l'autre : tes amis et toi voyez donc vos adresses Internet. Pour se trouver,
+  il interroge des services gratuits (Cloudflare ou Google pour connaître ton adresse, ntfy.sh pour l'échanger, chiffrée
+  avec le code). Donne donc ton code uniquement à des gens que tu connais.
+
+## Commandes
+
+| Action | Clavier | Manette |
+|---|---|---|
+| Accélérer / freiner puis reculer | Z / S (ou flèches) | gâchettes droite / gauche |
+| Tourner (et marcher à pied) | Q / D (et Z / S) | stick gauche |
+| Frein à main, pour drifter | Espace | B |
+| À pied : sauter, grimper, passer par-dessus un muret | Espace | B |
+| Monter / descendre | F | Y |
+| Interagir, visser | E | A |
+| Carte de la région et GPS | M | croix gauche |
+| Radio (station suivante) | N | croix droite |
+| Clignotants | W / X | - |
+| Changer de caméra | C | X |
+| Phares / klaxon | L / H | croix haut / clic du stick gauche |
+| Boîte automatique ou manuelle | T, puis Maj / Ctrl | croix bas, puis RB / LB |
+| Remettre la voiture sur la route | R | Affichage / Partager |
+| Courir à pied | Maj | LB |
+| Entre amis : voir les joueurs / écrire | Tab / Entrée | - / clic du stick droit |
+| Entre amis : accepter / refuser une invitation | O / I | clic du stick droit / - |
+| Pause, et liste complète des commandes | Échap | Start / Options |
+
+La souris (ou le stick droit) tourne la caméra.
+Si l'ordinateur chauffe : menu pause, « 30 images par seconde », ou une qualité d'image plus basse.
+
+## Les mises à jour
+
+Quand il y en a une, une carte **« Mise à jour »** apparaît à droite de l'accueil et dit ce qu'elle apporte. Clique sur « Installer »,
+puis relance le jeu : c'est fait. Ta partie et tes réglages sont gardés, et si le jeu n'arrivait plus à démarrer, il reviendrait tout
+seul à la version d'avant.
+
+Pour savoir s'il y a du nouveau, le jeu lit un petit fichier sur GitHub quand tu es à l'accueil. Il n'envoie rien sur toi ni sur ta
+partie. Sans Internet, il marche pareil.
+
+- **0.5.1** : le jeu trouve et installe lui-même ses mises à jour ; le film d'ouverture ne revient plus quand on change un réglage.
+
+## Nouveau dans la 0.5
+
+- **Un film d'ouverture** : course, drift, survie, et un accident qui finit mal
+- **Des personnages refaits** : cheveux en mèches, plis des vêtements, regard et expressions, combinaison et casque de pilote
+- **Des mouvements** : les pieds sur les pédales, les mains sur le volant et le levier ; on ouvre la portière pour monter et
+  descendre ; à pied, on saute, on grimpe et on passe les murets
+- **Le feu** : les voitures peuvent brûler, et le moteur s'use s'il est mal réglé
+- **Des petits boulots à pied** : garage, casse, pain et colis
+- **Des voitures plus détaillées** : moteurs et habitacles refaits pour les quatorze voitures, carrosseries qui prennent la
+  lumière renvoyée par le sol
+- **Un village plus vrai** : façades en relief, volets, vitrines garnies, trottoirs et caniveaux, fenêtres qui s'allument le
+  soir, chaussée mouillée qui reflète les lumières
+- **Fumée de pneus, étincelles et traces de gomme** refaites
+- **Le jeu entre amis plus stable** quand la connexion varie
+- **Commandes au doigt et réglages pour téléphone, tablette et consoles** : voir `outils/plateformes/LISEZMOI.md`
+
+## Dans le jeu
+
+- **Le jeu entre amis**, de 2 à 8 joueurs : même monde, même heure, même météo, même circulation, chocs et dégâts partagés,
+  messages, et les six épreuves ensemble avec mise, moteurs à égalité et revanche
+- Quatorze voitures aux marques inventées, chacune calquée sur un modèle qui a existé (dimensions, poids, performances)
+- Une région : village, garage, casse, campagne, col, zone industrielle, voie rapide, carrière
+- Un éditeur de personnage : visage, silhouette, âge, barbe, coiffure, lunettes, tenues ;
+  peau, cheveux, tissus et postures refaits
+- Un atelier en 3D : on dévisse, on dépose, on remonte ; peinture, autocollants, jantes, sièges, vitres
+- Six épreuves : course, montée, drift, endurance, survie, casse-tôle, avec des pièces en jeu
+- Trois épaves de départ laissées dix ans dans un pré : herbe, lierre, mousse, rouille perforante, pièces manquantes, vitres brisées
+- Des dégâts à l'image des vrais accidents : tôle qui se plie là où ça tape, capot en V, vitres en miettes, tonneaux,
+  peinture rabotée jusqu'au métal, radiateur qui fume et se vide, pneus qui éclatent, moteur qui cale,
+  pièces arrachées à ramasser
+- Une vraie casse : une centaine d'épaves en rangées et en piles, des voitures passées à la presse, des tas de moteurs et de portières
+- Le jour, la nuit, la pluie, le brouillard et l'orage
+- Un trafic qui respecte le code de la route, des passants, des voitures garées
+- Radars, contrôles de gendarmerie et permis à points
+- Un rassemblement tous les soirs : garage ouvert, bourse aux pièces, concours
+- Une radio, à laquelle tu peux ajouter tes propres musiques (menu pause)
+
+## Les fichiers du dossier
+
+- `Rouille et Gomme` : le jeu.
+- `donnees.pck`, s'il existe : les voitures, le décor, les personnages et les sons. À garder à côté du jeu.
+
+## Sur d'autres machines
+
+Le jeu se prépare pour iPhone, iPad, Steam Deck, Switch, PlayStation et Xbox. `outils/plateformes/LISEZMOI.md` dit ce qui marche déjà, ce qu'il reste à obtenir et combien ça coûte.
+
+## Pas encore
+
+Les courses-poursuites avec la police et l'anglais.
+
+## Sauvegarde
+
+- Mac : `~/Library/Application Support/Godot/app_userdata/Rouille et Gomme/`
+- Windows : `%APPDATA%\Godot\app_userdata\Rouille et Gomme\`
+
+## Crédits
+
+- Moteur de jeu : Godot Engine (licence MIT)
+- Physique de conduite : Godot Easy Vehicle Physics, par DAShoe1 (licence MIT)
+- Textures, ciel et objets : Poly Haven et ambientCG (CC0)
+- Personnages : MakeHuman (CC0)
+- Mouvements des personnages : The data used in this project was obtained from mocap.cs.cmu.edu.
+  The database was created with funding from NSF EIA-0196217.
+- Polices des autocollants : Racing Sans One, Russo One, Pacifico, Black Ops One et Bangers (SIL Open Font License),
+  Permanent Marker (Apache License 2.0)
+- Voitures, région, sons, musiques et code du jeu : créés pour ce projet
+
+Les textes complets des licences sont dans le dossier `licences`.

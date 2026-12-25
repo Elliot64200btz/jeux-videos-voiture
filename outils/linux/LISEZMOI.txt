@@ -1,0 +1,22 @@
+ROUILLE & GOMME (titre provisoire)
+Version pour Linux et Steam Deck (64 bits). Elle démarre sans erreur, mais n'a pas encore été essayée sur une vraie machine.
+
+POUR JOUER
+1. Range dans un même dossier « Rouille et Gomme.x86_64 », « Rouille et Gomme.pck » et « donnees.pck ».
+   (« Rouille et Gomme.pck » est le fichier « jeu.pck », renommé.)
+2. Clic droit sur « Rouille et Gomme.x86_64 », Propriétés, coche « Exécutable », puis double-clique dessus.
+3. Le premier lancement peut prendre quelques minutes : l'ordinateur prépare les images.
+
+SUR UNE STEAM DECK
+1. Passe en mode Bureau et copie le dossier.
+2. Dans Steam : Jeux, « Ajouter un jeu non-Steam », puis choisis « Rouille et Gomme.x86_64 ».
+3. Reviens en mode Jeu : tout se fait à la manette.
+
+LES MISES À JOUR
+Quand il y en a une, une carte apparaît à droite de l'accueil. Clique sur « Installer », puis relance le jeu.
+Le jeu regarde sur GitHub s'il y a du nouveau et n'envoie rien sur toi.
+
+IL FAUT
+Une carte graphique compatible Vulkan, 8 Go de mémoire et 2 Go libres.
+Si le jeu rame : pause, puis baisse la « Qualité de l'image ».
+Ta partie est rangée dans ~/.local/share/godot/app_userdata/Rouille et Gomme

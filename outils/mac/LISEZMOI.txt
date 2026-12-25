@@ -1,0 +1,33 @@
+ROUILLE & GOMME (titre provisoire)
+Version pour Mac avec une puce Apple (M1 ou plus récent)
+
+POUR JOUER
+1. Double-clique sur le fichier zip, puis range « Rouille et Gomme » dans ton dossier Applications.
+2. Double-clique sur « Rouille et Gomme ». macOS dit qu'il ne peut pas vérifier le jeu : c'est normal, il n'est pas encore signé.
+   Clique sur « Terminé », surtout pas sur « Placer dans la corbeille ».
+3. Ouvre Réglages Système, puis « Confidentialité et sécurité ». Tout en bas, clique sur « Ouvrir quand même ».
+   Tu n'auras à le faire qu'une fois.
+4. Le premier lancement prend quelques minutes : l'ordinateur prépare les images.
+
+JOUER AVEC UN AMI
+1. À l'accueil, choisis « Jouer avec des amis » (ou « Commencer avec des amis » la première fois).
+2. Tape le code de huit lettres que ton ami t'a envoyé, puis « Rejoindre ».
+3. Si macOS demande l'accès au réseau local, réponds « Autoriser ».
+4. Si personne ne répond, essayez dans l'autre sens : ouvre toi-même une partie et envoie ton code.
+Vous devez avoir la même version du jeu.
+
+LES MISES À JOUR
+Quand il y en a une, une carte apparaît à droite de l'accueil. Clique sur « Installer », puis relance le jeu.
+Le jeu regarde sur GitHub s'il y a du nouveau et n'envoie rien sur toi.
+
+TOUCHES (clavier français)
+Z Q S D : conduire ou marcher     F : monter, descendre       E : bricoler, visser
+Espace : frein à main ; à pied, sauter et grimper
+C : caméra                        M : carte
+R : remettre la voiture sur la route                          Échap : pause et toutes les commandes
+Tab : joueurs    Entrée : écrire    O : accepter une invitation    I : la refuser
+Une manette marche aussi.
+
+Si le jeu rame ou si le Mac chauffe : Échap, puis « Images par seconde » à 30, ou baisse la « Qualité de l'image ».
+Ta partie est rangée dans Bibliothèque/Application Support/Godot/app_userdata/Rouille et Gomme
+Pour désinstaller : mets simplement l'application à la corbeille.

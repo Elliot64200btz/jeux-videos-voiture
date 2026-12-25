@@ -1,0 +1,36 @@
+﻿ROUILLE & GOMME (titre provisoire)
+Version pour Windows 10 et 11 (64 bits)
+
+POUR JOUER
+1. Clic droit sur le fichier zip, puis « Extraire tout ». Le jeu ne marche pas depuis l'intérieur du zip.
+2. Ouvre le dossier extrait et double-clique sur « Rouille et Gomme ».
+3. Windows affiche « Windows a protégé votre ordinateur » : c'est normal, le jeu n'est pas encore signé.
+   Clique sur « Informations complémentaires », puis « Exécuter quand même ».
+4. Le premier lancement peut prendre quelques minutes : l'ordinateur prépare les images.
+
+JOUER AVEC UN AMI
+1. À l'accueil, choisis « Jouer avec des amis » (ou « Commencer avec des amis » la première fois).
+2. Tape le code de huit lettres que ton ami t'a envoyé, puis « Rejoindre ».
+3. Si Windows demande si le jeu peut utiliser le réseau, coche « Réseaux privés » et réponds « Autoriser l'accès ».
+4. Si personne ne répond, essayez dans l'autre sens : ouvre toi-même une partie et envoie ton code.
+Vous devez avoir la même version du jeu.
+
+LES MISES À JOUR
+Quand il y en a une, une carte apparaît à droite de l'accueil. Clique sur « Installer », puis relance le jeu.
+Le jeu regarde sur GitHub s'il y a du nouveau et n'envoie rien sur toi.
+
+TOUCHES (clavier français)
+Z Q S D : conduire ou marcher     F : monter, descendre       E : bricoler, visser
+Espace : frein à main ; à pied, sauter et grimper
+C : caméra                        M : carte
+R : remettre la voiture sur la route                          Échap : pause et toutes les commandes
+Tab : joueurs    Entrée : écrire    O : accepter une invitation    I : la refuser
+Une manette marche aussi.
+
+IL FAUT
+Un PC avec une carte graphique compatible Vulkan (à partir de 2016 environ), 8 Go de mémoire et 2 Go libres.
+Si le jeu rame : Échap, puis baisse la « Qualité de l'image ».
+
+NE SUPPRIME PAS les fichiers « .pck » : ce sont les voitures, le décor et les sons.
+Ta partie est rangée dans %APPDATA%\Godot\app_userdata\Rouille et Gomme
+Pour désinstaller : supprime simplement le dossier du jeu.

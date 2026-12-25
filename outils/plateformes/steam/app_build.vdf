@@ -1,0 +1,14 @@
+"AppBuild"
+{
+	"AppID" "NUMERO_APP"
+	"Desc" "Rouille et Gomme"
+	"Preview" "ESSAI"
+	"ContentRoot" "DOSSIER_DU_JEU"
+	"BuildOutput" "DOSSIER_DES_JOURNAUX"
+	"Depots"
+	{
+		"NUMERO_WINDOWS" "depot_windows.vdf"
+		"NUMERO_MAC" "depot_mac.vdf"
+		"NUMERO_LINUX" "depot_linux.vdf"
+	}
+}

@@ -1,0 +1,11 @@
+"DepotBuild"
+{
+	"DepotID" "NUMERO_WINDOWS"
+	"FileMapping"
+	{
+		"LocalPath" "windows/*"
+		"DepotPath" "."
+		"Recursive" "1"
+	}
+	"FileExclusion" "*.DS_Store"
+}

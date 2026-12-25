@@ -1,0 +1,33 @@
+# Idées
+
+L'équipe y puise chaque semaine, en ajoute et raye ce qui est fait. Les plus utiles d'abord, dans chaque liste.
+
+## Ce que le joueur a demandé et qui manque encore
+- Poursuites de police : aujourd'hui, il y a des radars, des contrôles et le permis à points, mais les gendarmes ne poursuivent pas.
+- Des passants et des conducteurs qui se comportent encore plus comme des humains : hésiter, se garer, s'arrêter discuter, s'énerver.
+- Des tutoriels qui expliquent mieux une vraie voiture : allumage, refroidissement, freins, électricité, radio.
+- Plus de voitures calquées sur de vrais modèles des années 80 et 90.
+
+## Images
+- Le garage de Marcel est plus vide qu'un vrai garage de village.
+- Visages de près : regard et expressions pendant les dialogues.
+- Intérieurs visibles derrière les vitrines et les fenêtres la nuit.
+- Traces de boue et de poussière qui s'accumulent en roulant, puis partent au lavage.
+
+## Choses à faire dans le jeu
+- Petits boulots : laver et revendre une voiture, aider les pompiers après un accident.
+- Un carnet d'entretien qui raconte l'histoire de chaque voiture (kilomètres, réparations, accidents).
+- Des rivaux qui se souviennent du joueur, avec leur propre voiture qui évolue.
+
+## Confort
+- Traduction en anglais : préparer les textes, puis traduire.
+- Taille des textes réglable.
+- Le menu nomme les vraies voitures dont viennent les chiffres (champ `from` de `game_data.gd`) : à revoir avant une vente en boutique.
+
+## Avec une installation complète
+- Rien pour l'instant.
+
+## Ce que l'équipe ne peut pas vérifier seule
+- Le son : personne ne l'entend dans le cloud.
+- La chauffe d'un vrai ordinateur sur une longue partie.
+- Une vraie partie entre deux maisons, un vrai PC Windows, un téléphone, une console.

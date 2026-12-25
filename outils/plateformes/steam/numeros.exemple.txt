@@ -1,0 +1,12 @@
+# Copie ce fichier en « numeros.txt » et remplis-le. Il reste sur ton ordinateur : git l'ignore.
+# Les numéros s'affichent sur le site Steamworks, une fois les 100 $ payés.
+APP=0
+DEPOT_WINDOWS=0
+DEPOT_MAC=0
+DEPOT_LINUX=0
+# Ton nom de compte Steam. N'écris jamais le mot de passe ici : l'outil de Valve le demande.
+COMPTE=nom_du_compte
+# L'outil d'envoi, dans le kit de développement téléchargé sur Steamworks.
+STEAMCMD="$HOME/steamworks/sdk/tools/ContentBuilder/builder_osx/steamcmd.sh"
+# Le dossier qui contient les trois versions du jeu : windows/, mac/ et linux/.
+JEU="$HOME/RouilleEtGomme"
