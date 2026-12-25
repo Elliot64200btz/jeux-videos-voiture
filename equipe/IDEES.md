@@ -20,6 +20,7 @@ L'équipe y puise chaque semaine, en ajoute et raye ce qui est fait. Les plus ut
 - Des rivaux qui se souviennent du joueur, avec leur propre voiture qui évolue.
 
 ## Confort
+- Plusieurs parties enregistrées (trois places) : aujourd'hui, « Nouvelle partie » efface l'ancienne pour de bon.
 - Traduction en anglais : préparer les textes, puis traduire.
 - Taille des textes réglable.
 - Le menu nomme les vraies voitures dont viennent les chiffres (champ `from` de `game_data.gd`) : à revoir avant une vente en boutique.

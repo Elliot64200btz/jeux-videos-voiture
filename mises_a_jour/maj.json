@@ -1,4 +1,14 @@
 {
  "base": "0.5.1",
- "paquets": []
+ "paquets": [
+  {
+   "version": "0.5.2",
+   "taille": 69140,
+   "sha256": "b708b7aef25f93307a5b143e19aa570071c5f340b40904accc1488fb90c41352",
+   "nouveau": [
+    "À l'accueil, tu retrouves ta voiture, comme tu l'as laissée, et ton personnage.",
+    "Tu peux y changer de tête ou de tenue sans lancer la partie."
+   ]
+  }
+ ]
 }

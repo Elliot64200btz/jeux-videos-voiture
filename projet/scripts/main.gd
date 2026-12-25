@@ -52,6 +52,7 @@ var driving := false
 var _menu: StartMenu
 var _modal_layer: CanvasLayer
 var _preview: GameCar
+var _previewed := ""                     # voiture montrée à l'accueil (vide : la mienne)
 var _preview_person: NPC
 var _donor := {}
 var _donor_root: Node
@@ -186,23 +187,33 @@ func _open_menu() -> void:
 	camera.mode = "menu"
 	_menu = StartMenu.new()
 	_menu.updater = _updater
+	_menu.mine = State.has_save() and State.load_game()
 	_menu.selection_changed.connect(_show_preview)
 	_menu.new_game.connect(_on_new_game)
 	_menu.resume_game.connect(_on_resume)
 	_menu.with_friends.connect(_on_with_friends)
 	_menu.quit_game.connect(func(): get_tree().quit())
 	_menu.edit_person.connect(_edit_in_menu)
+	_menu.person_changed.connect(func(edited: Dictionary) -> void:
+		State.character = edited.duplicate(true)
+		State.save_game())
 	_menu.watch_film.connect(_watch_film)
 	add_child(_menu)
 	Son.radio_on = false
 
 
+## La voiture et le personnage de l'accueil. id vide : ma voiture, comme je l'ai laissée ; sinon une épave à choisir.
 func _show_preview(id: String, look: Dictionary) -> void:
-	if _preview == null or _preview.car_id != id:
+	if _preview == null or _previewed != id:
 		if _preview != null:
 			_preview.queue_free()
-		_preview = _make_car(id, State.wreck_slots(id), State.wreck_look(id), Transform3D(Basis(Vector3.UP, PI), CAR_START), State.wreck_impacts(id))
+		var where := Transform3D(Basis(Vector3.UP, PI), CAR_START)
+		if id == "":
+			_preview = _make_car(State.car_id, State.slots.duplicate(true), _appearance().duplicate(true), where, State.impacts.duplicate(true))
+		else:
+			_preview = _make_car(id, State.wreck_slots(id), State.wreck_look(id), where, State.wreck_impacts(id))
 		_preview.damage_enabled = false
+		_previewed = id
 	if _preview_person == null:
 		_preview_person = NPC.new()
 		_preview_person.position = CAR_START + Vector3(1.75, -0.08, 1.3)
@@ -261,7 +272,7 @@ func _on_resume() -> void:
 
 ## « Jouer avec des amis » depuis l'accueil : ma partie s'ouvre (ou commence), puis l'écran des amis.
 func _on_with_friends(id: String, look: Dictionary) -> void:
-	if State.has_save():
+	if _menu.mine:
 		_on_resume()
 	else:
 		_on_new_game(id, look)

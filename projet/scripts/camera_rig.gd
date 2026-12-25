@@ -23,7 +23,7 @@ var _base := Vector3.ZERO
 var _push := 0.0
 var _before := Vector3.ZERO
 var _idle := 10.0
-var _orbit := 2.4
+var _orbit := -0.2                      # l'accueil s'ouvre de face : l'avant de la voiture et le visage du joueur
 ## Vue d'atelier : point visé, puis angles et distance voulus autour de lui.
 var focus := Vector3.ZERO
 var _want := Vector3(0.0, 0.3, 5.0)       # lacet, hauteur (radians), distance

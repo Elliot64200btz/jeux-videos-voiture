@@ -11,6 +11,7 @@ e57d7268f08916412098fe0c3e75bfe7 - .godot/exported/133200997/export-5e0afbb60045
 ea6ed3eeb39addb68acf025c2ff815b2 - .godot/exported/133200997/export-73d4e1c293910650dc8266f553b534ee-commerces.scn
 7b82449809c581f48f0ac95d8d9b6abb - .godot/exported/133200997/export-74faac0814d9fa6e9346cdfae9b767fa-personnages.scn
 c33f819668fed26a3df4fd35a1cfc2d6 - .godot/exported/133200997/export-76663f1cc9f3ce6d9b872b8043d50e72-epreuves.scn
+cb8e87221c776a61f1862b14e88b48ca - .godot/exported/133200997/export-7ab0b2ab17952c7ee2f65e38f2467a29-accueil.scn
 7dc01008ace80a0bc8e735c6e21f37ff - .godot/exported/133200997/export-81a30921737de6e2db37e210c18ca924-garees.scn
 b4f1e81d3580309d4543a97cf45f96cb - .godot/exported/133200997/export-83d727eb4db2e9193264b226e60a1b1d-vitesse.scn
 0508c959a88dd76cd45b002516abfdad - .godot/exported/133200997/export-87137630a7db64c30c17e804c05acea7-lien.scn
@@ -666,7 +667,7 @@ ef17c7b0eb17deee5251827f63c0b9ed 3747f456d8db3b1916f5c94c5786851f .godot/importe
 f1bdcc2c8464e080fa092675aa74309b 74059e6932357e8e363049737c79158c .godot/imported/zenith.glb-e144fad97d92c13f7321634416fe5298.scn
 923d15127a8ad6359b5a281b4136406e 79268acfd84a690eda0dc32d7a49d398 .godot/imported/zones_female.png-e9a9b24767b4e325e41819da53f4a3b1.s3tc.ctex
 a70c120fa7be23627efacc6c4f5be6ed 503a0accd71fc4c8b688d4205cc3a840 .godot/imported/zones_male.png-3d72a7d888eb3baf99e62f0693b12a69.s3tc.ctex
-515dda307ad71b18b1deef9dbe7426ef - .godot/uid_cache.bin
+31e09e83b9d2c6b2f9cf50b7472f2828 - .godot/uid_cache.bin
 66d59273f918c6df52ccf634c48fdb3c - addons/gevp/LICENSE
 2db5a5919952eb26808a6ee199cf6849 - addons/gevp/vehicle.gd.remap
 eb9c40e1221963fcbba55e2fa6b4bcdf - addons/gevp/vehicle.gdc
@@ -1345,9 +1346,9 @@ bb82f8c5633632008ce463bebcd54507 - icone.ico
 d2c29aa3e500375cd6a18769f36fad28 - icone.png
 0f082ff681e41b054b1759226577dfae - icone.png.import
 c74a9853779200b38c91a70cebd41c10 - main.tscn.remap
-73cce46fbcf6fe48068b98f72a16d7db - project.binary
+4a04aeb9ebe0da66d8458aa45671bf26 - project.binary
 c490b7a4f0456a07d9473e1b050ca623 - scripts/camera_rig.gd.remap
-977e9118236e4f4352c297348ce65933 - scripts/camera_rig.gdc
+85bbdbfb9865fe70832a90b8b95357b3 - scripts/camera_rig.gdc
 390e63369a0da541584fec5783a7ce96 - scripts/car/ai_driver.gd.remap
 73e33cc072324a15bb56562d9ab70a8c - scripts/car/ai_driver.gdc
 5deda0afeddf32ce053c5fe079f98778 - scripts/car/blaze.gd.remap
@@ -1407,7 +1408,7 @@ b9d70f19a2db24c80835451f7bd5d2df - scripts/events.gdc
 2e67cbfb8dd45ac4892d6e8aaefbb229 - scripts/game_data.gd.remap
 3bb0437c748dedd63a1a1d889039398d - scripts/game_data.gdc
 6a730f857d7952eb43e4a7e22076834a - scripts/game_version.gd.remap
-a112eb8d15f1bef33c065e36d80afa3b - scripts/game_version.gdc
+a0f742d2f561eda02b6f6fa0b4faeeaa - scripts/game_version.gdc
 81fb1ba548c963081c6391e2dd575b39 - scripts/graphics.gd.remap
 3c6e00877a010b3ca4424efa41cada80 - scripts/graphics.gdc
 ac2e297c87fcdbbe820981b7204efcb5 - scripts/guide.gd.remap
@@ -1437,7 +1438,7 @@ f6db5f2ed0f4aace7b412ba0abd9e1f1 - scripts/jobs/notice_board.gdc
 9e85b66b4935c853aa5e4230eff6f2ca - scripts/jobs/scrap_job.gd.remap
 3905a68b7d48ad1e671d29978d586860 - scripts/jobs/scrap_job.gdc
 2b5c3955728b84207f9ad8272930fb6a - scripts/main.gd.remap
-df15900b4c14c52a86876a7742c1d55e - scripts/main.gdc
+e9ff238652fba29234e2e1220de3b849 - scripts/main.gdc
 5c72228001bf8062e8ba859b18b593f9 - scripts/meet.gd.remap
 3c47f4650007813ed8c9305e409285ed - scripts/meet.gdc
 f51395c7289c385365b8441b60506021 - scripts/net/car_follower.gd.remap
@@ -1593,7 +1594,7 @@ c0548ea391966eaf15c38447a46e1a6f - scripts/ui/modal.gdc
 9a25cbce0bab4d53a32da594245cc9dc - scripts/ui/road_map.gd.remap
 0b9d5f17d56f2820d0edf24ba6a00b01 - scripts/ui/road_map.gdc
 df6ade16aa4f512664f4aafba0f6598e - scripts/ui/start_menu.gd.remap
-33613e33db3f91b49499ab439758a448 - scripts/ui/start_menu.gdc
+87f8cef6a22732c5f9683d2a9f950d54 - scripts/ui/start_menu.gdc
 8e86816ffcfbeb8564da3ffae5381940 - scripts/ui/tune_panel.gd.remap
 396b7a4eb277cf07b2b2e915b2cd9b67 - scripts/ui/tune_panel.gdc
 6b8bcedc6dea1b60c5d77108fe6cdfbd - scripts/ui/ui_kit.gd.remap
@@ -1692,6 +1693,9 @@ a24fa12b3f21ac225325a760046dc5f2 - shaders/skin.gdshader
 40940e1fb57e988d134c8f44da8ac368 - shaders/tire.gdshader
 98addd1546250fa8f06de2b8c5c66e48 - shaders/titre.gdshader
 3d71ac1374c8a2ef8a9f5824ec627ec4 - shaders/trace.gdshader
+7932ad3eda23eeebf6c8c2e0bcd17772 - tests/accueil.gd.remap
+111ced8b1fb5058662606f572ba00ed5 - tests/accueil.gdc
+e8aa61749cd6ed0bbd2502f632549fd5 - tests/accueil.tscn.remap
 043b6b23d803ca6edba3234d85bbf80f - tests/amis.gd.remap
 8cb571de66afea732822e9c8b8032eae - tests/amis.gdc
 24a252f6d66e86820f4fc50bd789034e - tests/amis.tscn.remap
