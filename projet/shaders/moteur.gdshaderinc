@@ -169,11 +169,11 @@ void fragment() {
 		height = micro * 0.00012 * relief;
 		rough += (n - 0.5) * 0.20;
 	} else if (kind == HEAT) {
-		float t = clamp(heat * (0.55 + 0.45 * age + 0.5 * glow) + (n - 0.5) * 0.42 + (fine - 0.5) * 0.12, 0.0, 1.0);
+		float t = clamp(heat * (0.55 + 0.45 * age + 0.5 * glow) + ((n - 0.5) * 0.42 + (fine - 0.5) * 0.12) * (metal > 0.8 ? 0.35 : 1.0), 0.0, 1.0);
 		vec3 blued = temper(t);
-		col = mix(col * (0.75 + 0.5 * fine), blued * mix(0.75, 1.15, fine), metal > 0.8 ? 0.85 : 0.42);
+		col = metal > 0.8 ? mix(col, blued, 0.85) * (0.94 + 0.12 * fine) : mix(col * (0.75 + 0.5 * fine), blued * mix(0.75, 1.15, fine), 0.42);
 		height = micro * 0.00030 * relief;
-		rough += (fine - 0.5) * 0.22 + 0.10 * ramp(t, 0.75, 1.0);
+		rough += (fine - 0.5) * (metal > 0.8 ? 0.06 : 0.22) + 0.10 * ramp(t, 0.75, 1.0);
 	} else if (kind == FINS) {
 		float row = p.y / 0.0098;
 		float tube = smoothstep(0.30, 0.42, abs(fract(row) - 0.5));

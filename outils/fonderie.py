@@ -107,6 +107,20 @@ def prism(points, z0, z1, r=0.004, grow=0.0, axis="z"):
     return f, list(lo), list(hi)
 
 
+def bend(points, radii, n=4):
+    """Adoucit une ligne brisée et ses rayons, pour path() : un conduit coulé n'a pas d'angles."""
+    p = [np.array(q, float) for q in points]
+    r = [float(v) for v in (radii if hasattr(radii, "__len__") else [radii] * len(p))]
+    k = [np.append(q, v) for q, v in zip(p, r)]
+    out = []
+    for i in range(len(k) - 1):
+        a, b, c, d = k[max(i - 1, 0)], k[i], k[i + 1], k[min(i + 2, len(k) - 1)]
+        for t in np.arange(n) / n:
+            out.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    out.append(k[-1])
+    return [q[:-1] for q in out], [q[-1] for q in out]
+
+
 def path(points, radii, squash=1.0):
     """Conduit : suite de cônes à bouts ronds le long d'une ligne ; squash aplatit la section selon z."""
     p = [np.array(q, float) for q in points]
@@ -305,7 +319,7 @@ def drill(a, b, r0, mat="alu_fin", r1=None, seg=0):
 
 
 def block(lo, hi, mat="alu_fin"):
-    lo, hi = np.array(lo, float), np.array(hi, float)
+    lo, hi = np.minimum(lo, hi).astype(float), np.maximum(lo, hi).astype(float)
     return mark(Manifold.cube(tuple(hi - lo)), mat).translate(tuple(lo))
 
 
@@ -383,6 +397,15 @@ class Piece(Mec):
             mats[index[i]:index[i + 1]] = NAMES.index(MAT[int(k)])
         self.sheets.append((v, f, mats, self.heat if heat is None else heat))
         return self
+
+    def slab(self, *args, **kw):
+        """Plaque de detail.py, faces vers l'extérieur (ici, rien ne les remet à l'endroit ensuite)."""
+        first = len(self.faces)
+        super().slab(*args, **kw)
+        v = np.array([tuple(p) for p in self.verts], np.float64)
+        volume = sum(np.dot(v[q[0]], np.cross(v[q[i]], v[q[i + 1]])) for q in self.faces[first:] for i in range(1, len(q) - 1))
+        if volume < 0:
+            self.faces[first:] = [q[::-1] for q in self.faces[first:]]
 
     def arrays(self):
         """Tous les triangles : positions, matière, dépliage, mouvement, chaleur."""

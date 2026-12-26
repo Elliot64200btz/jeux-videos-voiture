@@ -43,6 +43,9 @@ detail.PALETTE.update({
     "carbone": ((0.012, 0.012, 0.013), 0.22, 0.0, CARBON, 1.0, 0.3, 0.0, 0.7, 0.3, 0.0),
     "titane": ((0.34, 0.32, 0.30), 0.34, 0.95, detail.UNI, 1.0, 0.2, 0.0, 0.4, 0.4, 0.3),
     "fonte_chaude": ((0.125, 0.082, 0.060), 0.80, 0.30, detail.CAST, 1.0, 1.0, 1.0, 0.4, 0.2, 0.2),
+    "coton": ((0.30, 0.012, 0.010), 0.85, 0.0, detail.RUBBER, 1.0, 0.6, 0.0, 1.0, 0.2, 0.0),
+    "ailettes_alu": ((0.30, 0.30, 0.30), 0.42, 0.85, detail.FINS, 1.0, 1.0, 0.0, 0.7, 0.3, 0.0),
+    "ceramique": ((0.74, 0.73, 0.70), 0.20, 0.0, detail.UNI, 1.0, 0.0, 0.0, 0.5, 0.3, 0.0),
     "courroie_lisse": ((0.013, 0.013, 0.0135), 0.58, 0.0, detail.RUBBER, 1.0, 0.2, 0.0, 0.5, 0.4, 0.0),
     "anodise": ((0.02, 0.09, 0.36), 0.30, 0.80, detail.UNI, 1.0, 0.1, 0.0, 0.5, 0.4, 0.6),
 })
@@ -569,6 +572,9 @@ def describe(m):
                        "wr": r(m.wr)}
     m.info["cylindres"] = [[c, r(m.cyl[c][0].angle), r(m.cyl[c][1]), r(m.phase[c]), m.cyl[c][0].ex] for c in sorted(m.cyl)]
     m.info["couleurs"] = m.look.get("paint", {})
+    m.info["allumage"] = m.look.get("coil", "")
+    m.info["admission"] = m.look.get("intake", "")
+    m.info["meme_cote"] = bool(m.look.get("same", False))
 
 
 def build(code, spec, order):

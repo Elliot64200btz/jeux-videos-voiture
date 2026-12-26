@@ -123,8 +123,8 @@ def collecteur(m):
         u, v_, z, r, half = q
         mo.add(box((plane - 0.0045, v, z), (0.0095, 2 * r + 0.026, 2 * half + 0.022), 0.0035), 0.004)
         zi = z - math.copysign(min(0.16 * B, abs(z - np.mean(zs))), z - np.mean(zs)) if len(zs) > 1 else z
-        flat = half / r
-        mo.add(path([(plane - 0.004, v, z), (plane - 0.024, v - 0.10 * drop, z), (axis[0] + 0.004, axis[1] + 0.3 * rl, zi)], [r + 0.004, r + 0.0045, rl * 0.86], 1.0 + 0.35 * (flat - 1)), 0.009)
+        for dz in ((-(half - r), half - r) if half > 1.1 * r else (0.0,)):          # un conduit par soupape, qui se rejoignent
+            mo.add(path(*fo.bend([(plane - 0.004, v, z + dz), (plane - 0.024, v - 0.10 * drop, z + 0.8 * dz), (axis[0] + 0.004, axis[1] + 0.3 * rl, zi + 0.2 * dz)], [r + 0.0045, r + 0.005, rl * 0.86], 3)), 0.009)
     mo.add(path([(axis[0], axis[1], min(zs) + 0.05 * B), (axis[0], axis[1], max(zs) - 0.05 * B)], rl), 0.012)
     for k in (0, 1, 2) if len(zs) > 4 or m.kind == "L" else (0,):         # bossages où se pose le coude : au milieu, ou deux pour un double turbo
         z = np.mean(zs) + (0, -0.29, 0.29)[k] * (span + 0.6 * B)
@@ -138,7 +138,7 @@ def collecteur(m):
     cut = [block((plane, -1, -2), (plane + 0.1, 1, 2), "usine")]
     for u, v_, z, r, half in rows:
         for dz in ((-(half - r), half - r) if half > 1.1 * r else (0.0,)):
-            cut.append(drill((plane - 0.018, v, z + dz), (plane + 0.01, v, z + dz), r + 0.0005, "suie", seg=22))
+            cut.append(drill((plane - 0.013, v, z + dz), (plane + 0.01, v, z + dz), r + 0.0005, "suie", seg=22))
     s = carve(s, cut)
     for bank in m.banks:
         p = Piece("collecteur_%d" % bank.index)
@@ -228,7 +228,7 @@ def _admission_ligne(m, style):
     mo = Moule((far[1], v - 0.050, lo_z - 0.72 * B), (far[0], v + max(C[1] + half[1], 0.03) + 0.022, z_end + 0.035), 0.0024)
     for z in zs:
         pts, rad = run(z)
-        mo.add(path(pts, rad, 1.0 + 0.30 * (flat - 1)), 0.006)
+        mo.add(path(*fo.bend(pts, rad), 1.0 + 0.30 * (flat - 1)), 0.006)
     # bride continue, vis entre les conduits
     mo.add(box((plane + w * 0.006, v, mid), (0.0125, 2 * r + 0.020, hi_z - lo_z + 2 * rows[0][4] + 0.020), 0.003), 0.005)
     if not m.same:
@@ -382,7 +382,7 @@ def _admission_v(m, style):
             end = np.array([far, yp - 0.004, a[2]])
             low = np.array([s * gap * 0.35, max(y0 + 0.052, a[1] + 0.045), a[2]])
             pts = [a - d * 0.002, a + d * 0.030, low, np.array([far * 0.55, (low[1] + end[1]) / 2 + 0.004, a[2]]), end]
-        mo.add(path(pts, [rr, rr, rr * 1.0] + [rr * 1.08] * (len(pts) - 3), 1.12), 0.007)
+        mo.add(path(*fo.bend(pts, [rr, rr, rr * 1.0] + [rr * 1.08] * (len(pts) - 3)), 1.12), 0.007)
     for bank in m.banks:                   # brides
         c, s_ = fo.rot(bank.angle)
         a = spot(m, bank, plane, v, 0)
@@ -460,6 +460,8 @@ def accessoires(m):
     if m.kind == "L":
         alt = (max(m.B / 2 + 0.016, 0.062) + 0.082, 0.118)
         water = (-0.030, 0.128)
+        if m.diesel:                       # l'autre côté est pris par la pompe d'injection
+            alt, water = (-alt[0], alt[1]), (-water[0], water[1])
     elif m.kind == "V":
         alt = (m.W + 0.078, 0.028)
         water = (-0.030, 0.130)

@@ -45,6 +45,11 @@ func setup(engine: String) -> void:
 	open = _material("res://shaders/moteur_coupe.gdshader")
 
 
+## La matière seule, sans moteur : pour les planches des pièces communes.
+func materials() -> void:
+	whole = _material("res://shaders/moteur.gdshader")
+
+
 ## Repère d'une rangée dans le moteur : u vers l'admission, v depuis le plan de joint (comme pose() dans outils/moteurs_haut.py).
 func bank_frame(index: int) -> Transform3D:
 	var seen: Array[float] = []

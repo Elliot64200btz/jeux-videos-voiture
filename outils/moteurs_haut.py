@@ -66,8 +66,14 @@ def culasse(m):
     water = Moule((-0.72 * B, 0.004, z0), (0.72 * B, max(vt, 0.9 * B), z1), 0.0042)
     mid, long = (z0 + z1) / 2, z1 - z0
     low = 0.66 * B
-    shoulder = min(0.90 * B, vt - 0.012)
-    mo.add(prism([(-low, -0.004), (low, -0.004), (low + 0.02 * B, 0.34 * B), (half - 0.004, shoulder), (half, vt + 0.01), (-half, vt + 0.01), (-(half - 0.004), shoulder), (-low - 0.02 * B, 0.34 * B)], z0 - 0.004, z1 + 0.004, 0.003), 0)
+    if train == "dohc":
+        floor = 0.88 * B if max(m.look["phi"]) > 8 else 0.80 * B
+    elif train == "droit":
+        floor = 0.78 * B
+    else:
+        floor = m.valves[0][2][1] + m.valves[0][3][1] * m.seat_t - 0.02 * B
+    shoulder = min(0.90 * B, vt - 0.012, floor - 0.007)
+    mo.add(prism([(-low, -0.004), (low, -0.004), (low + 0.02 * B, 0.34 * B), (half - 0.0004, shoulder), (half, vt + 0.01), (-half, vt + 0.01), (-(half - 0.0004), shoulder), (-low - 0.02 * B, 0.34 * B)], z0 - 0.004, z1 + 0.004, 0.003), 0)
     # brides des collecteurs
     lines = ports(m)
     for kind, i, line, r in lines:
@@ -90,18 +96,14 @@ def culasse(m):
     towers = []
     if train == "dohc":
         inner = 0.515 * B - 0.0125
-        floor = 0.88 * B if max(m.look["phi"]) > 8 else 0.80 * B
         for s in (-1, 1):
             mo.cut(box((s * (inner + half - wall) / 2, floor + 0.2, mid), (half - wall - inner, 0.4, long - 2 * wall), 0.006), 0.004)
         mo.cut(box((0, 0.74 * B + 0.2, mid), (2 * (inner - 0.0045), 0.4, long - 2 * 0.010), 0.006), 0.004)
         towers = [(c[1], z, 0.12 * B) for c in m.cams for z in zs] + [(c[1], z1 - 0.010, 0.020) for c in m.cams]
     elif train == "droit":
-        floor = 0.78 * B
         mo.cut(box((0, floor + 0.2, mid), (2 * (half - wall), 0.4, long - 2 * wall), 0.006), 0.004)
         towers = [(m.cams[0][1], z, 0.16 * B) for z in sorted({q[1] for q in bolts})[1:-1]] + [(m.cams[0][1], z, 0.020) for z in (z0 + 0.012, z1 - 0.012)]
     else:
-        tip = vc[0][2][1] + vc[0][3][1] * ts
-        floor = tip - 0.02 * B
         mo.cut(box((0, floor + 0.2, mid), (2 * (half - wall), 0.4, long - 2 * wall), 0.006), 0.004)
         if m.cams:
             step = sorted({q[1] for q in bolts})
@@ -162,7 +164,8 @@ def culasse(m):
     # --- usinage
     big = 0.6
     cut = [block((-big, -0.05, -big), (big, 0, big), face), block((-big, vt, -big), (big, vt + 0.05, big), face), block((-big, -big, z1), (big, big, z1 + 0.05), face), block((-big, -big, z0 - 0.05), (big, big, z0), face)]
-    cut += [block((ua, -0.02, -big), (ua + 0.05, m.va + 0.30 * B, big), face), block((-ue - 0.05, -0.02, -big), (-ue, m.ve + 0.28 * B, big), face)]
+    flat = lambda plane, v: v if half <= plane else min(v, floor - 0.0045)          # la bride ne mord jamais dans le bac à huile
+    cut += [block((ua, -0.02, -big), (ua + 0.05, flat(ua, m.va + 0.30 * B), big), face), block((-ue - 0.05, -0.02, -big), (-ue, flat(ue, m.ve + 0.28 * B), big), face)]
     add = []
     for z in zs:
         if not m.diesel:
@@ -191,6 +194,11 @@ def culasse(m):
         way = (c - a) / np.linalg.norm(c - a)
         seat_at = a + way * (0.24 * B if not m.diesel else 0.30 * B)
         cut += [drill(a - way * 0.02, c, 0.0067, "usine", seg=16), drill(seat_at, c + way * 0.05, rw, face, seg=24)]
+    for kind, i, line, r in lines:       # bouches des conduits, fraisées bien rondes
+        u, v, z = line[-1]
+        w = 1 if u > 0 else -1
+        plane = ua if w > 0 else ue
+        cut.append(drill((w * (plane - 0.013), v, z), (w * (plane + 0.01), v, z), r[-1] + 0.0004, "suie" if kind == "e" else face, seg=22))
     for u, z, w in towers:
         cut.append(drill((u, vt, z - w), (u, vt, z + w), rj + 0.0004, face, seg=30))
     if m.cams:                           # passage des arbres dans la paroi avant
@@ -549,8 +557,7 @@ def cache(m):
             elif style == "vallee":
                 for x in (lo + 0.007, hi - 0.007):
                     mo.add(box((x, top, mid), (0.0040, 0.0050, long - 0.04), 0.0015), 0.003)
-    if style == "plat":                  # gorge centrale : bobines ou fils
-        mo.cut(box((0, top + 0.004, mid), (0.056, 0.026, long - 0.030), 0.004), 0.003)
+    if style == "plat":
         if look["text"] if "text" in look else False:
             for s in (-1, 1):
                 for x in np.linspace(0.040, out - 0.016, 3)[1:]:
@@ -564,10 +571,13 @@ def cache(m):
         c = p2.mean(0)
         inside = [(c[0] + (x - c[0]) * (1 - wall / (abs(x - c[0]) + 1e-6)) if abs(x - c[0]) > wall else x, y - wall if y > vt + 1e-6 else vt - 0.02) for x, y in pts]
         mo.cut(prism(inside, ends[0] + wall, ends[1] - wall, max(soft - 0.002, 0.002)), 0.002)
+    if style == "plat":                  # gorge centrale, où dorment les bobines ou les fils
+        mo.add(both(box((0, top - 0.004, mid), (0.056 + 2 * wall, 0.018 + 2 * wall, long - 0.030 + 2 * wall), 0.005), prism(shells[0], z0, z1, soft)), 0.002)
+        mo.cut(box((0, top + 0.004, mid), (0.056, 0.026, long - 0.030), 0.004), 0.003)
     wells = m.train in ("dohc", "quatre") or look["cover"] == "simple" and m.diesel
     if wells and style in ("plat", "simple"):
         for z in zs:
-            mo.add(rod((0, vt - 0.003, z), (0, top - 0.004, z), 0.0168, edge=0.001), 0.002)
+            mo.add(rod((0, vt - 0.003, z), (0, top - (0.0075 if style == "plat" else 0.004), z), 0.0168, edge=0.001), 0.002)
             mo.cut(rod((0, vt - 0.02, z), (0, top + 0.03, z), 0.0138, edge=0.001), 0)
     s = mo.solid(mat, 0.0003)
     s = s - block((-0.5, vt - 0.05, -1), (0.5, vt + 0.0002, 1), "alu_fin")
@@ -603,7 +613,7 @@ def cache(m):
             size *= min(1.0, (long - 0.05) / max(wide, 1e-6))
             spot_u = {"vallee": (inner + out) / 2, "jumelle": -(inner + out) / 2, "plat": 0.66 * out, "simple": 0.0, "tole": 0.0}[style]
             high = top + (0.0005 if style != "simple" else 0.0034)
-            r = Vector((0, 0, -1.0))
+            r = Vector((0, 0, -1.0 if up.x > -0.1 else 1.0))      # se lit du dehors, sur chaque rangée
             p.text(text, spot(m, bank, spot_u, high, mid), size, r, up.cross(r), mat="lettres" if mat == "cache" else "usine", depth=0.0016)
         m.pieces[p.name] = p
 
@@ -810,6 +820,7 @@ def carter_distribution(m, chain):
         for loop, z in m.loops:
             circles += [(x, y, r + 0.016) for x, y, r, s in loop]
         circles += [(0, 0, 0.062), (m.W * 0.8, m.sk + 0.012, 0.012), (-m.W * 0.8, m.sk + 0.012, 0.012)] if m.kind != "H" else [(0, 0, 0.066)]
+        circles += [(q[2], q[3], 0.043) for q in m.shafts]      # les arbres menés par engrenage aussi
         mat, wall, z0, z1 = "alu", 0.0040, zf + 0.0005, zt + 0.021
         low = m.sk if m.kind != "H" else -1
     else:
