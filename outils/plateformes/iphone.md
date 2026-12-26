@@ -25,6 +25,8 @@ Il faut un iPhone XS, XR ou plus récent, ou un iPad avec une puce A12 ou plus r
        python3 outils/plateformes/allege_images.py ~/Desktop/RouilleIOS/RouilleEtGomme.pck ~/Desktop/RouilleIOS/leger.pck
        mv ~/Desktop/RouilleIOS/leger.pck ~/Desktop/RouilleIOS/RouilleEtGomme.pck
 
+   Dans l'atelier (Linux), `outils/plateformes/iphone.sh <dossier>` fait les étapes 3 et 4 en une fois.
+
 5. Ouvre `RouilleEtGomme.xcodeproj` d'un double-clic. Garde tout le dossier ensemble : le projet a besoin des fichiers posés à côté (1 Go environ).
 6. Dans Xcode, clique sur RouilleEtGomme en haut à gauche, puis « Signing & Capabilities ». Dans « Team », choisis ton compte. Si le nom `fr.rouilleetgomme.jeu` est refusé, ajoute quelque chose à la fin.
 7. Branche l'appareil avec un câble. Sur l'appareil : Réglages, Confidentialité et sécurité, Mode développeur, puis laisse-le redémarrer.
