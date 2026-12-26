@@ -10,6 +10,12 @@ assert len(p) == 1, "pas de projet Xcode dans " + d
 s = open(p[0], encoding="utf-8").read()
 s = re.sub(r"^[ \t]*(DEVELOPMENT_TEAM|DevelopmentTeam) = [^;]*;\n", "", s, flags=re.M)
 open(p[0], "w", encoding="utf-8").write(s)
+for f in glob.glob(glob.escape(d) + "/*/*-Info.plist"):       # caméra, photos, micro : le jeu ne s'en sert pas, et Apple refuse une raison vide
+    t = open(f, encoding="utf-8").read()
+    t, n = re.subn(r"[ \t]*<key>NS\w+UsageDescription</key>\s*<string></string>[ \t]*\n?", "", t)
+    open(f, "w", encoding="utf-8").write(t)
+    plistlib.loads(t.encode("utf-8"))
+    print("autorisations sans raison enlevées :", n)
 for f in glob.glob(glob.escape(d) + "/*visionos*.xcframework"):
     if os.path.basename(f) not in s:
         shutil.rmtree(f)
