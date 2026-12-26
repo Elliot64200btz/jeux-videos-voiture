@@ -26,7 +26,7 @@ fi
 
 # --- De quoi refaire les modèles ---
 if [ "$1" = modeles ]; then
-  python3 -c "import bpy, meshoptimizer" 2> /dev/null || pip install -q --break-system-packages bpy==5.3.1 meshoptimizer > "$S/pip2.log" 2>&1 || rate "Blender (voir $S/pip2.log)"
+  python3 -c "import bpy, meshoptimizer" 2> /dev/null || pip install -q --break-system-packages bpy==5.3.1 meshoptimizer manifold3d scikit-image embreex > "$S/pip2.log" 2>&1 || rate "Blender (voir $S/pip2.log)"
   M=30c159e4632ce72a6c0c6ec9650987cf432608cc; X=~/.config/blender/5.3/extensions/user_default
   if [ ! -d $X/mpfb ]; then
     prend https://codeload.github.com/makehumancommunity/mpfb2/zip/$M "$S/tele/mpfb2.zip"
