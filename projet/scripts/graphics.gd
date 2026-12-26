@@ -11,7 +11,7 @@ const DEFAULT := BALANCED
 ## et avoir une méthode set_quality(level).
 static var level := DEFAULT
 
-## Finesse gardée aux personnages quand le reste se simplifie (téléphones) : trop simplifiée, la peau traverse les vêtements.
+## Finesse rendue aux personnages quand le reste se simplifie (téléphones, qualités basses) : sans elle, la peau traverse les vêtements.
 static var people_detail := 1.0
 
 
