@@ -128,18 +128,18 @@ Données fixes du jeu : voitures, pièces et outils. Les marques sont inventées
 ## scripts/game_version.gd (10 lignes)
 Les numéros de version. Ils sont dans un script parce qu'une mise à jour légère ne peut pas changer project.godot : le moteur l'a déjà lu quand elle s'ouvre. La version affichée à l'accueil. À augmenter à chaque mise à jour. Deux joueurs ne se rejoignent que s'ils ont le même. À changer seulement si ce que les ordinateurs s'envoient change, ou si la carte, les voitures ou les pièces ne sont plus les mêmes. Les 0.5.0 déjà données aux amis portent celui-ci.
 
-## scripts/graphics.gd (225 lignes)
+## scripts/graphics.gd (228 lignes)
 Réglages d'image, du plus beau au plus léger. « Équilibrée » est pensé pour un MacBook Air ; « Ultra » pour un gros PC, une PS5, une Xbox Series et les vidéos ; « Mobile » pour un téléphone, une tablette ou une Switch. Niveau en cours, lisible de partout. Pour être prévenu d'un changement : entrer dans le groupe « qualite » et avoir une méthode set_quality(level).
-- 16 `static func tier(l := level) -> int` : Rang 0 à 2 (élevé, équilibré, léger) pour les tableaux à trois valeurs.
-- 21 `static func set_moving(node: Node) -> void` : Voitures et personnages bougent : ils vont sur le calque 2, ignoré par les reflets figés.
-- 31 `static func set_inside(node: Node) -> void`
-- 41 `static func under_shadow(width: float, length: float) -> Decal` : Ombre douce sous la caisse, par tous les temps : elle pose la voiture sur la route.
-- 77 `static func puddle(parent: Node, at: Vector3) -> Decal` : Flaque de liquide de refroidissement qui s'étale sous un radiateur percé. at : dans le monde.
-- 117 `static func scorch(parent: Node, place: Transform3D, info: Dictionary) -> Decal` : Trace noire et cendres laissées sur la route par une voiture qui a brûlé.
-- 153 `static func smoke_material() -> StandardMaterial3D` : Bouffée de fumée : une des quatre volutes de la planche, toujours face à la caméra.
-- 175 `static func scale_of(l: int) -> float`
-- 180 `static func set_screen_effects(env: Environment, l: int) -> void` : Effets calculés sur l'image affichée : recoins, reflets, lumière renvoyée. Rien en « Équilibrée » et en dessous.
-- 193 `static func apply(new_level: int, view: View3D, env: Environment, sun: DirectionalLight3D) -> void`
+- 19 `static func tier(l := level) -> int` : Rang 0 à 2 (élevé, équilibré, léger) pour les tableaux à trois valeurs.
+- 24 `static func set_moving(node: Node) -> void` : Voitures et personnages bougent : ils vont sur le calque 2, ignoré par les reflets figés.
+- 34 `static func set_inside(node: Node) -> void`
+- 44 `static func under_shadow(width: float, length: float) -> Decal` : Ombre douce sous la caisse, par tous les temps : elle pose la voiture sur la route.
+- 80 `static func puddle(parent: Node, at: Vector3) -> Decal` : Flaque de liquide de refroidissement qui s'étale sous un radiateur percé. at : dans le monde.
+- 120 `static func scorch(parent: Node, place: Transform3D, info: Dictionary) -> Decal` : Trace noire et cendres laissées sur la route par une voiture qui a brûlé.
+- 156 `static func smoke_material() -> StandardMaterial3D` : Bouffée de fumée : une des quatre volutes de la planche, toujours face à la caméra.
+- 178 `static func scale_of(l: int) -> float`
+- 183 `static func set_screen_effects(env: Environment, l: int) -> void` : Effets calculés sur l'image affichée : recoins, reflets, lumière renvoyée. Rien en « Équilibrée » et en dessous.
+- 196 `static func apply(new_level: int, view: View3D, env: Environment, sun: DirectionalLight3D) -> void`
 
 ## scripts/guide.gd (66 lignes)
 GPS : le chemin le plus court par les routes, d'un point à un autre de la carte.
@@ -549,12 +549,12 @@ Mises à jour : regarde sur Internet s'il en existe une, la télécharge, la vé
 - 237 `func _go(next: int) -> void`
 - 243 `func restart() -> void` : Ferme le jeu et le rouvre, mis à jour.
 
-## scripts/view3d.gd (70 lignes)
+## scripts/view3d.gd (71 lignes)
 L'image du monde, calculée à part puis posée sous l'interface. Un écran de portable affiche souvent moins de points que la fenêtre n'en demande : au-delà d'une certaine finesse, calculer plus ne se voit pas mais fait chauffer. L'interface reste à pleine finesse.
 - 19 `func _ready() -> void`
 - 46 `func _exit_tree() -> void`
 - 52 `func resize() -> void` : Taille de l'image 3D : celle de la fenêtre, plafonnée.
-- 60 `func _process(_delta: float) -> void` : La même caméra filme pour la fenêtre (visée, clics) et pour l'image 3D.
+- 61 `func _process(_delta: float) -> void` : La même caméra filme pour la fenêtre (visée, clics) et pour l'image 3D.
 
 ## scripts/car/ai_driver.gd (323 lignes)
 Pilote adverse : trajectoire extérieur-corde-extérieur, freinage anticipé, dépassements, arrêts, et, dans l'arène, chasse aux autres voitures.
@@ -1614,7 +1614,7 @@ Mèches de cheveux, barbe, sourcils et cils : de fins rubans plantés dans la pe
 - 61 `static func plant(skeleton: Skeleton3D, gender: String, style: String, brows: int, beard: int, hair: Material, face: Material) -> void` : Plante les mèches sur un personnage. « style » : nom de la coiffure (vide : crâne rasé).
 - 79 `static func set_ranges(skeleton: Skeleton3D, level: int, zoom := 1.0) -> void` : Règle les distances. « zoom » : combien de fois plus loin on garde les détails (gros plans au téléobjectif).
 
-## scripts/people/humanoid.gd (740 lignes)
+## scripts/people/humanoid.gd (743 lignes)
 Personnage réaliste (MakeHuman), animé par des mouvements captés sur de vraies personnes (base Carnegie Mellon). Il regarde vers -Z. Fabriqué par outils/make_people.py.
 - 189 `static func known(who: String) -> Dictionary` : Apparence d'une personne connue, en gros plan possible.
 - 194 `static func random_look() -> Dictionary`
@@ -1633,27 +1633,27 @@ Personnage réaliste (MakeHuman), animé par des mouvements captés sur de vraie
 - 416 `func build(look: Dictionary) -> void`
 - 503 `func reshape(look: Dictionary) -> void` : Applique les curseurs du visage et du corps, sans rien reconstruire.
 - 524 `func _ready() -> void`
-- 529 `func set_quality(level: int) -> void` : Finesse des cheveux et du visage selon la qualité choisie.
-- 535 `func close_up(zoom := 3.0) -> void` : Gros plan (éditeur de personnage, cinématique) : les détails restent, même vus de loin au téléobjectif.
-- 541 `func expression(nom: String, seconds := 2.5) -> void` : Une expression passe sur le visage : « concentre », « etonne », « content » ou « inquiet » (voir FaceLife.FEELINGS).
-- 549 `func _process(delta: float) -> void` : Clignements, lèvres qui bougent en parlant, sourire. Seulement de près : au-delà on ne le voit pas.
-- 585 `func drive(model: CarModel, car: GameCar = null) -> void` : Assis au volant de cette voiture, dont il est l'enfant : pieds aux pédales, mains sur le volant, tête sous le toit. Avec « car », il suit la conduite image par image ; sinon la pose est calculée une fois et ne coûte plus rien.
-- 605 `func eye_position() -> Vector3` : Position des yeux (repère du personnage).
-- 612 `func posture() -> Posture`
-- 617 `func fit_shoes() -> void` : Mesure la chaussure portée avec les formes de ce corps-là : les pieds se posent exactement dessus.
-- 624 `func skeleton() -> Skeleton3D`
-- 628 `func gender() -> String`
-- 633 `func resize(size: float) -> void` : Échelle du corps, sans toucher au personnage lui-même.
-- 640 `func eye_height() -> float` : Hauteur des yeux debout, selon le sexe et la taille.
-- 644 `func wave() -> void`
-- 653 `func talk(seconds: float) -> void`
-- 664 `func gesture(kind: String, seconds := 0.0) -> void` : Geste de travail, joué jusqu'à stop_gesture() ou pendant « seconds » : « porter » (un objet dans les bras, en marchant aussi), « accroupi » (à genoux devant une roue), « penche » (les mains dans un moteur), « frotter » (éponge ou chiffon), « ramasser » (une fois, au sol), « pousser » (une voiture, un chariot), « arroser » (jet ou extincteur).
-- 672 `func stop_gesture() -> void`
-- 678 `func animate(speed: float, delta: float) -> void`
-- 709 `func leading_foot() -> int` : Pied qui passe devant en ce moment, pour partir du bon pied dans un saut.
-- 716 `func land_on(foot: int) -> void` : Reprend la course juste après la pose de ce pied.
-- 721 `func look_toward(world_point: Vector3, delta: float) -> void`
-- 735 `func stand_still() -> void` : Pose calme et droite, pour l'éditeur de personnage.
+- 529 `func set_quality(level: int) -> void` : Finesse des cheveux, du visage et du corps selon la qualité choisie.
+- 538 `func close_up(zoom := 3.0) -> void` : Gros plan (éditeur de personnage, cinématique) : les détails restent, même vus de loin au téléobjectif.
+- 544 `func expression(nom: String, seconds := 2.5) -> void` : Une expression passe sur le visage : « concentre », « etonne », « content » ou « inquiet » (voir FaceLife.FEELINGS).
+- 552 `func _process(delta: float) -> void` : Clignements, lèvres qui bougent en parlant, sourire. Seulement de près : au-delà on ne le voit pas.
+- 588 `func drive(model: CarModel, car: GameCar = null) -> void` : Assis au volant de cette voiture, dont il est l'enfant : pieds aux pédales, mains sur le volant, tête sous le toit. Avec « car », il suit la conduite image par image ; sinon la pose est calculée une fois et ne coûte plus rien.
+- 608 `func eye_position() -> Vector3` : Position des yeux (repère du personnage).
+- 615 `func posture() -> Posture`
+- 620 `func fit_shoes() -> void` : Mesure la chaussure portée avec les formes de ce corps-là : les pieds se posent exactement dessus.
+- 627 `func skeleton() -> Skeleton3D`
+- 631 `func gender() -> String`
+- 636 `func resize(size: float) -> void` : Échelle du corps, sans toucher au personnage lui-même.
+- 643 `func eye_height() -> float` : Hauteur des yeux debout, selon le sexe et la taille.
+- 647 `func wave() -> void`
+- 656 `func talk(seconds: float) -> void`
+- 667 `func gesture(kind: String, seconds := 0.0) -> void` : Geste de travail, joué jusqu'à stop_gesture() ou pendant « seconds » : « porter » (un objet dans les bras, en marchant aussi), « accroupi » (à genoux devant une roue), « penche » (les mains dans un moteur), « frotter » (éponge ou chiffon), « ramasser » (une fois, au sol), « pousser » (une voiture, un chariot), « arroser » (jet ou extincteur).
+- 675 `func stop_gesture() -> void`
+- 681 `func animate(speed: float, delta: float) -> void`
+- 712 `func leading_foot() -> int` : Pied qui passe devant en ce moment, pour partir du bon pied dans un saut.
+- 719 `func land_on(foot: int) -> void` : Reprend la course juste après la pose de ce pied.
+- 724 `func look_toward(world_point: Vector3, delta: float) -> void`
+- 738 `func stand_still() -> void` : Pose calme et droite, pour l'éditeur de personnage.
 
 ## scripts/people/motion.gd (146 lignes)
 Mouvement réglé à la main : chaque partie du corps passe par des positions à des instants donnés, reliées en douceur. Une partie absente reste à l'animation captée. Joué par-dessus elle, à travers Posture.  Parties : « bassin » [x, y, z, penché en avant, tourné à gauche, penché à gauche], « dos » [penché, tourné, penché de côté], « tete » [baissée, tournée à gauche], « pied_g » et « pied_d » [x, y, z, pointe levée, pointe à gauche] (semelle sous la cheville), « main_g » et « main_d » [x, y, z, doigts levés, doigts vers la gauche, paume tournée], « genou_g », « coude_g »… [x, y, z] : point vers lequel plie l'articulation, « prise_g » et « prise_d » [doigts fermés]. Avant = -Z, gauche = -X. Mètres pour un homme de taille moyenne (« unit » met à l'échelle), angles en radians.
@@ -2011,10 +2011,10 @@ La direction : une glissière sous le pouce (le point d'appui devient le milieu)
 - 41 `func rest(delta: float) -> void` : Le volant revient au milieu quand on le lâche.
 - 47 `func _draw() -> void`
 
-## scripts/platform/tactile/disposition.gd (52 lignes)
+## scripts/platform/tactile/disposition.gd (53 lignes)
 Range l'affichage du jeu (carte, argent, compteur, conseils) en haut de l'écran, pour laisser le bas aux pouces. x0, y0 : coin libre en haut à gauche ; right : bord gauche des boutons ronds ; foot : haut de la pédale de frein.
 - 11 `static func arrange(hud: HUD, on: bool, x0: float, y0: float, right: float, foot: float) -> void` : x0, y0 : coin libre en haut à gauche ; right : bord gauche des boutons ronds ; foot : haut de la pédale de frein.
-- 45 `static func _put(what: Control, at: Vector2, zoom: float) -> void`
+- 46 `static func _put(what: Control, at: Vector2, zoom: float) -> void`
 
 ## scripts/platform/tactile/manche.gd (45 lignes)
 Manette virtuelle, à pied : elle se place sous le pouce, où qu'il se pose sur la moitié gauche. Poussée à fond, on court.
@@ -2140,24 +2140,24 @@ Combiné de bord : compte-tours à aiguille, vitesse, rapport, essence, tempéra
 - 103 `func _bar(at: Vector2, length: float, share: float, color: Color) -> void`
 - 109 `func _icon(name_: String, p: Vector2, c: Color) -> void`
 
-## scripts/ui/hud.gd (217 lignes)
+## scripts/ui/hud.gd (222 lignes)
 Affichage en jeu : argent, objectif, compteur, invites, conseils, mini-carte.
-- 29 `func _ready() -> void`
-- 107 `func put_behind(what: Control) -> void` : Ajoute un élément sous tous les autres panneaux.
-- 112 `func _anchor(node: Control, root: Control, preset: int, offset: Vector2, size: Vector2) -> void`
-- 123 `func set_money(amount: int) -> void`
-- 127 `func set_objective(text: String) -> void`
-- 131 `func set_prompt(text: String) -> void`
-- 140 `func panels() -> Dictionary` : Panneaux de l'affichage, pour les écrans qui les rangent autrement (voir platform/tactile/disposition.gd).
-- 145 `func set_center(text: String) -> void`
-- 150 `func set_flash(text: String, color := UIKit.TEXT) -> void` : Grand texte sous le haut de l'écran : série de drift.
-- 156 `func set_fuel(share: float, liters := -1.0) -> void` : Jauge d'essence : part du réservoir, et litres restants.
-- 161 `func set_clock(text: String) -> void`
-- 165 `func set_race(text: String) -> void`
-- 171 `func set_dash(car: GameCar, warnings := "") -> void` : Tableau de bord d'une voiture ; "warnings" : ce qui ne va pas, en toutes lettres.
-- 190 `func tip(text: String) -> void`
-- 194 `func toast(text: String) -> void`
-- 208 `func _process(delta: float) -> void`
+- 30 `func _ready() -> void`
+- 108 `func put_behind(what: Control) -> void` : Ajoute un élément sous tous les autres panneaux.
+- 113 `func _anchor(node: Control, root: Control, preset: int, offset: Vector2, size: Vector2) -> void`
+- 124 `func set_money(amount: int) -> void`
+- 128 `func set_objective(text: String) -> void`
+- 132 `func set_prompt(text: String) -> void`
+- 141 `func panels() -> Dictionary` : Panneaux de l'affichage, pour les écrans qui les rangent autrement (voir platform/tactile/disposition.gd).
+- 146 `func set_center(text: String) -> void`
+- 151 `func set_flash(text: String, color := UIKit.TEXT) -> void` : Grand texte sous le haut de l'écran : série de drift.
+- 157 `func set_fuel(share: float, liters := -1.0) -> void` : Jauge d'essence : part du réservoir, et litres restants.
+- 162 `func set_clock(text: String) -> void`
+- 166 `func set_race(text: String) -> void`
+- 172 `func set_dash(car: GameCar, warnings := "") -> void` : Tableau de bord d'une voiture ; "warnings" : ce qui ne va pas, en toutes lettres.
+- 191 `func tip(text: String) -> void`
+- 195 `func toast(text: String) -> void`
+- 209 `func _process(delta: float) -> void`
 
 ## scripts/ui/modal.gd (110 lignes)
 Fenêtre centrale (boutique, atelier, pause…).

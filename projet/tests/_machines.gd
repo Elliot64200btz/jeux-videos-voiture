@@ -98,6 +98,10 @@ func _run() -> void:
 				await foot()
 			"volant":
 				await wheel()
+			"nuit":
+				main.world.weather.set_hour(22.5)
+				await wheel()
+				await wait(60)
 			"atelier":
 				await foot()
 				main._open_workshop("Électricité")

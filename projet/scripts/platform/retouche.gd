@@ -13,7 +13,7 @@ static func adapt(on: Control) -> void:
 			if on.has_theme_font_size_override(key) and on.get_theme_font_size(key) < smallest:
 				on.add_theme_font_size_override(key, smallest)
 	if on is ScrollContainer:
-		(on as ScrollContainer).follow_focus = true       # à la manette, la page suit le bouton choisi
+		(on as ScrollContainer).follow_focus = Plateforme.input != Profil.DOIGT      # à la manette, la page suit le bouton choisi
 		(on as ScrollContainer).scroll_deadzone = 14      # un doigt qui tremble appuie, il ne fait pas défiler
 	elif on is LineEdit and not Plateforme.profile.system_keyboard:
 		(on as LineEdit).gui_input.connect(_on_line_input.bind(on))

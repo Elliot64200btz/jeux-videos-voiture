@@ -11,6 +11,9 @@ const DEFAULT := BALANCED
 ## et avoir une méthode set_quality(level).
 static var level := DEFAULT
 
+## Finesse gardée aux personnages quand le reste se simplifie (téléphones) : trop simplifiée, la peau traverse les vêtements.
+static var people_detail := 1.0
+
 
 ## Rang 0 à 2 (élevé, équilibré, léger) pour les tableaux à trois valeurs.
 static func tier(l := level) -> int:

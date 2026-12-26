@@ -18,6 +18,7 @@ static func arrange(hud: HUD, on: bool, x0: float, y0: float, right: float, foot
 			var place: Array = what.get_meta("place")
 			for i in KEPT.size():
 				what.set(KEPT[i], place[i])
+	hud.tip_covers = on
 	if not on:
 		return
 	var small := Plateforme.tight()
@@ -29,7 +30,7 @@ static func arrange(hud: HUD, on: bool, x0: float, y0: float, right: float, foot
 	_put(p["carte"], corner, mini)
 	var after := corner + Vector2(244.0 * mini + 10.0, 0.0)
 	_put(p["argent"], after, 1.0)
-	_put(p["annonces"], after + Vector2(0.0, 130.0 if small else 150.0), 1.0)
+	_put(p["annonces"], after + Vector2(0.0, 130.0), 1.0)
 	_put(p["cadran"], Vector2(right - 262.0 * dial, corner.y), dial)
 	var wide := minf(560.0, right - 262.0 * dial - 10.0 - after.x)
 	(p["conseil_texte"] as Control).custom_minimum_size.x = wide - 34.0

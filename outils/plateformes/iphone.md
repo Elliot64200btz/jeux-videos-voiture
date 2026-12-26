@@ -19,13 +19,19 @@ Il faut un iPhone XS, XR ou plus récent, ou un iPad avec une puce A12 ou plus r
        mkdir -p ~/Desktop/RouilleIOS
        /Applications/Godot.app/Contents/MacOS/Godot --headless --path projet --export-release "iPhone et iPad" ~/Desktop/RouilleIOS/RouilleEtGomme.ipa
 
-4. Ouvre `RouilleEtGomme.xcodeproj` d'un double-clic. Garde tout le dossier ensemble : le projet a besoin des fichiers posés à côté (1 Go environ).
-5. Dans Xcode, clique sur RouilleEtGomme en haut à gauche, puis « Signing & Capabilities ». Dans « Team », choisis ton compte. Si le nom `fr.rouilleetgomme.jeu` est refusé, ajoute quelque chose à la fin.
-6. Branche l'appareil avec un câble. Sur l'appareil : Réglages, Confidentialité et sécurité, Mode développeur, puis laisse-le redémarrer.
-7. En haut de Xcode, choisis ton appareil et appuie sur ▶.
-8. La première fois, sur l'appareil : Réglages, Général, VPN et gestion de l'appareil, puis fais confiance à ton compte.
+4. Prépare-le pour un compte Apple gratuit, puis allège ses images, faites pour un grand écran :
 
-Avec un compte Apple gratuit, le jeu marche 7 jours, sur 3 appareils au plus. Refais ensuite l'étape 7.
+       python3 outils/plateformes/iphone.py ~/Desktop/RouilleIOS
+       python3 outils/plateformes/allege_images.py ~/Desktop/RouilleIOS/RouilleEtGomme.pck ~/Desktop/RouilleIOS/leger.pck
+       mv ~/Desktop/RouilleIOS/leger.pck ~/Desktop/RouilleIOS/RouilleEtGomme.pck
+
+5. Ouvre `RouilleEtGomme.xcodeproj` d'un double-clic. Garde tout le dossier ensemble : le projet a besoin des fichiers posés à côté (1 Go environ).
+6. Dans Xcode, clique sur RouilleEtGomme en haut à gauche, puis « Signing & Capabilities ». Dans « Team », choisis ton compte. Si le nom `fr.rouilleetgomme.jeu` est refusé, ajoute quelque chose à la fin.
+7. Branche l'appareil avec un câble. Sur l'appareil : Réglages, Confidentialité et sécurité, Mode développeur, puis laisse-le redémarrer.
+8. En haut de Xcode, choisis ton appareil et appuie sur ▶.
+9. La première fois, sur l'appareil : Réglages, Général, VPN et gestion de l'appareil, puis fais confiance à ton compte.
+
+Avec un compte Apple gratuit, le jeu marche 7 jours, sur 3 appareils au plus. Refais ensuite l'étape 8.
 
 ## Le publier sur l'App Store
 

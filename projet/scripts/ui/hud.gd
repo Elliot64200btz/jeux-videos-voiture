@@ -15,6 +15,7 @@ var _tip_panel: PanelContainer
 var _tip: Label
 var _tip_time := 0.0
 var _tip_queue: Array = []
+var tip_covers := false                   # téléphone : le conseil s'affiche à la place de l'argent, les annonces passent dessous
 var _toasts: VBoxContainer
 var _center: Label
 var _flash: Label
@@ -214,3 +215,7 @@ func _process(delta: float) -> void:
 		_tip.text = _tip_queue.pop_front()
 		_tip_panel.visible = true
 		_tip_time = 4.0 + _tip.text.length() * 0.05
+	var covered := tip_covers and _tip_panel.visible
+	_top_left.visible = not covered
+	if tip_covers:
+		_toasts.position.y = _top_left.position.y + maxf(130.0, _tip_panel.size.y + 8.0 if covered else 0.0)

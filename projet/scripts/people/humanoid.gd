@@ -525,10 +525,13 @@ func _ready() -> void:
 	add_to_group("qualite")
 
 
-## Finesse des cheveux et du visage selon la qualité choisie.
+## Finesse des cheveux, du visage et du corps selon la qualité choisie.
 func set_quality(level: int) -> void:
 	if _skeleton != null:
 		HairCards.set_ranges(_skeleton, level, _zoom)
+		for child in _skeleton.get_children():
+			if child is MeshInstance3D:
+				(child as MeshInstance3D).lod_bias = Graphics.people_detail
 
 
 ## Gros plan (éditeur de personnage, cinématique) : les détails restent, même vus de loin au téléobjectif.

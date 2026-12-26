@@ -54,6 +54,7 @@ func resize() -> void:
 	var ratio := minf(1.0, sqrt(max_pixels / maxf(1.0, full.x * full.y)))
 	sub.size = Vector2i((full * ratio).round()).max(Vector2i(16, 16))
 	sub.mesh_lod_threshold = clampf(sub.size.x / detail, 1.0, 3.0)
+	Graphics.people_detail = 1.0 + maxf(0.0, sub.mesh_lod_threshold - 1.7) * 1.3      # rien de plus sur un ordinateur
 
 
 ## La même caméra filme pour la fenêtre (visée, clics) et pour l'image 3D.
