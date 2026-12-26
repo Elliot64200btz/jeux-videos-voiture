@@ -39,8 +39,42 @@ func setup(engine: String) -> void:
 	lib = load(LIBRARY % engine)
 	for id in lib.get_item_list():
 		_names[lib.get_item_name(id)] = id
+	for mesh: String in plan.get("miroir", []):
+		_mirror(mesh)
 	whole = _material("res://shaders/moteur.gdshader")
 	open = _material("res://shaders/moteur_coupe.gdshader")
+
+
+## Repère d'une rangée dans le moteur : u vers l'admission, v depuis le plan de joint (comme pose() dans outils/moteurs_haut.py).
+func bank_frame(index: int) -> Transform3D:
+	var seen: Array[float] = []
+	var row: Array = []
+	for c: Array in plan["cylindres"]:
+		if float(c[1]) not in seen:
+			seen.append(float(c[1]))
+			if seen.size() == index + 1:
+				row = c
+	var turned := lean(float(row[1]))
+	var at := turned * Vector3(0, float(plan["cotes"]["H"]), 0) + Vector3(0, 0, float(row[2]) - float(plan["cylindres"][0][2]))
+	return Transform3D(turned, at) * Transform3D(Basis.from_scale(Vector3(-signf(float(row[4])), 1, 1)), Vector3.ZERO)
+
+
+## La pièce de la seconde rangée : celle de la première, vue dans un miroir.
+func _mirror(mesh: String) -> void:
+	var a := (lib.get_item_mesh(_names[mesh + "_0"]) as ArrayMesh).surface_get_arrays(0)
+	var move := bank_frame(1) * bank_frame(0).affine_inverse()
+	a[Mesh.ARRAY_VERTEX] = move * (a[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+	a[Mesh.ARRAY_NORMAL] = Transform3D(move.basis, Vector3.ZERO) * (a[Mesh.ARRAY_NORMAL] as PackedVector3Array)
+	a[Mesh.ARRAY_TANGENT] = null
+	var order: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	order.reverse()
+	a[Mesh.ARRAY_INDEX] = order
+	var twin := ArrayMesh.new()
+	twin.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
+	var id := lib.get_last_unused_item_id()
+	lib.create_item(id)
+	lib.set_item_mesh(id, twin)
+	_names[mesh + "_1"] = id
 
 
 func _material(path: String) -> ShaderMaterial:
@@ -242,8 +276,10 @@ func demo() -> void:
 	put("bloc", "bloc")
 	put("coussinets", "coussinets")
 	_crank.append(put("vilebrequin", "vilebrequin"))
-	put("vilebrequin", "paliers")
-	for pair: Array in [["joint", "joint"], ["culasse", "culasse"], ["cames", "chapeaux_cames"], ["cache", "cache"]]:
+	if has("paliers"):
+		put("vilebrequin", "paliers")
+	for pair: Array in [["joint", "joint"], ["culasse", "culasse"], ["cames", "chapeaux_cames"], ["cache", "cache"], ["carter", "carter"], ["collecteur", "collecteur"],
+			["admission", "admission"], ["poulies", "courroie_accessoires"]]:
 		for mesh in banks(pair[1]):
 			put(pair[0], mesh)
 	if plan.has("goujons"):
@@ -295,7 +331,7 @@ func _bank_angle(index: int) -> float:
 
 func look(mode: String, degrees: float) -> void:
 	turn(deg_to_rad(degrees))
-	var cast := ["bloc", "coussinets", "culasse", "joint", "joint_acier", "chapeaux_cames", "cache", "carter_distribution"]
+	var cast := ["bloc", "coussinets", "culasse", "joint", "joint_acier", "chapeaux_cames", "cache", "carter_distribution", "carter"]
 	match mode:
 		"cote":
 			slice([Vector4(1, 0, 0, 0), Vector4(1, 0, 0, -1)], cast)

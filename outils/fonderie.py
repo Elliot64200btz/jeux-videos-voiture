@@ -473,16 +473,47 @@ def _simplifier():
     return call
 
 
+def hidden(mesh, rays=40, seed=5):
+    """Sommets qu'on ne peut pas voir du dehors (chambres d'eau, conduits) : aucun rayon ne s'échappe."""
+    from embreex import rtcore_scene
+    from embreex.mesh_construction import TriangleMesh
+    scene = rtcore_scene.EmbreeScene()
+    TriangleMesh(scene, mesh["v"].astype(np.float32)[mesh["f"]])
+    rng = np.random.default_rng(seed)
+    n = mesh["n"].astype(np.float32)
+    origin = mesh["v"].astype(np.float32) + n * 0.0008
+    shut = np.ones(len(n), bool)
+    for _ in range(rays):
+        at = np.flatnonzero(shut)
+        if not len(at):
+            break
+        d = rng.normal(size=(len(at), 3)).astype(np.float32)
+        d /= np.linalg.norm(d, axis=1, keepdims=True)
+        d *= np.where((d * n[at]).sum(1) < 0, -1.0, 1.0)[:, None].astype(np.float32)
+        shut[at[scene.run(origin[at], d, query="INTERSECT") < 0]] = False
+    return shut
+
+
 def lighten(mesh, ao, error=0.0005, crease=48.0):
     """Enlève les triangles qui ne changent ni la forme, ni la lumière, ni l'ombre de contact ; puis refait les normales."""
     import meshoptimizer as mo
     f = np.ascontiguousarray(mesh["f"].ravel(), np.uint32)
     v = np.ascontiguousarray(mesh["v"], np.float32)
     attr = np.ascontiguousarray(np.concatenate([mesh["n"], ao[:, None], mesh["a"][:, 1:3]], 1), np.float32)
-    weights = np.array([0.0012, 0.0012, 0.0012, 0.0020, 0.004, 0.004], np.float32)
-    out = np.empty_like(f)
-    k = _simplifier()(out.ctypes.data, f.ctypes.data, len(f), v.ctypes.data, len(v), v.strides[0], attr.ctypes.data, attr.strides[0],
-                      weights.ctypes.data, len(weights), None, 0, error, mo.SIMPLIFY_ERROR_ABSOLUTE, None)
+    call = _simplifier()
+
+    def cut(f, error, weights, lock=None):
+        weights = np.array(weights, np.float32)
+        out = np.empty_like(f)
+        k = call(out.ctypes.data, f.ctypes.data, len(f), v.ctypes.data, len(v), v.strides[0], attr.ctypes.data, attr.strides[0], weights.ctypes.data,
+                 len(weights), None if lock is None else lock.ctypes.data, 0, error, mo.SIMPLIFY_ERROR_ABSOLUTE, None)
+        return np.ascontiguousarray(out[:k])
+    if len(v) > 4000:
+        inside = hidden(mesh)
+        if inside.mean() > 0.05:           # visibles seulement en coupe : le contour suffit
+            f = cut(f, 0.0024, [0.0006, 0.0006, 0.0006, 0.0, 0.0, 0.0], np.ascontiguousarray(~inside, np.uint8))
+    out = cut(f, error, [0.0012, 0.0012, 0.0012, 0.0020, 0.004, 0.004])
+    k = len(out)
     # sur la pièce allégée, une grande face plane impose sa normale à ses bords : plus d'ombre qui bave
     tri = out[:k].reshape(-1, 3).astype(np.int64)
     normals, ok = shade(mesh["v"].astype(np.float64), tri, crease)

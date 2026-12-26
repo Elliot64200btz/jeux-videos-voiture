@@ -22,6 +22,7 @@ from mathutils import Matrix, Vector
 from detail import RX, RY, RZ, hull, rounded, smooth
 from fonderie import MAT, Moule, Piece, any_of, arc, block, both, box, carve, drill, grown, mark, minus, path, plate, prism, rod, spin, turned
 
+import moteurs_annexes as annexes
 import moteurs_haut as haut
 
 # matières propres aux moteurs vus de près (s'ajoutent à la palette de detail.py)
@@ -41,6 +42,8 @@ detail.PALETTE.update({
     "peinture_vive": ((0.45, 0.06, 0.02), 0.38, 0.05, detail.PAINT, 1.0, 0.2, 0.2, 0.7, 0.6, 0.4),
     "carbone": ((0.012, 0.012, 0.013), 0.22, 0.0, CARBON, 1.0, 0.3, 0.0, 0.7, 0.3, 0.0),
     "titane": ((0.34, 0.32, 0.30), 0.34, 0.95, detail.UNI, 1.0, 0.2, 0.0, 0.4, 0.4, 0.3),
+    "fonte_chaude": ((0.125, 0.082, 0.060), 0.80, 0.30, detail.CAST, 1.0, 1.0, 1.0, 0.4, 0.2, 0.2),
+    "courroie_lisse": ((0.013, 0.013, 0.0135), 0.58, 0.0, detail.RUBBER, 1.0, 0.2, 0.0, 0.5, 0.4, 0.0),
     "anodise": ((0.02, 0.09, 0.36), 0.30, 0.80, detail.UNI, 1.0, 0.1, 0.0, 0.5, 0.4, 0.6),
 })
 detail.NAMES[:] = list(detail.PALETTE)
@@ -310,6 +313,7 @@ class Moteur:
         if self.train == "culbute":      # l'arbre à cames loge dans le flanc
             x, y = self.low_cam
             m.add(rod((x, y, zr - 0.003), (x, y, zf + 0.003), 0.30 * B, edge=0.003), 0.012)
+            m.add(prism([(0.4 * B, 0.5 * B), (x + 0.25 * B, 0.70 * B), (0.60 * B + 0.0175, H - 0.012), (0.60 * B + 0.0175, H + 0.003), (0.4 * B, H + 0.003)], zr - 0.003, zf + 0.003, 0.003), 0.010)
         self.mounts = []
         zm = mid + 0.10 * L
         for s in (-1, 1):
@@ -328,14 +332,14 @@ class Moteur:
             m.cut(rod((0, 0, z - g), (0, 0, z + g), self.rc, edge=0.006), 0.004)
             if self.kind != "H":
                 m.cut(box((0, sk - 0.02, z), (2 * self.rc, 2 * abs(sk - 0.02), 2 * g), 0.006), 0.004)
+        water = Moule(lo, hi, 0.0042)
         for b in self.banks:
-            m.bank(b.angle)
+            water.bank(b.angle)
             holes = [rod((u, H - 0.075, z), (u, H + 0.02, z), 0.0105, edge=0.001) for u, z in self.bolts(b)]
             liners = [rod((0, 0, z), (0, H + 0.02, z), B / 2 + 0.0068, edge=0.001) for z in b.zs]
             outer = any_of([rod((0, H - 0.70 * S - 0.012, z), (0, H - 0.0095, z), B / 2 + 0.0155, edge=0.004) for z in b.zs])
-            m.cut(minus(minus(outer, any_of(liners)), any_of(holes)), 0.002)
-        m.bank()
-        s = m.solid(cast)
+            water.add(minus(minus(outer, any_of(liners)), any_of(holes)), 0)
+        s = m.solid(cast) - water.solid(cast, 0.0010)
         # --- usinage
         big = 0.6
         for b in self.banks:
@@ -458,7 +462,7 @@ class Moteur:
                 q.put(cap)
                 for s_ in (-1, 1):
                     q.bolt((s_ * 0.47 * B, -0.30 * h - 0.10 * h, (lo + hi) / 2), (0, -1, 0), 0.0075, 0.011, "acier_noir")
-        self.pieces["paliers"] = q
+        self.pieces["paliers"] = q       # moteur à plat : vide, les paliers sont dans les deux demi-blocs
 
     def coussinets(self):
         p = Piece("coussinets")
@@ -579,8 +583,13 @@ def build(code, spec, order):
     m.piston("piston", -0.012 if spec["cr"] > 9 or m.diesel else -0.03, False)
     m.segments()
     haut.build(m)
+    annexes.build(m)
     describe(m)
     return m
+
+
+# sur un V, la seconde rangée est la première vue dans un miroir : le jeu la retourne lui-même (motor_model.gd)
+MIRROR = ("culasse", "joint", "joint_acier", "chapeaux_cames", "collecteur", "bride_echappement", "bride_admission")
 
 
 def write(m, folder):
@@ -588,6 +597,11 @@ def write(m, folder):
     meshes, blob = {}, []
     at = 0
     for name, piece in m.pieces.items():
+        if not piece.sheets and not piece.verts:
+            continue                      # rien à cet endroit sur ce moteur
+        if name.endswith("_1") and name[:-2] in MIRROR:
+            m.info.setdefault("miroir", []).append(name[:-2])
+            continue
         g = fo.finish(piece)
         g, ao = fo.lighten(g, fo.occlusion(g), getattr(piece, "light", 0.0005))
         mat, uv, code = g["a"][:, 0], g["a"][:, 1:3], g["a"][:, 3]

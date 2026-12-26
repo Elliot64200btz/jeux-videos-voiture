@@ -161,9 +161,9 @@ void fragment() {
 		rough += (micro - 0.5) * 0.12 * relief;
 	} else if (kind == CAST) {
 		float pits = smoothstep(0.55, 0.95, micro);
-		col *= (0.86 + 0.18 * fine + 0.10 * n) * (1.0 - 0.10 * pits * grain);
-		height = ((micro * 0.00032 - pits * 0.00015) * sand + fine * 0.00046 * grain) * relief;
-		rough += (fine - 0.5) * 0.14 + pits * 0.06 * grain;
+		col *= (0.92 + 0.09 * fine + 0.05 * n) * (1.0 - 0.10 * pits * grain);
+		height = ((micro * 0.00032 - pits * 0.00015) * sand + fine * 0.00020 * grain) * relief;
+		rough += (fine - 0.5) * 0.06 + pits * 0.06 * grain;
 	} else if (kind == RUBBER) {
 		col *= 0.86 + 0.3 * fine;
 		height = micro * 0.00012 * relief;

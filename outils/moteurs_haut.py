@@ -63,7 +63,7 @@ def culasse(m):
     ua, ue = m.ua, m.ue
     reach = max(half, ua, ue) + 0.006
     mo = Moule((-reach, -0.003, z0 - 0.004), (reach, vt + 0.004, z1 + 0.004), fo.STEP)
-    void = Moule((-reach, -0.003, z0 - 0.004), (reach, vt + 0.004, z1 + 0.004), fo.STEP)
+    water = Moule((-0.72 * B, 0.004, z0), (0.72 * B, max(vt, 0.9 * B), z1), 0.0042)
     mid, long = (z0 + z1) / 2, z1 - z0
     low = 0.66 * B
     shoulder = min(0.90 * B, vt - 0.012)
@@ -113,7 +113,8 @@ def culasse(m):
                 mo.add(rod(at(ts - 0.10 * B), at(lv - 0.004), rk + 0.0046, edge=0.002), 0.004)
             else:
                 mo.add(rod(at(ts - 0.12 * B), at(ts), 0.165 * B, edge=0.002), 0.004)
-                mo.cut(rod(at(ts), at(ts + 0.6 * B), 0.158 * B, edge=0.002), 0.002)
+                room = box((0, floor + 0.2, mid), (2 * (half - wall), 0.44, long - 2 * wall), 0.004)      # sans percer la paroi
+                mo.cut(both(rod(at(ts), at(ts + 0.6 * B), 0.158 * B, edge=0.002), room), 0.002)
     for u, z, w in towers:
         mo.add(box((u, (floor + vt) / 2, z), (2 * (rj + 0.0125), vt - floor + 0.012, w), 0.0025), 0.006)
     # bougie ou injecteur : au milieu, ou penché sur le côté libre
@@ -136,28 +137,28 @@ def culasse(m):
             mo.add(rod(a + way * 0.10 * B, end, 0.0145, edge=0.002), 0.008)
         else:
             mo.add(rod(a + way * 0.12 * B, (0, vt + 0.002, a[2]), rw + 0.0036, edge=0.0012), 0.004)
-    # --- les vides : conduits, puis eau autour de tout ce qui doit rester plein
+    # --- l'eau : tout le bas de la culasse, sauf ce qui doit rester plein
+    top = floor - 0.0065
+    water.add(prism([(-0.60 * B, 0.0095), (0.60 * B, 0.0095), (0.62 * B, 0.34 * B), (0.70 * B, 0.52 * B), (0.70 * B, top), (-0.70 * B, top), (-0.70 * B, 0.50 * B), (-0.62 * B, 0.34 * B)], z0 + 0.0075, z1 - 0.0075, 0.004), 0)
     for kind, i, line, r in lines:
-        void.add(grown(path(line, r), 0.0050), 0)
+        water.cut(grown(path(line, r), 0.0050), 0.002)
     for z in zs:
         if not m.diesel:
-            void.add(rod((0, -0.02, z), (0, m.roof + 0.0065, z), B / 2 + 0.006, 0.20 * B, edge=0.002), 0)
+            water.cut(rod((0, -0.02, z), (0, m.roof + 0.0065, z), B / 2 + 0.006, 0.20 * B, edge=0.002), 0.002)
         for dz, side, seat, d, rv, kind in vc:
             at = lambda t: (side * (seat[0] + d[0] * t), seat[1] + d[1] * t, z + dz)
-            void.add(rod(at(-0.002), at(lv), 0.0098, edge=0.001), 0)
-            void.add(rod(at(ts - 0.008), at(lv), rk + 0.0046, edge=0.001), 0)
-            void.add(rod(at(-0.01), at(0.012), rv + 0.007, edge=0.001), 0)
+            water.cut(rod(at(-0.002), at(lv), 0.0098, edge=0.001), 0.002)
+            water.cut(rod(at(ts - 0.008), at(lv), rk + 0.0046, edge=0.001), 0.002)
+            water.cut(rod(at(-0.01), at(0.012), rv + 0.007, edge=0.001), 0.002)
     for u, z in bolts:
-        void.add(rod((u, -0.02, z), (u, vt, z), 0.0112, edge=0.001), 0)
+        water.cut(rod((u, -0.02, z), (u, vt, z), 0.0112, edge=0.001), 0.002)
     for a, c in plugs:
         a, c = np.array(a), np.array(c)
         way = (c - a) / np.linalg.norm(c - a)
-        void.add(rod(a - way * 0.01, c, 0.0165, edge=0.001), 0)
-    top = floor - 0.0065
-    mo.hollow(prism([(-0.60 * B, 0.0095), (0.60 * B, 0.0095), (0.62 * B, 0.34 * B), (0.70 * B, 0.52 * B), (0.70 * B, top), (-0.70 * B, top), (-0.70 * B, 0.50 * B), (-0.62 * B, 0.34 * B)], z0 + 0.0075, z1 - 0.0075, 0.004), void)
+        water.cut(rod(a - way * 0.01, c, 0.0165, edge=0.001), 0.002)
     for kind, i, line, r in lines:
         mo.cut(path(line, r), 0.002)
-    s = mo.solid(cast)
+    s = mo.solid(cast) - water.solid(cast, 0.0010)
     # --- usinage
     big = 0.6
     cut = [block((-big, -0.05, -big), (big, 0, big), face), block((-big, vt, -big), (big, vt + 0.05, big), face), block((-big, -big, z1), (big, big, z1 + 0.05), face), block((-big, -big, z0 - 0.05), (big, big, z0), face)]
@@ -512,8 +513,9 @@ def cache(m):
         shells.append([(-out, vt), (out, vt), (out - 0.004, vt + 0.45 * q), (out - 0.30 * out, top), (-out + 0.30 * out, top), (-out + 0.004, vt + 0.45 * q)])
     else:
         q = top - vt
-        w = out - 0.010
-        shells.append([(-w, vt), (w, vt), (w, vt + 0.50 * q), (0.55 * w, top), (-0.55 * w, top), (-w, vt + 0.50 * q)])
+        w = out - 0.010 if m.train != "culbute" else out - 0.007
+        a, c = (0.50, 0.55) if m.train != "culbute" else (0.74, 0.86)
+        shells.append([(-w, vt), (w, vt), (w, vt + a * q), (c * w, top), (-c * w, top), (-w, vt + a * q)])
     soft = 0.006 if style != "tole" else 0.011
     ends = (z0 + 0.0005, z1 - 0.0005) if style != "tole" else (z0 + 0.008, z1 - 0.008)
     for pts in shells:
