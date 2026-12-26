@@ -65,6 +65,9 @@ func _first_z() -> float:
 func show_build(b: Dictionary) -> Array[String]:
 	build = b
 	if code != str(b["code"]):
+		_done.clear()
+		_marks.clear()
+		_faces.clear()
 		setup(b["code"])
 	_survey()
 	if not groups.has("banc"):

@@ -62,6 +62,14 @@ static func plans() -> Dictionary:
 
 
 func setup(engine: String) -> void:
+	for slot: String in groups:                    # un autre moteur occupait la place
+		remove_child(groups[slot])
+		(groups[slot] as Node3D).free()
+	for list: Variant in [groups, _moves, _swarm, _valve_rows, _up, _out, _bank, _skins]:
+		list.clear()
+	_planes = []
+	_spared = []
+	_apart = 0.0
 	code = engine
 	plan = plans()[engine]
 	var angles: Array[float] = []
@@ -72,6 +80,9 @@ func setup(engine: String) -> void:
 			_out.append(lean(float(c[1])).x * signf(float(c[4])))
 		_bank.append(angles.find(float(c[1])))
 	if not _libs.has(engine):
+		for old: String in _libs.keys():           # on n'en garde que quelques-uns en mémoire
+			if _libs.size() > 5 and old != "communs":
+				_libs.erase(old)
 		_libs[engine] = _library(LIBRARY % engine)
 		_meshes = _libs[engine]
 		for mesh: String in plan.get("miroir", []):

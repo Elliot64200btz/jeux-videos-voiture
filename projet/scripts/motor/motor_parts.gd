@@ -139,7 +139,7 @@ const SLOTS := {
 		"help": "Il étouffe le bruit. Enlève-le : tu entendras chaque explosion… et les gendarmes aussi.",
 		"options": {"origine": {"name": "D'origine", "price": 60},
 			"sport": {"name": "Sport", "price": 140, "fx": {"muffle": 0.45}}}},
-	"refroidissement": {"name": "Radiateur et pompe à eau", "group": "Autour", "after": ["culasse"], "time": 2.0,
+	"refroidissement": {"name": "Radiateur", "group": "Autour", "after": ["culasse"], "time": 2.0,
 		"help": "Un tiers de l'énergie de l'essence part dans l'eau. Un moteur deux fois plus puissant chauffe deux fois plus.",
 		"options": {"origine": {"name": "D'origine", "price": 110},
 			"alu": {"name": "Aluminium, épais", "price": 250, "fx": {"cool": 1.8}},
@@ -149,7 +149,7 @@ const SLOTS := {
 		"options": {"origine": {"name": "D'origine", "price": 180, "say": "Il patine si le moteur devient beaucoup plus fort."},
 			"allege": {"name": "Allégé, embrayage renforcé", "price": 360, "fx": {"inertia": 0.76, "grip": 1.9}},
 			"course": {"name": "Course, bi-disque", "price": 920, "fx": {"inertia": 0.58, "grip": 3.6}}}},
-	"poulies": {"name": "Poulies et courroie", "group": "Autour", "after": ["distribution"], "time": 1.0,
+	"poulies": {"name": "Poulies et accessoires", "group": "Autour", "after": ["distribution"], "time": 1.0,
 		"help": "Elles entraînent l'alternateur et la pompe à eau. Sans elles, plus de courant, et il chauffe.",
 		"options": {"origine": {"name": "D'origine", "price": 40},
 			"allegees": {"name": "Allégées", "price": 150, "fx": {"fric": 0.985, "inertia": 0.97}}}},
@@ -171,13 +171,13 @@ const SETUP_HELP := {"": "Un seul turbo.", "x2": "Deux turbos en parallèle : le
 ## Jeux à régler au montage : [au plus serré, au plus lâche, cran], puis la bonne zone selon la pièce.
 const GAPS := {
 	"coussinets": {"name": "Jeu aux coussinets", "range": [0.010, 0.100, 0.005], "good": [0.025, 0.055], "strong": [0.035, 0.065],
-		"tight": "Trop serré : l'huile ne passe plus, il grippe.", "loose": "Trop lâche : la pression d'huile chute et il claque."},
+		"fine": "Bien : l'huile passe, et rien ne claque.", "tight": "Trop serré : l'huile ne passe plus, il grippe.", "loose": "Trop lâche : la pression d'huile chute et il claque."},
 	"pistons": {"name": "Jeu piston / cylindre", "range": [0.010, 0.140, 0.005], "good": [0.025, 0.050], "strong": [0.055, 0.090],
-		"tight": "Trop serré : à chaud, le piston gonfle et se bloque.", "loose": "Trop lâche : il claque à froid et brûle de l'huile."},
+		"fine": "Bien : il a la place de gonfler à chaud.", "tight": "Trop serré : à chaud, le piston gonfle et se bloque.", "loose": "Trop lâche : il claque à froid et brûle de l'huile."},
 	"segments": {"name": "Jeu à la coupe des segments", "range": [0.10, 0.90, 0.05], "good": [0.25, 0.45], "strong": [0.40, 0.65],
-		"tight": "Trop serré : à chaud, les bouts se touchent et cassent le piston.", "loose": "Trop lâche : la compression s'échappe."},
+		"fine": "Bien : étanche, et libre de s'allonger à chaud.", "tight": "Trop serré : à chaud, les bouts se touchent et cassent le piston.", "loose": "Trop lâche : la compression s'échappe."},
 	"soupapes": {"name": "Jeu aux soupapes", "range": [0.05, 0.50, 0.05], "good": [0.20, 0.30], "strong": [0.20, 0.30],
-		"tight": "Trop serré : à chaud, elles ne ferment plus et brûlent.", "loose": "Trop lâche : elles claquent et s'ouvrent moins."}}
+		"fine": "Bien : elles s'ouvrent en grand et se referment.", "tight": "Trop serré : à chaud, elles ne ferment plus et brûlent.", "loose": "Trop lâche : elles claquent et s'ouvrent moins."}}
 
 ## Ce qui change pour un moteur à rotors, et pour un diesel.
 const ROTARY := {
