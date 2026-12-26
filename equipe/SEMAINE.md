@@ -1,7 +1,9 @@
 # Le passage de la semaine
 
-Une fois par semaine, une séance s'ouvre toute seule, améliore **une** chose que le joueur verra, la vérifie et la publie. Mieux vaut une petite
-amélioration sûre qu'une grande à moitié finie. Compter deux heures, trois au plus : le joueur a besoin du reste de son forfait.
+Une fois par semaine, la séance de l'équipe se réveille toute seule, améliore **une** chose que le joueur verra, la vérifie et la publie. C'est
+la même séance chaque fois : ce qu'elle se rappelle et son dossier peuvent dater de la semaine d'avant, seul le projet sur GitHub fait foi.
+Mieux vaut une petite amélioration sûre qu'une grande à moitié finie. Compter deux heures, trois au plus : le joueur a besoin du reste de son
+forfait.
 
 **La séance s'arrête dès que tu termines ton message** : commandes et agents se lancent au premier plan, avec des commandes de moins de
 10 minutes. Enregistre souvent ton travail sur la branche `semaine` (`git push origin HEAD:semaine`). Ne pose pas de question : personne ne
@@ -17,7 +19,7 @@ répondra. Si une partie du travail est bloquée, publie ce qui est prêt et dis
 
 ## 1. Se mettre au travail
 1. `outils/dev/reprise.sh`. « TRAVAIL EN ATTENTE » : le passage précédent a été coupé, lis la première entrée du journal de cette branche et finis
-   ce travail au lieu d'en choisir un autre. « RIEN EN ATTENTE » : pars de `origin/main`.
+   ce travail au lieu d'en choisir un autre. « RIEN EN ATTENTE » : le script a remis le dossier au point de `origin/main`, pars de là.
 2. Lis `equipe/REGLES.md`, les trois dernières entrées de `equipe/JOURNAL.md` et `equipe/IDEES.md`.
 3. `outils/dev/atelier.sh`, à relancer jusqu'à « PRÊT » (7 minutes environ).
 
