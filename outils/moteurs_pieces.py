@@ -20,7 +20,9 @@ import detail                             # charge Blender : doit précéder mat
 import fonderie as fo
 from mathutils import Matrix, Vector
 from detail import RX, RY, RZ, hull, rounded, smooth
-from fonderie import MAT, Moule, Piece, block, box, drill, mark, path, plate, prism, rod, spin, turned
+from fonderie import MAT, Moule, Piece, any_of, arc, block, both, box, carve, drill, grown, mark, minus, path, plate, prism, rod, spin, turned
+
+import moteurs_haut as haut
 
 # matières propres aux moteurs vus de près (s'ajoutent à la palette de detail.py)
 CHAIN, HONE, CARBON = 18, 19, 20
@@ -43,7 +45,6 @@ detail.PALETTE.update({
 })
 detail.NAMES[:] = list(detail.PALETTE)
 
-STEP = 0.0022
 RED = (0.32, 0.018, 0.012)
 BLACK = (0.022, 0.022, 0.024)
 GREY = (0.22, 0.22, 0.225)
@@ -56,8 +57,8 @@ LOOK = {
     "e7f": dict(train="hemi", phi=(20, 24), cover="simple", paint={"cache_lisse": BLACK}, coil="bloc", intake="pipe"),
     "xu9j2": dict(train="droit", phi=(0, 0), cover="tole", paint={"cache_lisse": (0.20, 0.20, 0.205)}, coil="fils", intake="pipe"),
     "xu9ja": dict(train="droit", phi=(0, 0), cover="tole", paint={"cache_lisse": (0.24, 0.24, 0.245)}, coil="fils", intake="long", text="1.9"),
-    "ea827": dict(train="droit", phi=(0, 0), cover="tole", paint={"cache_lisse": BLACK}, coil="fils", intake="pipe"),
-    "c1j": dict(train="culbute", phi=(10, 10), cover="tole", paint={"cache_lisse": (0.30, 0.30, 0.305), "fonte_peinte": (0.03, 0.045, 0.075)}, coil="fils", intake="carbu"),
+    "ea827": dict(same=True, train="droit", phi=(0, 0), cover="tole", paint={"cache_lisse": BLACK}, coil="fils", intake="pipe"),
+    "c1j": dict(same=True, train="culbute", phi=(10, 10), cover="tole", paint={"cache_lisse": (0.30, 0.30, 0.305), "fonte_peinte": (0.03, 0.045, 0.075)}, coil="fils", intake="carbu"),
     "ca18det": dict(train="dohc", phi=(23, 23), cover="vallee", paint={"cache": GREY, "cache_bis": BLACK}, coil="bobines", intake="long", text="TWIN CAM"),
     "sr20det": dict(train="dohc", phi=(21, 21), cover="vallee", paint={"cache": RED, "cache_bis": BLACK}, coil="bobines", intake="long", text="16 VALVE"),
     "4g63t": dict(train="dohc", phi=(22, 22), cover="vallee", paint={"cache": RED, "cache_bis": BLACK}, coil="fils", intake="long", text="TURBO 16"),
@@ -80,41 +81,12 @@ LOOK = {
     "1uz": dict(train="dohc", phi=(11, 11), cover="plat", paint={"cache_lisse": (0.10, 0.10, 0.105)}, coil="fils", intake="croise", text="V8 32", smooth=True),
     "1lr": dict(train="dohc", phi=(13, 13), cover="plat", paint={"cache": (0.38, 0.03, 0.02)}, coil="bobines", intake="v10", text="V10"),
     "1gz": dict(train="dohc", phi=(12, 12), cover="plat", paint={"cache_lisse": (0.16, 0.16, 0.165)}, coil="bobines", intake="double", text="V12 48", smooth=True),
-    "xud7": dict(train="droit", phi=(0, 0), cover="tole", paint={"cache_lisse": (0.10, 0.10, 0.105)}, coil="", intake="pipe"),
-    "tdi": dict(train="droit", phi=(0, 0), cover="tole", paint={"cache_lisse": (0.09, 0.09, 0.092)}, coil="", intake="pipe"),
-    "dw10": dict(train="droit", phi=(0, 0), cover="simple", paint={"cache_lisse": BLACK}, coil="", intake="pipe", smooth=True),
+    "xud7": dict(same=True, train="droit", phi=(0, 0), cover="tole", paint={"cache_lisse": (0.10, 0.10, 0.105)}, coil="", intake="pipe"),
+    "tdi": dict(same=True, train="droit", phi=(0, 0), cover="tole", paint={"cache_lisse": (0.09, 0.09, 0.092)}, coil="", intake="pipe"),
+    "dw10": dict(same=True, train="droit", phi=(0, 0), cover="simple", paint={"cache_lisse": BLACK}, coil="", intake="pipe", smooth=True),
     "om606": dict(train="dohc", phi=(4, 4), cover="plat", paint={"cache_lisse": (0.16, 0.16, 0.165)}, coil="", intake="pipe", smooth=True),
-    "1hd": dict(train="quatre", phi=(3, 3), cover="simple", paint={"cache_lisse": (0.12, 0.12, 0.125)}, coil="", intake="pipe", smooth=True),
+    "1hd": dict(head="fonte_peinte", train="quatre", phi=(3, 3), cover="simple", paint={"cache_lisse": (0.12, 0.12, 0.125)}, coil="", intake="pipe", smooth=True),
 }
-
-
-def arc(cx, cy, r, a0, a1, n=12):
-    """Points d'un arc, angles en degrés comptés depuis le haut vers la droite."""
-    return [(cx + r * math.sin(math.radians(a0 + (a1 - a0) * i / (n - 1))), cy + r * math.cos(math.radians(a0 + (a1 - a0) * i / (n - 1)))) for i in range(n)]
-
-
-def both(a, b):
-    """Partie commune de deux formes."""
-    return (lambda x, y, z: np.maximum(a[0](x, y, z), b[0](x, y, z)),
-            [max(p, q) for p, q in zip(a[1], b[1])], [min(p, q) for p, q in zip(a[2], b[2])])
-
-
-def minus(a, b):
-    return (lambda x, y, z: np.maximum(a[0](x, y, z), -b[0](x, y, z)), a[1], a[2])
-
-
-def any_of(shapes):
-    def f(x, y, z):
-        best = None
-        for s in shapes:
-            g = s[0](x, y, z)
-            best = g if best is None else np.minimum(best, g)
-        return best
-    return f, [min(s[1][i] for s in shapes) for i in range(3)], [max(s[2][i] for s in shapes) for i in range(3)]
-
-
-def grown(shape, r):
-    return (lambda x, y, z: shape[0](x, y, z) - r, [v - r for v in shape[1]], [v + r for v in shape[2]])
 
 
 class Rang:
@@ -198,7 +170,9 @@ class Moteur:
         self.zr = min(low - wm / 2 - 0.003, bore_low)        # face arrière
         self.mains = [top] + [z - self.pitch / 2 for z, _ in self.throws]
         self.rcw = max(min(self.rc - 0.008, R - S / 2 - 0.24 * B - 0.003), S / 2 + self.rp * 0.72)
+        self.zt = self.zf + 0.033                            # plan de la courroie ou de la chaîne de distribution
         self.valve_plan()
+        self.low_cam = (0.715 * B, 0.64 * B)                   # arbre à cames dans le bloc (moteurs culbutés)
         self.pieces, self.info = {}, {}
 
     # --- culasse : où sont les soupapes et les arbres à cames ---------------------------------------------------------
@@ -224,7 +198,7 @@ class Moteur:
                     self.valves.append((dz * B, side, (us, max(h0 - us * math.tan(phi), 0.0015)), d, r4 * B, kind))
             elif train == "hemi":
                 us = 0.215 * B
-                self.valves.append((0.045 * B * side, side, (us, max(h0 - us * math.tan(phi), 0.0015)), d, r2 * B * 0.94, kind))
+                self.valves.append((0.09 * B * side, side, (us, max(h0 - us * math.tan(phi), 0.0015)), d, r2 * B * 0.94, kind))
             else:
                 shift = 0.0 if train == "droit" else 0.02 * B
                 self.valves.append(((0.245 if kind == "a" else -0.245) * B, 1, (shift, 0.0015 + (0.0 if self.diesel else 0.05 * B)), (math.sin(phi) * 0.5, math.cos(phi * 0.5)), r2 * B, kind))
@@ -238,14 +212,20 @@ class Moteur:
         elif train == "droit":
             v = self.valves[0]
             self.cams.append(("d", v[2][0], v[2][1] + self.lv + 0.004 + self.rbase))
-        elif train in ("hemi", "quatre"):
+        elif train == "hemi":
             v = self.valves[0]
-            self.cams.append(("d", 0.0, v[2][1] + v[3][1] * self.lv - (0.006 if train == "hemi" else -0.010)))
+            self.cams.append(("d", 0.0, v[2][1] + v[3][1] * self.lv - 0.006))
+        elif train == "quatre":                               # arbre sur le côté : l'injecteur occupe le milieu
+            self.cams.append(("d", 0.66 * B, self.lv - 0.03 * B))
         self.vcam = max([c[2] for c in self.cams] + [0.80 * B])
         self.ucam = max([abs(c[1]) for c in self.cams] + [0.30 * B])
-        self.half = max(self.ucam + 0.245 * B, 0.80 * B)      # demi-largeur du haut de culasse
-        self.vtop = self.vcam if train != "culbute" else self.lv * 0.86
-        self.va, self.ve = 0.72 * B, 0.56 * B                  # hauteur des conduits au bord de la culasse
+        self.half = max(self.ucam + 0.245 * B, 0.80 * B) if train != "droit" else 0.77 * B      # demi-largeur du haut de culasse
+        self.vtop = self.vcam if train != "culbute" else 0.60 * B      # plan du cache-culbuteurs
+        self.rk = 0.165 * B                                    # rayon des poussoirs
+        self.rj = 0.155 * B                                    # portées des arbres à cames
+        self.seat_t = self.lv - 0.47 * B                       # appui du ressort, le long de la queue
+        self.same = look.get("same", False)                    # admission et échappement du même côté
+        self.va, self.ve = 0.63 * B, 0.52 * B                  # hauteur des conduits au bord de la culasse
         self.ua, self.ue = 0.94 * B, 0.90 * B                  # plans d'appui des collecteurs
 
     def bolts(self, bank):
@@ -271,31 +251,31 @@ class Moteur:
         side = B / 2 + 0.0155
         reach = H + 0.004
         if self.kind == "L":
-            lo, hi = (-max(W, 0.172) - 0.03, sk - 0.004, zr - 0.004), (max(W, 0.172) + 0.03, reach, zf + 0.004)
+            lo, hi = (-max(W, 0.172) - 0.03, sk - 0.004, zr - 0.005), (max(W, 0.172) + 0.03, reach, zf + 0.005)
         else:
             x = max(abs(b.at(q, H, 0).x) for b in self.banks for q in (-side - 0.02, side + 0.02)) + 0.012
             y = max(max(b.at(q, H, 0).y for b in self.banks for q in (-side - 0.02, side + 0.02)), 0.12) + 0.012
-            lo, hi = (-max(x, 0.172), sk - 0.004 if self.kind == "V" else -0.150, zr - 0.004), (max(x, 0.172), y, zf + 0.004)
-        m = Moule(lo, hi, STEP)
+            lo, hi = (-max(x, 0.172), sk - 0.004 if self.kind == "V" else -0.150, zr - 0.005), (max(x, 0.172), y, zf + 0.005)
+        m = Moule(lo, hi, fo.STEP)
         L = zf - zr
         mid = (zf + zr) / 2
         # corps : bas du bloc, puis chaque rangée de cylindres
         if self.kind == "H":
             r = self.rc + 0.010
-            m.add(prism([(-0.052, -r), (0.052, -r), (r * 0.98, -0.050), (r * 0.98, 0.050), (0.052, r), (-0.052, r), (-r * 0.98, 0.050), (-r * 0.98, -0.050)], zr, zf, 0.010), 0)
+            m.add(prism([(-0.052, -r), (0.052, -r), (r * 0.98, -0.050), (r * 0.98, 0.050), (0.052, r), (-0.052, r), (-r * 0.98, 0.050), (-r * 0.98, -0.050)], zr - 0.003, zf + 0.003, 0.003), 0)
         elif self.kind == "V":
             r = W
-            m.add(prism([(-r, sk), (r, sk), (r, 0.30 * B), (r * 0.80, 0.95 * B), (-r * 0.80, 0.95 * B), (-r, 0.30 * B)], zr, zf, 0.008), 0)
+            m.add(prism([(-r, sk - 0.003), (r, sk - 0.003), (r, 0.30 * B), (r * 0.80, 0.95 * B), (-r * 0.80, 0.95 * B), (-r, 0.30 * B)], zr - 0.003, zf + 0.003, 0.003), 0)
         for b in self.banks:
             m.bank(b.angle)
             z0, z1 = (zr, zf) if self.kind == "L" else self.span(b)
             if self.kind == "L":
-                m.add(prism([(-W, sk), (W, sk), (W, 0.22 * B), (side, S / 2 + 0.62 * B), (side, H), (-side, H), (-side, S / 2 + 0.62 * B), (-W, 0.22 * B)], z0, z1, 0.006), 0)
+                m.add(prism([(-W, sk - 0.003), (W, sk - 0.003), (W, 0.22 * B), (side, S / 2 + 0.62 * B), (side, H + 0.003), (-side, H + 0.003), (-side, S / 2 + 0.62 * B), (-W, 0.22 * B)], z0 - 0.003, z1 + 0.003, 0.003), 0)
             else:
-                m.add(prism([(-side, 0.35 * B), (side, 0.35 * B), (side, H), (-side, H)], z0, z1, 0.006), 0.014)
+                m.add(prism([(-side, 0.35 * B), (side, 0.35 * B), (side, H + 0.003), (-side, H + 0.003)], z0, z1, 0.004), 0.014)
             for z in b.zs:
                 m.add(rod((0, S / 2 + 0.45 * B, z), (0, H - 0.004, z), B / 2 + 0.0212, edge=0.004), 0.010)
-            m.add(box((0, H - 0.007, (z0 + z1) / 2), (2 * side + 0.022, 0.014, z1 - z0), 0.003), 0.007)
+            m.add(box((0, H - 0.005, (z0 + z1) / 2), (2 * side + 0.022, 0.018, z1 - z0 + (0.006 if self.kind == "L" else 0)), 0.003), 0.007)
             # nervures sur les flancs
             zs = sorted(b.zs)
             for s in (-1, 1):
@@ -306,7 +286,7 @@ class Moteur:
         m.bank()
         # semelle du carter, brides avant et arrière
         if self.kind != "H":
-            m.add(box((0, sk + 0.0055, mid), (2 * W + 0.022, 0.011, L), 0.003), 0.006)
+            m.add(box((0, sk + 0.0040, mid), (2 * W + 0.022, 0.014, L + 0.006), 0.003), 0.006)
             for z in self.mains[1:-1]:
                 for s in (-1, 1):
                     m.add(prism([(s * (W - 0.004), sk + 0.006), (s * (W + 0.0095), sk + 0.006), (s * (W + 0.006), 0.10 * B), (s * (W - 0.012), 0.36 * B)], z - 0.0045, z + 0.0045, 0.002), 0.006)
@@ -315,18 +295,21 @@ class Moteur:
                     m.add(box((s * (W + 0.002), y, mid), (0.010, 0.006, L - 0.02), 0.002), 0.005)
         ring = [p for p in arc(0, 0.018, 0.166, 0, 360, 45)[:-1]]
         floor = sk if self.kind != "H" else -0.146
-        bell = both(prism(ring, zr, zr + 0.013, 0.003), box((0, floor + 0.25, zr + 0.0065), (0.5, 0.5, 0.05), 0.001))
+        bell = both(prism(ring, zr - 0.004, zr + 0.013, 0.003), box((0, floor + 0.25, zr + 0.0065), (0.5, 0.5, 0.05), 0.001))
         m.add(bell, 0.010)
         self.bell = []
         for a in (-150, -112, -74, -36, 0, 36, 74, 112, 150):
             x, y = 0.156 * math.sin(math.radians(a)), 0.018 + 0.156 * math.cos(math.radians(a))
             if y > floor + 0.012:
-                m.add(rod((x, y, zr), (x, y, zr + 0.020), 0.0125, edge=0.002), 0.006)
+                m.add(rod((x, y, zr - 0.004), (x, y, zr + 0.020), 0.0125, edge=0.002), 0.006)
                 self.bell.append((x, y))
         # galerie d'huile et bossages de support
         out = -self.banks[0].ex if self.kind == "L" else 1
         if self.kind == "L":
             m.add(path([(-out * (W - 0.012), 0.42 * B, zr + 0.01), (-out * (W - 0.012), 0.42 * B, zf - 0.01)], 0.0125), 0.010)
+        if self.train == "culbute":      # l'arbre à cames loge dans le flanc
+            x, y = self.low_cam
+            m.add(rod((x, y, zr - 0.003), (x, y, zf + 0.003), 0.30 * B, edge=0.003), 0.012)
         self.mounts = []
         zm = mid + 0.10 * L
         for s in (-1, 1):
@@ -365,8 +348,7 @@ class Moteur:
                     cutter.append(drill((q * math.sin(math.radians(a)), H - 0.02, z + q * math.cos(math.radians(a))), (q * math.sin(math.radians(a)), H + 0.01, z + q * math.cos(math.radians(a))), 0.0034, face, seg=8))
             for u, z in self.bolts(b):
                 cutter.append(drill((u, H - 0.055, z), (u, H + 0.01, z), 0.0056, face, seg=12))
-            for q in cutter:
-                s = s - spin(q, b.angle)
+            s = carve(s, [spin(q, b.angle) for q in cutter])
         ends = [block((-big, -big, zf), (big, big, zf + 0.05), face), block((-big, -big, zr - 0.05), (big, big, zr), face),
                 drill((0, 0, zr - 0.02), (0, 0, zf + 0.02), self.rm + 0.0021, face, seg=48)]
         if self.kind != "H":
@@ -378,12 +360,14 @@ class Moteur:
                 ends.append(block((-0.60 * B, sk - 0.03, lo_z), (0.60 * B, 0.0, hi_z), face))
                 if zr < z - w and z + w < zf:
                     ends.append(block((-self.rc, sk - 0.03, lo_z), (self.rc, -0.004, hi_z), cast))
+        if self.train == "culbute":
+            x, y = self.low_cam
+            ends.append(drill((x, y, zr + 0.006), (x, y, zf + 0.02), 0.255 * B, face, seg=30))
         for x, y in self.bell:
             ends.append(drill((x, y, zr - 0.01), (x, y, zr + 0.03), 0.0055, face, seg=12))
         for x, y, z, w in self.mounts:
             ends.append(drill((x - w * 0.020, y, z), (x + w * 0.01, y, z), 0.0050, face, seg=12))
-        for q in ends:
-            s = s - q
+        s = carve(s, ends)
         p = Piece("bloc")
         # pastilles de dessablage : le trou, puis la coupelle ; sonde de cliquetis, inscription de fonderie
         cups = []
@@ -421,7 +405,7 @@ class Moteur:
         B, S, rm, rp, tw = self.B, self.S, self.rm, self.rp, self.tw
         snout, tail = self.zf + 0.115, self.zr - 0.016
         R_ = max(self.rcw, S / 2 + rp * 1.38) + 0.004
-        m = Moule((-R_, -R_, self.zr - 0.02), (R_, R_, self.zf + 0.01), STEP)
+        m = Moule((-R_, -R_, self.zr - 0.02), (R_, R_, self.zf + 0.01), fo.STEP)
         lobes = []
         for z, cs in self.throws:
             for i, c in enumerate(cs):
@@ -449,8 +433,8 @@ class Moteur:
             x, y = s_ * S / 2, c_ * S / 2
             s = s + drill((x, y, z - w / 2 - 0.004), (x, y, z + w / 2 + 0.004), rp, "poli", seg=40)
             s = s - drill((x * 1.6, y * 1.6, z), (x, y, z), 0.0028, "ombre", seg=8)
-        s = s + drill((0, 0, self.zf - 0.005), (0, 0, self.zf + 0.034), 0.200 * B, "poli", seg=36)
-        s = s + drill((0, 0, self.zf + 0.03), (0, 0, snout), 0.165 * B, "usine", seg=32)
+        s = s + drill((0, 0, self.zf - 0.005), (0, 0, self.zf + 0.018), 0.200 * B, "poli", seg=36)
+        s = s + drill((0, 0, self.zf + 0.01), (0, 0, snout), 0.165 * B, "usine", seg=32)
         s = s - block((-0.0025, 0.150 * B, self.zf + 0.035), (0.0025, 0.2 * B, snout - 0.01), "ombre")
         s = s - drill((0, 0, snout - 0.03), (0, 0, snout + 0.01), 0.0065, "ombre", seg=12)
         s = s + drill((0, 0, self.zr + 0.01), (0, 0, tail), 0.46 * B, "usine", seg=48)
@@ -594,6 +578,7 @@ def build(code, spec, order):
     m.bielle("bielle_forgee", True)
     m.piston("piston", -0.012 if spec["cr"] > 9 or m.diesel else -0.03, False)
     m.segments()
+    haut.build(m)
     describe(m)
     return m
 
@@ -604,7 +589,7 @@ def write(m, folder):
     at = 0
     for name, piece in m.pieces.items():
         g = fo.finish(piece)
-        g, ao = fo.lighten(g, fo.occlusion(g))
+        g, ao = fo.lighten(g, fo.occlusion(g), getattr(piece, "light", 0.0005))
         mat, uv, code = g["a"][:, 0], g["a"][:, 1:3], g["a"][:, 3]
         tube = np.isin(mat.astype(int), PIPED)
         color = np.stack([np.where(tube, 0.5, np.clip(uv[:, 0], 0, 1)), ao, np.clip(code, 0, 1), mat / 255.0], 1)
@@ -627,12 +612,11 @@ PIPED = [i for i, name in enumerate(detail.NAMES) if int(detail.PALETTE[name][3]
 
 
 def main():
-    global STEP
     data = json.load(open(sys.argv[1]))
     folder = sys.argv[2]
     names = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else list(LOOK)
     if "--quick" in sys.argv:
-        STEP = 0.0035
+        fo.STEP = 0.0035
     os.makedirs(folder, exist_ok=True)
     detail.write_palette(os.path.join(folder, "palette.json"))
     for code in names:

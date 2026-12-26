@@ -10,12 +10,13 @@ import ctypes
 import math
 
 import numpy as np
-from manifold3d import CrossSection, Manifold, Mesh
+from manifold3d import CrossSection, Manifold, Mesh, OpType
 from skimage.measure import marching_cubes
 
 import detail
 from detail import Mec, NAMES
 
+STEP = 0.0022                             # finesse des moules (m)
 MAT = {}                                  # numéro d'origine d'une surface -> matière
 
 
@@ -130,6 +131,35 @@ def path(points, radii, squash=1.0):
     return f, list(q.min(0) - k), list(q.max(0) + k)
 
 
+def arc(cx, cy, r, a0, a1, n=12):
+    """Points d'un arc, angles en degrés comptés depuis le haut vers la droite."""
+    return [(cx + r * math.sin(math.radians(a0 + (a1 - a0) * i / (n - 1))), cy + r * math.cos(math.radians(a0 + (a1 - a0) * i / (n - 1)))) for i in range(n)]
+
+
+def both(a, b):
+    """Partie commune de deux formes."""
+    return (lambda x, y, z: np.maximum(a[0](x, y, z), b[0](x, y, z)),
+            [max(p, q) for p, q in zip(a[1], b[1])], [min(p, q) for p, q in zip(a[2], b[2])])
+
+
+def minus(a, b):
+    return (lambda x, y, z: np.maximum(a[0](x, y, z), -b[0](x, y, z)), a[1], a[2])
+
+
+def any_of(shapes):
+    def f(x, y, z):
+        best = None
+        for s in shapes:
+            g = s[0](x, y, z)
+            best = g if best is None else np.minimum(best, g)
+        return best
+    return f, [min(s[1][i] for s in shapes) for i in range(3)], [max(s[2][i] for s in shapes) for i in range(3)]
+
+
+def grown(shape, r):
+    return (lambda x, y, z: shape[0](x, y, z) - r, [v - r for v in shape[1]], [v + r for v in shape[2]])
+
+
 class Moule:
     """Grille de distances : on y ajoute (add) ou creuse (cut) des formes, avec un congé de rayon k."""
 
@@ -205,6 +235,15 @@ class Moule:
             self.d[w] = np.maximum(d, g)
         return self
 
+    def hollow(self, region, voids, k=0.002):
+        """Creuse une région en contournant ce que contient un autre moule de même grille (chambres d'eau)."""
+        w, g = self._eval(region, 0.012)
+        inside = np.maximum(g, -voids.d[w])
+        d, g = self.d[w], -inside
+        h = np.maximum(k - np.abs(d - g), 0) / k
+        self.d[w] = np.maximum(d, g) + h * h * k * 0.25
+        return self
+
     def keep(self, shape, k=0.0):
         """Ne garde que ce qui est dans la forme."""
         f, lo, hi = shape
@@ -238,6 +277,15 @@ def mark(m, mat):
     return m
 
 
+def carve(solid, cutters):
+    """Enlève tous les outils d'un coup : bien plus rapide qu'un par un."""
+    return Manifold.batch_boolean([solid] + list(cutters), OpType.Subtract)
+
+
+def join(solids):
+    return Manifold.batch_boolean(list(solids), OpType.Add)
+
+
 def aim(a, b):
     """Matrice qui couche l'axe z sur le segment a -> b."""
     a, b = np.array(a, float), np.array(b, float)
@@ -263,9 +311,11 @@ def block(lo, hi, mat="alu_fin"):
 
 def plate(points, z0, z1, mat, chamfer=0.0, axis="z"):
     """Tôle ou bride découpée : contour (a, b) étiré, aux bords cassés."""
-    c = CrossSection([[tuple(map(float, p)) for p in points]])
-    if c.area() < 0:
-        c = CrossSection([[tuple(map(float, p)) for p in points[::-1]]])
+    q = np.array(points, float)
+    if (q[:, 0] * np.roll(q[:, 1], -1) - np.roll(q[:, 0], -1) * q[:, 1]).sum() < 0:      # sens horaire : la surface serait vide
+        q = q[::-1]
+    c = CrossSection([[tuple(p) for p in q.tolist()]])
+    assert c.area() > 0, "contour vide"
     z0, z1 = min(z0, z1), max(z0, z1)
     if chamfer <= 0:
         m = c.extrude(z1 - z0)

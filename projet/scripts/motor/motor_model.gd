@@ -3,20 +3,28 @@ extends Node3D
 ## Repère : z vers l'avant (distribution), y vers le haut, le vilebrequin tourne autour de z.
 
 const LIBRARY := "res://assets/moteurs/%s.res"
-const TEXTURES := {"noise_texture": "bruit.png", "corrosion": "", "rust_texture": ""}
+const PEAK: Array[float] = [470.0, 250.0]     # levée maximale (degrés de vilebrequin) : admission, échappement
+const SPREAD: Array[float] = [122.0, 124.0]   # demi-durée d'ouverture
+const LAW := 1.32                             # forme de la came (voir outils/moteurs_haut.py)
 
 static var _plans := {}
 
 var code := ""
 var plan := {}
 var lib: MeshLibrary
-var nodes := {}                           # nom de maille -> ses nœuds
-var whole: ShaderMaterial                 # matière ordinaire
-var open: ShaderMaterial                  # matière de la vue en coupe
-var angle := 0.0                          # vilebrequin, en radians
+var whole: ShaderMaterial                     # matière ordinaire
+var open: ShaderMaterial                      # matière de la vue en coupe
+var angle := 0.0                              # vilebrequin, en radians
+var groups := {}                              # emplacement -> nœud qui porte ses pièces
 var _names := {}
 var _rods: Array[Node3D] = []
 var _pistons: Array[Node3D] = []
+var _shafts: Array[Node3D] = []
+var _crank: Array[Node3D] = []
+var _arms: Array[Node3D] = []
+var _belts: Array[GeometryInstance3D] = []
+var _blur := 0.0
+var _swarm := {}                              # nom -> MultiMesh des pièces nombreuses (soupapes, ressorts, poussoirs)
 
 
 static func plans() -> Dictionary:
@@ -66,17 +74,40 @@ func has(mesh: String) -> bool:
 	return _names.has(mesh)
 
 
-## Pose une maille ; elle prend la matière ordinaire.
-func put(mesh: String, at := Transform3D.IDENTITY) -> MeshInstance3D:
+func group(slot: String) -> Node3D:
+	if not groups.has(slot):
+		var n := Node3D.new()
+		n.name = slot
+		add_child(n)
+		groups[slot] = n
+	return groups[slot]
+
+
+## Pose une maille dans un emplacement ; elle prend la matière ordinaire.
+func put(slot: String, mesh: String, at := Transform3D.IDENTITY) -> MeshInstance3D:
 	var n := MeshInstance3D.new()
 	n.mesh = lib.get_item_mesh(_names[mesh])
 	n.material_override = whole
 	n.transform = at
-	add_child(n)
-	if not nodes.has(mesh):
-		nodes[mesh] = []
-	nodes[mesh].append(n)
+	n.set_meta("maille", mesh)
+	group(slot).add_child(n)
 	return n
+
+
+## La même maille en de nombreux exemplaires, dessinés d'un seul coup.
+func put_many(slot: String, mesh: String, count: int) -> MultiMesh:
+	var n := MultiMeshInstance3D.new()
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.mesh = lib.get_item_mesh(_names[mesh])
+	many.instance_count = count
+	n.multimesh = many
+	n.material_override = whole
+	n.set_meta("maille", mesh)
+	n.custom_aabb = AABB(Vector3(-1, -1, -1), Vector3(2, 2, 2))
+	group(slot).add_child(n)
+	_swarm[mesh] = many
+	return many
 
 
 ## Repère d'une rangée : v le long des cylindres. angle en degrés, du haut vers la droite.
@@ -84,15 +115,26 @@ static func lean(degrees: float) -> Basis:
 	return Basis(Vector3.BACK, -deg_to_rad(degrees))
 
 
+## Levée d'une soupape pour un angle de vilebrequin en degrés.
+func lift(kind: int, phase: float, alpha: float) -> float:
+	var x := (wrapf(alpha - phase - PEAK[kind], -360.0, 360.0)) * 0.5
+	var half := SPREAD[kind] * 0.5
+	if absf(x) >= half:
+		return 0.0
+	return float(plan["levee"]) * pow(1.0 - (x / half) * (x / half), LAW)
+
+
 ## Tourne le vilebrequin (radians, dans le sens de marche) : tout suit.
 func turn(to: float) -> void:
 	angle = to
-	for n: MeshInstance3D in nodes.get("vilebrequin", []):
-		n.basis = Basis(Vector3.BACK, -to)
+	var spin := Basis(Vector3.BACK, -to)
+	for n in _crank:
+		n.basis = spin
 	var r := float(plan["cotes"]["r"])
 	var long := float(plan["cotes"]["R"])
-	for i in _pistons.size():
-		var c: Array = plan["cylindres"][i]
+	var rows: Array = plan["cylindres"]
+	for i in rows.size():
+		var c: Array = rows[i]
 		var bank := deg_to_rad(float(c[1]))
 		var pin := bank - deg_to_rad(float(c[3])) + to
 		var off := pin - bank
@@ -100,41 +142,160 @@ func turn(to: float) -> void:
 		var up := Vector3(sin(bank), cos(bank), 0.0)
 		var big := Vector3(sin(pin) * r, cos(pin) * r, float(c[2]))
 		var small := up * far + Vector3(0, 0, float(c[2]))
-		_pistons[i].transform = Transform3D(lean(float(c[1])), small)
-		var way := (small - big).normalized()
-		_rods[i].transform = Transform3D(Basis(Vector3(way.y, -way.x, 0.0), way, Vector3.BACK), big)
+		if i < _pistons.size():
+			_pistons[i].transform = Transform3D(lean(float(c[1])), small)
+		if i < _rods.size():
+			var way := (small - big).normalized()
+			_rods[i].transform = Transform3D(Basis(Vector3(way.y, -way.x, 0.0), way, Vector3.BACK), big)
+	var half := Basis(Vector3.BACK, -to * 0.5)
+	for n in _shafts:
+		n.basis = half
+	var wheels: Array = plan.get("roues", [0.05, 0.025, 0.0, 1])
+	for n in _belts:
+		n.set_instance_shader_parameter("state", Vector4(to * float(wheels[1]), _blur, 0, 0))
+	_valves(rad_to_deg(to))
+	_rockers(rad_to_deg(to))
+
+
+func _valves(alpha: float) -> void:
+	if not plan.has("soupapes") or not _swarm.has("soupape_a"):
+		return
+	var tail := float(plan["queue"])
+	var low := float(plan["ressort"][0])
+	var tall := float(plan["ressort"][1])
+	var bucket: MultiMesh = _swarm.get("poussoir")
+	var spring: MultiMesh = _swarm.get("ressort")
+	var count := [0, 0]
+	var i := 0
+	for v: Array in plan["soupapes"]:
+		var kind := int(v[1])
+		var d := Vector3(v[5], v[6], 0.0)
+		var seat := Vector3(v[2], v[3], v[4])
+		var down := lift(kind, _phase(int(v[0])), alpha)
+		var b := Basis(Vector3(d.y, -d.x, 0.0), d, Vector3.BACK)
+		(_swarm["soupape_a" if kind == 0 else "soupape_e"] as MultiMesh).set_instance_transform(count[kind], Transform3D(b, seat - d * down))
+		count[kind] += 1
+		if spring:
+			spring.set_instance_transform(i, Transform3D(Basis(b.x, d * ((tall - down) / tall), b.z), seat + d * low))
+		if bucket:
+			bucket.set_instance_transform(i, Transform3D(b, seat + d * (tail - down)))
+		i += 1
+
+
+## Moteurs à un seul arbre : culbuteurs, pontets, poussoirs et tiges.
+func _rockers(alpha: float) -> void:
+	if _arms.is_empty():
+		return
+	var rows: Array = plan["culbuteurs"]
+	for i in rows.size():
+		var v: Array = rows[i]
+		var out := float(v[5])
+		var down := lift(int(v[1]), _phase(int(v[0])), alpha)
+		_arms[i].transform = Transform3D(Basis(Vector3.BACK, -down / out), Vector3(v[2], v[3], v[4]))
+	for name_: String in ["pontet", "tige"]:
+		var many: MultiMesh = _swarm.get(name_)
+		if many:
+			rows = plan["pontets" if name_ == "pontet" else "tiges"]
+			for i in rows.size():
+				var v: Array = rows[i]
+				var move := lift(int(v[1]), _phase(int(v[0])), alpha) * (-1.0 if name_ == "pontet" else 0.95)
+				var way := lean(float(plan.get("inclinaison", 0.0)) if name_ == "tige" else 0.0)
+				many.set_instance_transform(i, Transform3D(way, Vector3(v[2], v[3], v[4]) + way.y * move))
+
+
+func _phase(cylinder: int) -> float:
+	return float(plan["cylindres"][cylinder - 1][3])
 
 
 ## Vue en coupe : plans donnés par paires (voir moteur_coupe.gdshader) ; tableau vide : moteur entier.
 func slice(planes: Array, which: Array) -> void:
-	for key: String in nodes:
-		for n: MeshInstance3D in nodes[key]:
-			var on: bool = not planes.is_empty() and key in which
+	for slot: String in groups:
+		for n: GeometryInstance3D in (groups[slot] as Node3D).get_children():
+			var on: bool = not planes.is_empty() and str(n.get_meta("maille")).trim_suffix("_0").trim_suffix("_1") in which
 			n.material_override = open if on else whole
-			n.set_instance_shader_parameter("sliced", 1.0 if on else 0.0)
+			if n is MeshInstance3D:
+				n.set_instance_shader_parameter("sliced", 1.0 if on else 0.0)
 	var off := [Vector4(0, 0, 0, 1), Vector4(0, 0, 0, -1), Vector4(0, 0, 0, 1), Vector4(0, 0, 0, -1)]
 	for i in 4:
 		open.set_shader_parameter("cut_" + "abcd"[i], planes[i] if i < planes.size() else off[i])
 
 
+## Toutes les mailles d'une même pièce : « culasse » ou « culasse_0 », « culasse_1 » quand il y a deux rangées.
+func banks(mesh: String) -> Array[String]:
+	var out: Array[String] = []
+	for name_: String in [mesh, mesh + "_0", mesh + "_1"]:
+		if has(name_):
+			out.append(name_)
+	return out
+
+
 ## Essai : tout monter d'un coup.
 func demo() -> void:
-	for key: String in ["bloc", "coussinets", "vilebrequin", "paliers"]:
-		put(key)
 	for c: Array in plan["cylindres"]:
-		_rods.append(put("bielle"))
-		var piston := put("piston")
+		_rods.append(put("bielles", "bielle"))
+		var piston := put("pistons", "piston")
 		var rings := MeshInstance3D.new()
 		rings.mesh = lib.get_item_mesh(_names["segments"])
 		rings.material_override = whole
 		piston.add_child(rings)
 		_pistons.append(piston)
+	put("bloc", "bloc")
+	put("coussinets", "coussinets")
+	_crank.append(put("vilebrequin", "vilebrequin"))
+	put("vilebrequin", "paliers")
+	for pair: Array in [["joint", "joint"], ["culasse", "culasse"], ["cames", "chapeaux_cames"], ["cache", "cache"]]:
+		for mesh in banks(pair[1]):
+			put(pair[0], mesh)
+	if plan.has("goujons"):
+		var studs := put_many("goujons", "goujon", (plan["goujons"] as Array).size())
+		var i := 0
+		for g: Array in plan["goujons"]:
+			studs.set_instance_transform(i, Transform3D(lean(_bank_angle(int(g[3]))), Vector3(g[0], g[1], g[2])))
+			i += 1
+	if plan.has("soupapes"):
+		var all: Array = plan["soupapes"]
+		var a := 0
+		for v: Array in all:
+			a += 1 if int(v[1]) == 0 else 0
+		put_many("soupapes", "soupape_a", a)
+		put_many("soupapes", "soupape_e", all.size() - a)
+		put_many("soupapes", "ressort", all.size())
+		if has("poussoir"):
+			put_many("soupapes", "poussoir", all.size())
+	for s: Array in plan.get("arbres", []):
+		_shafts.append(put("cames", "arbre_%d%s" % [int(s[0]), s[1]], Transform3D(Basis.IDENTITY, Vector3(s[2], s[3], 0))))
+	if plan.has("culbuteurs"):
+		put("cames", "rampe_culbuteurs")
+		for v: Array in plan["culbuteurs"]:
+			_arms.append(put("cames", "culbuteur_a" if int(v[1]) == 0 else "culbuteur_e"))
+	for name_: String in ["pontet", "tige"]:
+		if has(name_):
+			put_many("cames", name_, (plan["pontets" if name_ == "pontet" else "tiges"] as Array).size())
+	if has("distribution"):
+		var wheels: Array = plan["roues"]
+		_belts.append(put("distribution", "distribution"))
+		_crank.append(put("distribution", "pignon_vilo", Transform3D(Basis.IDENTITY, Vector3(0, 0, wheels[2]))))
+		for s: Array in plan["arbres"]:
+			var at := Transform3D(Basis.IDENTITY, Vector3(s[2], s[3], wheels[2]))
+			if int(wheels[3]) == 1 or str(s[1]) in ["a", "d"]:
+				_shafts.append(put("distribution", "pignon", at))
+			if has("engrenage"):
+				_shafts.append(put("distribution", "engrenage", at.translated(Vector3(0, 0, -0.021))))
+		put("carter", "carter_distribution")
 	turn(0.0)
+
+
+func _bank_angle(index: int) -> float:
+	var angles: Array[float] = []
+	for c: Array in plan["cylindres"]:
+		if float(c[1]) not in angles:
+			angles.append(float(c[1]))
+	return angles[mini(index, angles.size() - 1)]
 
 
 func look(mode: String, degrees: float) -> void:
 	turn(deg_to_rad(degrees))
-	var cast := ["bloc", "coussinets"]
+	var cast := ["bloc", "coussinets", "culasse", "joint", "joint_acier", "chapeaux_cames", "cache", "carter_distribution"]
 	match mode:
 		"cote":
 			slice([Vector4(1, 0, 0, 0), Vector4(1, 0, 0, -1)], cast)
@@ -142,10 +303,18 @@ func look(mode: String, degrees: float) -> void:
 			slice([Vector4(0, 0, 1, float(plan["cylindres"][0][2])), Vector4(0, 0, 1, -9)], cast)
 		_:
 			slice([], [])
-	for key: String in nodes:
-		for n: Node3D in nodes[key]:
-			n.visible = mode != "vilo" or key in ["vilebrequin", "bielle", "piston"]
+	for slot: String in groups:
+		var show_ := true
+		if mode == "vilo":
+			show_ = slot in ["vilebrequin", "bielles", "pistons"]
+		elif mode == "train":
+			show_ = slot in ["vilebrequin", "bielles", "pistons", "soupapes", "cames"]
+		elif mode.begins_with("sans-"):
+			show_ = slot not in mode.trim_prefix("sans-").split("+")
+		elif mode.begins_with("que-"):
+			show_ = slot in mode.trim_prefix("que-").split("+")
+		(groups[slot] as Node3D).visible = show_
 
 
 func middle() -> Vector3:
-	return Vector3(0, float(plan["cotes"]["H"]) * 0.45, 0)
+	return Vector3(0, float(plan["cotes"]["H"]) * 0.62, 0)

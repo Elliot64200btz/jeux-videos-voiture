@@ -231,9 +231,9 @@ void fragment() {
 	} else if (kind == CRACKLE) {
 		float a = abs(micro - 0.5) * 2.0;
 		float b = abs(three(noise_texture, p * 43.0 + 0.7, w).r - 0.5) * 2.0;
-		float vein = smoothstep(0.05, 0.34, min(a, b));
+		float vein = mix(0.72, smoothstep(0.05, 0.34, min(a, b)), sand);
 		col *= 0.70 + 0.40 * vein;
-		height = vein * 0.00026 * relief;
+		height = vein * 0.00026 * relief * sand;
 		rough += 0.10 * (1.0 - vein);
 	} else if (kind == HONE) {
 		// pierrage croisé des cylindres
