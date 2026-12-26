@@ -1,7 +1,8 @@
 extends RefCounted
 ## Un moteur du joueur : ses pièces, leur usure, les jeux et serrages du montage, les réglages. Et la fiche chiffrée qu'on en tire pour le calcul.
 ## Tout tient dans un dictionnaire simple, enregistré avec la partie :
-##   code, parts {emplacement: {opt, cond, gap, nm, teeth, paint}}, map {lam, adv, boost, dose, limit, idle, launch}, cam, fuel, run (rodage), broken.
+##   code, parts {emplacement: {opt, cond, gap, nm, teeth, paint}}, map {lam, adv, boost, dose, limit, idle, launch}, cam, fuel, run (rodage), broken,
+##   wet [huile, eau] : 1 quand le plein est fait.
 
 const Specs := preload("res://scripts/motor/motor_specs.gd")
 const Parts := preload("res://scripts/motor/motor_parts.gd")
@@ -19,6 +20,8 @@ const LEAKS := {"segments": 0.11, "soupapes": 0.06, "pistons": 0.04, "joint": 0.
 ## Ce que tient un serrage raté.
 const BOLTED := {"vilebrequin": ["hold_crank", "hold_bearings"], "bielles": ["hold_rods", "rev_rods"], "goujons": ["hold_gasket"], "cames": ["float"], "volant": ["grip"],
 	"allumage": ["spark_max"]}
+## Pièces qu'on ne peut pas ouvrir sans vider l'huile, ou l'eau.
+const SPILLS := {"oil": ["carter", "pompe_huile", "bloc", "vilebrequin", "coussinets", "bielles"], "water": ["refroidissement", "culasse", "joint", "bloc", "poulies"]}
 ## Quand une pièce lâche : celles qu'elle emporte, et ce qu'on voit.
 const FAILS := {
 	"bielles": {"also": {"bloc": 0.0, "pistons": 0.0, "vilebrequin": 0.3}, "say": "Une bielle a cassé : elle a percé le bloc."},
@@ -63,7 +66,23 @@ static func bare(code: String, cond := 1.0) -> Dictionary:
 	var b := fresh(code, cond)
 	b["parts"] = {"bloc": b["parts"]["bloc"]}
 	b["run"] = 0.0
+	b["wet"] = [0, 0]
 	return b
+
+
+static func spill(b: Dictionary, id: String) -> void:
+	var wet: Array = b.get("wet", [1, 1]).duplicate()
+	if id in SPILLS["oil"]:
+		wet[0] = 0
+	if id in SPILLS["water"]:
+		wet[1] = 0
+	b["wet"] = wet
+
+
+## Manque-t-il un plein ? [huile, eau]
+static func dry(b: Dictionary) -> Array:
+	var wet: Array = b.get("wet", [1, 1])
+	return [int(wet[0]) == 0, int(wet[1]) == 0]
 
 
 static func new_part(b: Dictionary, id: String, opt: String, cond := 1.0) -> Dictionary:
@@ -410,6 +429,13 @@ static func _apply_absent(b: Dictionary, e: Dictionary) -> void:
 		e["cool"] *= 0.04
 	elif not has(b, "poulies"):              # plus de pompe à eau
 		e["cool"] *= 0.12
+	var empty := dry(b)
+	if empty[0]:                             # sans huile, il tourne métal contre métal
+		e["rev_oil"] *= 0.22
+		e["hold_bearings"] *= 0.10
+		e["fric"] *= 1.5
+	if empty[1]:
+		e["cool"] *= 0.04
 
 
 static func _apply_map(b: Dictionary, e: Dictionary, from: Dictionary) -> void:

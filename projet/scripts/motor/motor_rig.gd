@@ -22,6 +22,7 @@ var _done := {}                                  # emplacement -> ce qui y est m
 var _marks := {}                                 # emplacement -> surbrillance
 var _whirl := 0.0                                # turbine
 var _breeze := 0.0                               # ventilateurs
+var _faces := {}                                 # maille -> ses triangles, pour savoir ce que montre la souris
 
 
 ## Comment regarder le moteur : « » entier, « coupe » le long des cylindres, « face » à travers le premier, « eclate » pièces écartées.
@@ -155,9 +156,11 @@ func pick(from: Vector3, way: Vector3) -> String:
 			var a := back * from
 			var d := back.basis * way
 			var mesh := (n as MeshInstance3D).mesh
-			if mesh.get_aabb().grow(0.002).intersects_ray(a, d) == null:
+			if not mesh.get_aabb().grow(0.002).intersects_ray(a, d):
 				continue
-			var hit := mesh.generate_triangle_mesh().intersect_ray(a, d.normalized())
+			if not _faces.has(mesh):
+				_faces[mesh] = mesh.generate_triangle_mesh()
+			var hit := (_faces[mesh] as TriangleMesh).intersect_ray(a, d.normalized())
 			if hit.is_empty():
 				continue
 			var far := (n.global_transform * (hit["position"] as Vector3)).distance_to(from)

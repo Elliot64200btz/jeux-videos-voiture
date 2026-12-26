@@ -862,6 +862,21 @@ func _muffler(side: float) -> Vector3:
 	return Vector3(side * LANE, LOW, zr - 0.30 - 0.225)
 
 
+## Par où sortent les gaz : [position, direction] de chaque bout, pour les flammes et la fumée.
+func exhausts() -> Array:
+	var out := []
+	if not Build.has(build, "collecteur"):
+		return out
+	for g: Dictionary in gas:
+		var line: PackedVector3Array = g["line"]
+		if Build.has(build, "ligne"):
+			var end := shared("embout_libre" if not Build.has(build, "silencieux") else ("silencieux" if opt("silencieux") == "origine" else "silencieux_sport")).get_aabb()
+			out.append([_muffler(g["side"]) + Vector3(0, 0, end.position.z), Vector3.FORWARD])
+		else:
+			out.append([g["from"], (line[1] - line[0]).normalized()])
+	return out
+
+
 func _put_silencieux() -> void:
 	for g in gas:
 		var bank := 0 if logs.size() == 1 else (0 if sides[0] == float(g["side"]) else 1)
