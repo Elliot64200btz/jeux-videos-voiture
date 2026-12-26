@@ -47,7 +47,7 @@ def carter(m):
         top, wide, z0, z1 = m.sk, m.W + 0.011, m.zr, m.zf
     long, mid = z1 - z0, (z0 + z1) / 2
     inner = wide - 0.016
-    deep = 0.128 if m.kind != "H" else 0.085
+    deep = getattr(m, "deep", 0.128 if m.kind != "H" else 0.085)
     # tôle d'origine : fond en pente, puits vers l'arrière
     for name, mat in (("carter", "acier_noir"), ("carter_cloisonne", "alu_fin"), ("carter_sec", "alu_fin")):
         fat = 0.030 if name == "carter_cloisonne" else 0.0
@@ -465,6 +465,9 @@ def accessoires(m):
     elif m.kind == "V":
         alt = (m.W + 0.078, 0.028)
         water = (-0.030, 0.130)
+    elif m.kind == "R":
+        alt = (0.142, 0.106)
+        water = (-0.030, 0.128)
     else:
         alt = (0.098, 0.158)
         water = (-0.060, 0.120)

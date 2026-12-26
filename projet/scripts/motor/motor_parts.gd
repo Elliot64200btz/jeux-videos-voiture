@@ -181,7 +181,7 @@ const GAPS := {
 
 ## Ce qui change pour un moteur à rotors, et pour un diesel.
 const ROTARY := {
-	"bloc": {"name": "Carters des rotors", "help": "Les chambres en forme de huit où tournent les rotors, prises entre des flasques en fonte.",
+	"bloc": {"name": "Carters et flasques", "help": "Les chambres en forme de huit où tournent les rotors, prises entre des flasques en fonte. L'avant reste ouvert pour monter le reste.",
 		"options": {"origine": {"name": "D'origine", "price": 620}, "chemise": {"name": "Goupillés et renforcés", "price": 1600, "fx": {"hold_block": 2.3}}}},
 	"vilebrequin": {"name": "Arbre excentrique", "help": "Les rotors poussent sur ses ronds décentrés. Il fait trois tours pendant qu'un rotor en fait un."},
 	"pistons": {"name": "Rotors", "after": ["vilebrequin"], "gap": "", "help": "Deux ou trois triangles bombés. Chaque face aspire, comprime, brûle et chasse : une explosion par tour et par rotor.",
@@ -194,11 +194,11 @@ const ROTARY := {
 			"nitrure": {"name": "Céramique", "price": 1250, "fx": {"hold_pistons": 1.5, "fric": 0.96, "rev_rods": 1.12}}}},
 	"joint": {"name": "Joints d'eau", "after": ["segments"], "help": "Ils séparent l'eau du feu, entre les carters. Une surchauffe les tue.",
 		"options": {"origine": {"name": "D'origine", "price": 90}, "acier": {"name": "Viton renforcés", "price": 210, "fx": {"hold_gasket": 1.8}}}},
-	"culasse": {"name": "Lumières", "after": ["joint"], "help": "Pas de soupapes : l'air entre par des trous que le rotor découvre. Agrandis-les, et il respire comme en course.",
+	"culasse": {"name": "Flasque avant et lumières", "after": ["joint"], "help": "Elle ferme le moteur. Pas de soupapes ici : l'air entre par des trous que le rotor découvre. Agrandis-les, et il respire comme en course.",
 		"options": {"origine": {"name": "D'origine", "price": 0},
 			"elargies": {"name": "Élargies", "price": 420, "fx": {"cam+": 1.0, "choke": 1.14, "tune": 1.06, "ve": 1.02}},
 			"pont": {"name": "En pont", "price": 900, "fx": {"cam+": 2.0, "choke": 1.24, "tune": 1.14, "ve": 1.03}, "say": "Ralenti en « brap brap brap », impossible à confondre."},
-			"peri": {"name": "Périphériques", "price": 1900, "fx": {"cam+": 3.0, "choke": 1.36, "tune": 1.24, "ve": 1.045}, "say": "La solution des 24 Heures. Rien en bas, tout en haut."}}},
+			"pont_j": {"name": "En grand pont", "price": 1900, "fx": {"cam+": 3.0, "choke": 1.36, "tune": 1.24, "ve": 1.045}, "say": "Taillé jusque dans le joint d'eau, pour la course. Rien en bas, tout en haut."}}},
 	"goujons": {"name": "Tirants", "help": "De longues vis qui serrent tous les carters ensemble, d'un bout à l'autre du moteur."},
 	"allumage": {"after": ["culasse"]}, "poulies": {"after": ["pompe_huile"]}, "volant": {}, "carter": {"after": ["pistons", "pompe_huile"]},
 }

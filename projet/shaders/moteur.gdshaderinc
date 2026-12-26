@@ -30,6 +30,15 @@ uniform vec4 cut_c = vec4(0.0, 0.0, 0.0, 1.0);
 uniform vec4 cut_d = vec4(0.0, 0.0, 0.0, -1.0);
 uniform vec3 cut_color = vec3(0.50, 0.045, 0.018);
 instance uniform float sliced : instance_index(1) = 0.0;   // 1 : la pièce est coupée
+instance uniform vec4 seat : instance_index(5) = vec4(0.0);  // place d'une pièce mobile qu'on coupe (rotor) : angle, x, y, z ; +100 : retournée
+
+// Le plan de coupe, vu depuis la pièce.
+vec4 cut_here(vec4 plane, vec4 at) {
+	float flip = at.x > 50.0 ? -1.0 : 1.0;
+	float a = at.x > 50.0 ? at.x - 100.0 : at.x;
+	vec3 n = vec3(plane.x * cos(a) + plane.y * sin(a), -plane.x * sin(a) + plane.y * cos(a), plane.z);
+	return vec4(n.x * flip, n.y, n.z * flip, plane.w - dot(plane.xyz, at.yzw));
+}
 #endif
 instance uniform float worn : instance_index(0) = 0.0;     // 0 : neuve, 1 : épave
 instance uniform float glow : instance_index(2) = 0.0;     // incandescence de l'échappement
@@ -88,11 +97,12 @@ void fragment() {
 	vec3 normal = NORMAL;
 	bool capped = false;
 #ifdef COUPE
+	vec4 planes[4] = vec4[4](cut_here(cut_a, seat), cut_here(cut_b, seat), cut_here(cut_c, seat), cut_here(cut_d, seat));
 	if (sliced > 0.5) {
-		float da = dot(p, cut_a.xyz) - cut_a.w;
-		float db = dot(p, cut_b.xyz) - cut_b.w;
-		float dc = dot(p, cut_c.xyz) - cut_c.w;
-		float dd = dot(p, cut_d.xyz) - cut_d.w;
+		float da = dot(p, planes[0].xyz) - planes[0].w;
+		float db = dot(p, planes[1].xyz) - planes[1].w;
+		float dc = dot(p, planes[2].xyz) - planes[2].w;
+		float dd = dot(p, planes[3].xyz) - planes[3].w;
 		if ((da > 0.0 && db > 0.0) || (dc > 0.0 && dd > 0.0)) {
 			discard;
 		}
@@ -104,7 +114,6 @@ void fragment() {
 		vec3 ray = p - eye;
 		float best = 1.0;
 		vec3 side = -piece_nor;
-		vec4 planes[4] = vec4[4](cut_a, cut_b, cut_c, cut_d);
 		for (int i = 0; i < 4; i++) {
 			float along = dot(ray, planes[i].xyz);
 			float start = planes[i].w - dot(eye, planes[i].xyz);

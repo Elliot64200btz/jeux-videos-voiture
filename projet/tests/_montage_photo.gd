@@ -1,24 +1,41 @@
 extends Node3D
-## Photos d'un moteur monté sur son banc. -- <dossier> <nom> <code> <options> [vue…]
+## Photos de moteurs montés sur leur banc. -- <dossier> "<nom> <code> <options> <vue> <vue>…" …
 ## options : « turbo:t62+echangeur:frontal+silencieux:- » (- enlève la pièce, « neuf » garde tout d'origine, « usure:0.4 » vieillit tout)
 ## vue : nom,angle,hauteur,distance,champ[,mode[,vilebrequin[,x[,y[,z]]]]]  (x y z : point visé)
 const Rig := preload("res://scripts/motor/motor_rig.gd")
 const Build := preload("res://scripts/motor/motor_build.gd")
 
+var _folder := ""
+
 
 func _ready() -> void:
 	RenderingServer.render_loop_enabled = false
 	var args := OS.get_cmdline_user_args()
+	var wide := int(OS.get_environment("LARGEUR")) if OS.has_environment("LARGEUR") else 1920
 	get_window().mode = Window.MODE_WINDOWED
-	get_window().size = Vector2i(int(OS.get_environment("LARGEUR")), int(OS.get_environment("LARGEUR")) * 5 / 8) if OS.has_environment("LARGEUR") else Vector2i(1920, 1200)
+	get_window().size = Vector2i(wide, wide * 5 / 8)
 	get_viewport().msaa_3d = Viewport.MSAA_4X
 	add_child(studio())
-	var b := Build.fresh(args[2])
-	for word: String in args[3].split("+"):
+	_folder = args[0]
+	for job: String in args.slice(1):
+		await _shoot(job.split(" ", false))
+	print("photos faites")
+	OS.kill(OS.get_process_id())
+
+
+func _shoot(job: PackedStringArray) -> void:
+	var b := Build.fresh(job[1])
+	var after := {}
+	for word: String in job[2].split("+"):
 		var w := word.split(":")
 		if w[0] == "usure":
 			for id: String in b["parts"]:
 				b["parts"][id]["cond"] = float(w[1])
+		elif w[0] == "peint":                          # peint:cache/0.5/0.02/0.02
+			var c := w[1].split("/")
+			b["parts"][c[0]]["paint"] = [float(c[1]), float(c[2]), float(c[3])]
+		elif w[0] in ["brille", "rouge"]:              # brille:turbo, rouge:0.8
+			after[w[0]] = w[1]
 		elif w.size() > 1 and w[1] == "-":
 			b["parts"].erase(w[0])
 		elif w.size() > 1:
@@ -34,30 +51,42 @@ func _ready() -> void:
 		for n in rig.pieces(slot):
 			count += 1
 			corners += (n as MeshInstance3D).mesh.surface_get_array_len(0) if n is MeshInstance3D else 0
-	print("%s %s : %d pièces, %d sommets, montées en %d ms" % [args[1], args[2], count, corners, spent])
+	print("%s %s : %d pièces, %d sommets, montées en %d ms" % [job[0], job[1], count, corners, spent])
+	if after.has("brille"):
+		rig.mark(after["brille"], 1.0)
+	if after.has("rouge"):
+		rig.heat_up(float(after["rouge"]))
+	for i in 5:
+		rig.live(0.016, 4000.0, 0.7, 0.8)
+	print("visé : ", rig.pick(Vector3(0, 0.1, 3), Vector3(0, 0, -1)), " / ", rig.pick(Vector3(3, 0.05, 0), Vector3(-1, 0, 0)), " / ", rig.pick(Vector3(0, 3, 0), Vector3(0, -1, 0)))
 	var cam := Camera3D.new()
 	add_child(cam)
 	cam.current = true
 	cam.near = 0.02
-	for v: String in args.slice(4):
+	for v: String in job.slice(3):
 		var q := v.split(",")
 		var a := deg_to_rad(float(q[1]))
 		var e := deg_to_rad(float(q[2]))
 		var d := float(q[3])
 		cam.fov = float(q[4])
-		rig.look(q[5] if q.size() > 5 else "", float(q[6]) if q.size() > 6 and q[6] != "" else 35.0)
+		var mode := q[5] if q.size() > 5 else ""
+		rig.turn(deg_to_rad(float(q[6]) if q.size() > 6 and q[6] != "" else 35.0))
+		rig.view(mode)
+		if mode not in ["", "coupe", "face", "eclate"]:
+			rig.only(mode)
 		var mid := rig.middle()
 		for i in 3:
 			if q.size() > 7 + i and q[7 + i] != "":
 				mid[i] = float(q[7 + i])
 		cam.look_at_from_position(mid + Vector3(sin(a) * cos(e), sin(e), cos(a) * cos(e)) * d, mid)
 		RenderingServer.render_loop_enabled = true
-		for i in 3:
+		for i in 2:
 			await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_jpg("%s/%s_%s.jpg" % [args[0], args[1], q[0]], 0.92)
+		get_viewport().get_texture().get_image().save_jpg("%s/%s_%s.jpg" % [_folder, job[0], q[0]], 0.92)
 		RenderingServer.render_loop_enabled = false
-	print("photos faites")
-	OS.kill(OS.get_process_id())
+	cam.queue_free()
+	rig.queue_free()
+	await get_tree().process_frame
 
 
 ## Fond neutre et trois lampes, comme chez un photographe.

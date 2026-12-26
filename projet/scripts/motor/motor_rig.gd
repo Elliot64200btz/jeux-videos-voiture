@@ -14,11 +14,50 @@ const SHELF := Vector3(0.48, -0.32, 0.05)
 const TANK := Vector3(0.46, -0.72, 0.10)
 const RAIL := -0.31                              # dessus des longerons du banc
 const BLUE := [0.02, 0.07, 0.25]                 # courroie renforcée
+## Ce qui reste visible dans les vues en coupe ; le reste cacherait l'intérieur.
+const INSIDE := ["bloc", "coussinets", "vilebrequin", "bielles", "pistons", "segments", "pompe_huile", "carter", "joint", "culasse", "soupapes", "cames",
+	"cache", "distribution", "volant", "allumage", "collecteur", "banc"]
 
 var _done := {}                                  # emplacement -> ce qui y est montré
 var _marks := {}                                 # emplacement -> surbrillance
 var _whirl := 0.0                                # turbine
 var _breeze := 0.0                               # ventilateurs
+
+
+## Comment regarder le moteur : « » entier, « coupe » le long des cylindres, « face » à travers le premier, « eclate » pièces écartées.
+func view(mode: String) -> void:
+	var side := _open_side()
+	_spared = ["rotor", "aretes", "joint_eau"] if mode == "face" else []
+	match mode:
+		"coupe":
+			slice([Vector4(side.x, side.y, side.z, 0), Vector4(side.x, side.y, side.z, -1)])
+		"face":
+			slice([Vector4(0, 0, 1, float(_first_z())), Vector4(0, 0, 1, -9)])
+		_:
+			slice([])
+	explode(1.0 if mode == "eclate" else 0.0)
+	var cut := mode in ["coupe", "face"]
+	for slot: String in groups:
+		var on := not cut or slot in INSIDE
+		if mode == "face" and slot in ["distribution", "pompe_huile"]:
+			on = false
+		(groups[slot] as Node3D).visible = on
+		for i in _up.size():                           # collecteur posé dans la moitié enlevée
+			group(slot, i).visible = not (mode == "coupe" and slot == "collecteur" and _out[i].dot(side) > 0.3)
+
+
+## De quel côté on ouvre le moteur : perpendiculaire aux cylindres de la rangée de droite, vers l'extérieur ; vers le haut pour un moteur à plat.
+func _open_side() -> Vector3:
+	if shape == "H":
+		return Vector3.UP
+	if shape == "V":
+		var u := _up[0] if _up[0].x > 0.0 else _up[1]
+		return Vector3(u.y, -u.x, 0)
+	return Vector3.LEFT if shape == "R" else Vector3.RIGHT
+
+
+func _first_z() -> float:
+	return float(plan["rotors"][0][0]) + 0.0399 if shape == "R" else float(plan["cylindres"][0][2])
 
 
 ## Montre ce moteur-là. Renvoie les emplacements refaits.
@@ -54,6 +93,8 @@ func _signature(slot: String) -> String:
 		return ""
 	for other: String in DEPENDS.get(slot, []):
 		o += "/" + opt(other)
+	if shape == "R" and slot == "bloc":                # les lumières se taillent dans toutes les flasques, pas seulement celle de devant
+		o += "/" + opt("culasse")
 	return o
 
 
@@ -147,7 +188,45 @@ func _dress_all(slot: String, swap: Dictionary, only := "") -> void:
 
 # --- bas moteur --------------------------------------------------------------------------------------------------------------------
 
+## Une couche d'un moteur à rotors, avec son rang dans la vue éclatée (voir rank) ; back : retournée, face vers l'arrière.
+func _layer(slot: String, mesh: String, z: float, order: float, back := false) -> MeshInstance3D:
+	var n := put(slot, mesh, Transform3D(Basis(Vector3.UP, PI) if back else Basis.IDENTITY, Vector3(0, 0, z)))
+	n.set_meta("ecart", order * LAYER)
+	dress(n)
+	return n
+
+
+## Dans la coupe d'un moteur à rotors, chaque pièce a sa teinte : sinon tout se confond.
+func dress(n: GeometryInstance3D, swap := {}) -> void:
+	if shape == "R":
+		var name_ := str(n.get_meta("maille"))
+		if name_ == "rotor":
+			swap = swap.merged({"coupe": [0.42, 0.21, 0.03]})
+		elif name_.begins_with("flasque"):
+			swap = swap.merged({"coupe": [0.24, 0.028, 0.014]})
+		elif name_ in ["pignon_fixe", "coussinet_rotor", "aretes"]:
+			swap = swap.merged({"coupe": [0.30, 0.31, 0.33]})
+	super.dress(n, swap)
+
+
+## Carters des rotors, flasque arrière et flasques du milieu : tout sauf la flasque avant, par où l'on voit et l'on monte le reste.
+func _chambers() -> void:
+	var rows: Array = plan["rotors"]
+	var style := opt("culasse") if opt("culasse") != "" else "origine"
+	var fine := {} if opt("bloc") == "origine" else {"alu": "alu_fin", "fonte": "acier_noir"}
+	for k in rows.size():
+		dress(_layer("bloc", "carter_rotor", float(rows[k][0]), rank(k)), fine)
+		if k > 0:
+			dress(_layer("bloc", "flasque_mi_" + style, float(rows[k - 1][0]) - float(rows[0][0]), rank(k) + 2.0), fine)
+		if int(rows[k][2]) == 1:
+			_layer("bloc", "pignon_fixe", rows[k][0], 0.0 if k == rows.size() - 1 else rank(k) - 1.0, true)
+	dress(_layer("bloc", "flasque_ar_" + style, 0.0, 0.0), fine)
+
+
 func _put_bloc() -> void:
+	if shape == "R":
+		_chambers()
+		return
 	put("bloc", "bloc")
 	if opt("bloc") == "chemise":
 		var p := Pipes.new()
@@ -160,7 +239,13 @@ func _put_bloc() -> void:
 
 
 func _put_coussinets() -> void:
-	dress(put("coussinets", "coussinets"), {"trimetal": {"bronze": "poli"}, "course": {"bronze": "graphite"}}.get(opt("coussinets"), {}))
+	var swap: Dictionary = {"trimetal": {"bronze": "poli"}, "course": {"bronze": "graphite"}}.get(opt("coussinets"), {})
+	if shape == "R":
+		for k in (plan["rotors"] as Array).size():
+			var back := int(plan["rotors"][k][2]) == 1
+			dress(_layer("coussinets", "coussinet_rotor", plan["rotors"][k][0], rank(k) - 1.0 if back else rank(k) + 2.0, back), swap)
+		return
+	dress(put("coussinets", "coussinets"), swap)
 
 
 func _put_vilebrequin() -> void:
@@ -181,6 +266,12 @@ func _put_bielles() -> void:
 
 
 func _put_pistons() -> void:
+	if shape == "R":
+		for k in _bank.size():
+			var n := _layer("pistons", "rotor", 0.0, rank(k) + 1.0, int(plan["rotors"][k][2]) == 1)
+			drive(n, Move.ROTOR, k)
+			dress(n, {"forges": {"usine": "acier"}, "forges_haut": {"usine": "graphite"}}.get(opt("pistons"), {}))
+		return
 	var swap := {} if opt("pistons") == "origine" else {"alu": "graphite", "alu_fin": "usine"}
 	for i in _bank.size():
 		var n := put("pistons", "piston")
@@ -189,6 +280,12 @@ func _put_pistons() -> void:
 
 
 func _put_segments() -> void:
+	if shape == "R":
+		for k in _bank.size():
+			var n := _layer("segments", "aretes", 0.0, rank(k) + 1.0, int(plan["rotors"][k][2]) == 1)
+			drive(n, Move.ROTOR, k)
+			dress(n, {"course": {"poli": "laiton"}, "nitrure": {"poli": "ceramique"}}.get(opt("segments"), {}))
+		return
 	var swap := {} if opt("segments") == "origine" else {"usine": "acier_noir", "graphite": "laiton"}
 	for i in _bank.size():
 		var n := put("segments", "segments")
@@ -251,6 +348,10 @@ func _strap(p: Pipes, a: Vector3, ra: float, b: Vector3, rb: float, wide: float)
 # --- haut moteur -------------------------------------------------------------------------------------------------------------------
 
 func _put_joint() -> void:
+	if shape == "R":
+		for k in _bank.size():
+			dress(_layer("joint", "joint_eau", plan["rotors"][k][0], rank(k)), {} if opt("joint") == "origine" else {"peinture_vive": "plastique_vert"})
+		return
 	match opt("joint"):
 		"origine":
 			_rows("joint", "joint")
@@ -263,6 +364,11 @@ func _put_joint() -> void:
 
 
 func _put_culasse() -> void:
+	if shape == "R":                                   # la flasque avant, avec le pignon fixe du premier rotor
+		var n := _layer("culasse", "flasque_av_" + opt("culasse"), 0.0, rank(0) + 2.0)
+		dress(n, {} if opt("bloc") == "origine" else {"alu": "alu_fin", "fonte": "acier_noir"})
+		_layer("culasse", "pignon_fixe", plan["rotors"][0][0], rank(0) + 2.0)
+		return
 	_rows("culasse", "culasse", {"polie": {"alu": "alu_fin", "suie": "alu_fin"}, "course": {"alu": "usine", "suie": "poli"}}.get(opt("culasse"), {}))
 
 
@@ -273,7 +379,7 @@ func _put_goujons() -> void:
 			continue
 		var many := put_many("goujons", "goujon", mine.size(), bank, false)
 		for i in mine.size():
-			many.set_instance_transform(i, Transform3D(_tilt(bank), at3(mine[i])))
+			many.set_instance_transform(i, Transform3D(_tilt(bank) if shape != "R" else Basis(Vector3.RIGHT, PI * 0.5), at3(mine[i])))
 	if opt("goujons") != "origine":
 		_dress_all("goujons", {"acier_noir": "zinc_jaune", "usine": "acier_noir"})
 
@@ -590,18 +696,19 @@ func _put_allumage() -> void:
 func _leads(p: Pipes, heads: Array, kind: String) -> void:
 	for bank in _up.size():
 		var mine := heads.filter(func(h: Array) -> bool: return int(h[2]) == bank)
-		mine.sort_custom(func(a: Array, b: Array) -> bool: return (a[0] as Vector3).z > (b[0] as Vector3).z)
+		mine.sort_custom(func(a: Array, b: Array) -> bool: return (a[0] as Vector3).z + (a[0] as Vector3).y * 0.1 > (b[0] as Vector3).z + (b[0] as Vector3).y * 0.1)
 		var n := mine.size()
 		if n == 0:
 			continue
 		var posts: Array = []                          # [point, direction de sortie]
 		if kind == "bloc":
-			var base := spot(Vector3(-0.030, 0.232, zr - 0.050))
-			fit("allumage", "bloc_bobines", base, bank)
-			p.box(Vector3(-0.030, 0.226, zr - 0.050), Basis.IDENTITY, Vector3(0.070, 0.012, 0.110), "acier_noir")
-			for z: float in [0.032, -0.032]:
-				for x: float in [-0.018, 0.018]:
-					posts.append([base * Vector3(x, 0.054, z), Vector3.UP])
+			for s: Array in (plan["ancres"] as Dictionary).get("bobines", [[-0.030, 0.232, zr - 0.050]]):
+				var base := spot(at3(s))
+				fit("allumage", "bloc_bobines", base, bank)
+				p.box(base.origin - Vector3(0, 0.006, 0), Basis.IDENTITY, Vector3(0.070, 0.012, 0.110), "acier_noir")
+				for z: float in [0.032, -0.032]:
+					for x: float in [-0.018, 0.018]:
+						posts.append([base * Vector3(x, 0.054, z), Vector3.UP])
 		else:
 			var seat := _distributor(bank)
 			fit("allumage", "allumeur_6" if n == 6 else "allumeur_4", seat, bank)
@@ -804,8 +911,10 @@ func _put_volant() -> void:
 		drive(fit("volant", "arbre_frein", Transform3D(Basis.from_scale(Vector3(1, 1, (from - to) / 0.1)), Vector3(0, 0, from))), Move.CRANK)
 	# démarreur : à gauche en ligne, à droite en V, derrière la cloche sur un moteur à plat
 	match shape:
-		"L", "R":
+		"L":
 			fit("volant", "demarreur", spot(Vector3(-0.150, 0.030, zr)))
+		"R":
+			fit("volant", "demarreur", spot(Vector3(0.146, -0.068, zr)))
 		"V":
 			fit("volant", "demarreur", spot(Vector3(0.150, -0.020, zr)))
 		_:

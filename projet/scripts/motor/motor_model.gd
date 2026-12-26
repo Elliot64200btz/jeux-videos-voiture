@@ -8,7 +8,8 @@ const LIBRARY := "res://assets/moteurs/%s.res"
 const PEAK: Array[float] = [470.0, 250.0]     # levée maximale (degrés de vilebrequin) : admission, échappement
 const SPREAD: Array[float] = [122.0, 124.0]   # demi-durée d'ouverture
 const LAW := 1.32                             # forme de la came (voir outils/moteurs_haut.py)
-const CAST := ["bloc", "coussinets", "culasse", "joint", "joint_acier", "chapeaux_cames", "cache", "carter_distribution", "carter", "carter_cloisonne", "carter_sec", "rotor"]
+const CAST := ["bloc", "coussinets", "culasse", "joint", "joint_acier", "chapeaux_cames", "cache", "carter_distribution", "carter", "carter_cloisonne", "carter_sec",
+	"carter_rotor", "pignon_fixe", "coussinet_rotor", "rotor", "aretes", "joint_eau"]       # et les flasques d'un moteur à rotors
 ## Où va chaque pièce quand on l'enlève ou qu'on éclate le moteur : le long des cylindres, côté échappement, vers le haut, vers l'avant (mètres).
 const EXIT := {
 	"coussinets": [0.0, 0.0, -0.10, 0.0], "vilebrequin": [0.0, 0.0, -0.22, 0.0], "bielles": [0.24, 0.0, 0.0, 0.0], "pistons": [0.24, 0.0, 0.0, 0.0],
@@ -20,6 +21,15 @@ const EXIT := {
 	"ligne": [0.0, 0.40, 0.0, -0.20], "silencieux": [0.0, 0.40, 0.0, -0.45], "refroidissement": [0.0, 0.0, 0.0, 0.70], "echangeur": [0.0, 0.0, 0.0, 0.95],
 	"volant": [0.0, 0.0, 0.0, -0.30],
 }
+## Moteur à rotors : les couches s'écartent une à une vers l'avant (rank) ; le reste s'éloigne autour. Le dernier nombre : part de la longueur éclatée à ajouter.
+const EXIT_ROTOR := {
+	"bloc": [0.0, 0.0, 0.0, 0.0, 0.0], "coussinets": [0.0, 0.0, 0.0, 0.0, 0.0], "vilebrequin": [0.0, 0.0, 0.0, 0.0, 0.0], "pistons": [0.0, 0.0, 0.0, 0.0, 0.0],
+	"segments": [0.0, 0.0, 0.0, 0.0, 0.0], "joint": [0.0, 0.0, 0.0, 0.0, 0.0], "culasse": [0.0, 0.0, 0.0, 0.0, 0.0], "goujons": [0.0, 0.0, 0.34, 0.0, 0.5],
+	"pompe_huile": [0.0, 0.0, 0.0, 0.09, 1.0], "poulies": [0.0, 0.0, 0.0, 0.22, 1.0], "refroidissement": [0.0, 0.0, 0.0, 0.40, 1.0], "echangeur": [0.0, 0.0, 0.0, 0.58, 1.0],
+	"allumage": [0.0, -0.34, 0.0, 0.0, 0.5], "admission": [0.50, 0.06, 0.0, 0.0, 0.5], "injecteurs": [0.50, 0.30, 0.0, 0.0, 0.5], "filtre": [0.50, 0.06, 0.0, 0.40, 0.5],
+	"collecteur": [0.0, 0.26, 0.0, 0.0, 0.5], "turbo": [0.0, 0.46, 0.0, 0.0, 0.5], "decharge": [0.14, 0.46, 0.0, 0.0, 0.5], "carter": [0.0, 0.0, -0.34, 0.0, 0.5],
+}
+const LAYER := 0.115                          # vue éclatée d'un moteur à rotors : écart entre deux couches
 
 enum Move { CRANK, CAM, ROD, PISTON, ARM, BELT, GEAR, WHEEL, FAN, ROTOR }
 
@@ -41,6 +51,8 @@ var _out: Array[Vector3] = []                 # côté échappement de chaque ra
 var _bank: Array[int] = []                    # cylindre -> rangée
 var _blur := 0.0
 var _planes: Array = []                       # coupe en cours
+var _spared: Array = []                       # pièces coulées que cette vue laisse entières
+var _apart := 0.0                             # vue éclatée : 0 monté, 1 écarté
 
 
 static func plans() -> Dictionary:
@@ -111,7 +123,8 @@ func _mirror(from: ArrayMesh) -> ArrayMesh:
 
 # --- matières ----------------------------------------------------------------------------------------------------------------------
 
-## Matière du moteur où certaines en remplacent d'autres : {"forge": "titane", "courroie": [r, v, b]}. cut : celle de la vue en coupe.
+## Matière du moteur où certaines en remplacent d'autres : {"forge": "titane", "courroie": [r, v, b]}. cut : celle de la vue en coupe
+## (« coupe » dans swap : couleur de la tranche).
 func skin(swap: Dictionary, cut: bool) -> ShaderMaterial:
 	var key := "%s%s" % [cut, swap]
 	if _skins.has(key):
@@ -144,6 +157,8 @@ func skin(swap: Dictionary, cut: bool) -> ShaderMaterial:
 	_skins[key] = m
 	if cut:
 		_aim(m)
+		if swap.has("coupe"):
+			m.set_shader_parameter("cut_color", Vector3(swap["coupe"][0], swap["coupe"][1], swap["coupe"][2]))
 	return m
 
 
@@ -308,17 +323,20 @@ func turn(to: float) -> void:
 			Move.BELT:
 				(n as GeometryInstance3D).set_instance_shader_parameter("state", Vector4(fmod(to * float(m[2]), 64.0), _blur, 0, 0))
 			Move.ROTOR:
-				_rotor(n, m[2], to)
+				_rotor(n, m[2], to, m[3])
 	_valves(alpha)
 	_pushers(alpha)
 
 
 ## Rotor : son centre fait le tour de l'excentrique, et il tourne trois fois moins vite que l'arbre.
-func _rotor(n: Node3D, index: int, to: float) -> void:
+func _rotor(n: Node3D, index: int, to: float, rest: Basis) -> void:
 	var c: Array = plan["rotors"][index]
 	var pin := to + deg_to_rad(float(c[1]))
 	var e := float(plan["cotes"]["r"])
-	n.transform = Transform3D(Basis(Vector3.BACK, -pin / 3.0), Vector3(sin(pin) * e, cos(pin) * e, float(c[0])))
+	var at := Vector3(sin(pin) * e, cos(pin) * e, float(c[0]) + float(n.get_meta("ecart", 0.0)) * _apart)
+	n.transform = Transform3D(Basis(Vector3.BACK, -pin / 3.0) * rest, at)
+	if not _planes.is_empty():
+		(n as GeometryInstance3D).set_instance_shader_parameter("seat", Vector4(wrapf(-pin / 3.0, -PI, PI) + (100.0 if int(c[2]) == 1 else 0.0), at.x, at.y, at.z))
 
 
 func _valves(alpha: float) -> void:
@@ -375,10 +393,16 @@ func slice(planes: Array) -> void:
 			_aim(_skins[key])
 	for slot: String in groups:
 		for n in pieces(slot):
-			var on: bool = not planes.is_empty() and str(n.get_meta("maille")).trim_suffix("_0").trim_suffix("_1") in CAST
+			var name_ := str(n.get_meta("maille")).trim_suffix("_0").trim_suffix("_1")
+			var on := not planes.is_empty() and (name_ in CAST or name_.begins_with("flasque")) and name_ not in _spared
 			n.material_override = skin(n.get_meta("habit"), on)
 			if n is MeshInstance3D:
 				n.set_instance_shader_parameter("sliced", 1.0 if on else 0.0)
+				if on and n.position != Vector3.ZERO:  # posée ailleurs qu'à l'origine : la coupe doit le savoir (rotors : voir _rotor)
+					var turned := n.basis.x.x < -0.5
+					n.set_instance_shader_parameter("seat", Vector4(100.0 if turned else 0.0, n.position.x, n.position.y, n.position.z))
+	if plan.has("rotors") and not planes.is_empty():
+		turn(angle)
 
 
 func _aim(m: ShaderMaterial) -> void:
@@ -390,7 +414,15 @@ func _aim(m: ShaderMaterial) -> void:
 ## Trajet d'une pièce qu'on enlève, en mètres.
 func exit(slot: String, bank := 0) -> Vector3:
 	var e: Array = EXIT.get(slot, [0.0, 0.0, 0.0, 0.0])
+	if plan.has("rotors") and EXIT_ROTOR.has(slot):
+		e = EXIT_ROTOR[slot]
+		return _up[bank] * float(e[0]) + _out[bank] * float(e[1]) + Vector3(0, e[2], float(e[3]) + float(e[4]) * (rank(0) + 2.0) * LAYER)
 	return _up[bank] * float(e[0]) + _out[bank] * float(e[1]) + Vector3(0, e[2], e[3])
+
+
+## Rang des couches d'un moteur à rotors, compté depuis la flasque arrière : le carter du rotor k ; le rotor et ses segments sont un cran devant.
+func rank(k: int) -> float:
+	return 1.0 + 3.0 * ((plan["rotors"] as Array).size() - 1 - k)
 
 
 ## Écarte une pièce de sa place : 0 posée, 1 à sa place dans la vue éclatée.
@@ -403,6 +435,12 @@ func shift(slot: String, k: float) -> void:
 func explode(k: float) -> void:
 	for slot: String in groups:
 		shift(slot, k)
+	if plan.has("rotors"):                         # les couches s'écartent une à une le long de l'arbre
+		for slot: String in groups:
+			for n in pieces(slot):
+				if n.has_meta("ecart"):
+					n.position.z += float(n.get_meta("ecart")) * (k - _apart)
+	_apart = k
 
 
 ## Toutes les mailles d'une même pièce : « culasse » ou « culasse_0 », « culasse_1 » quand il y a deux rangées.
@@ -414,17 +452,8 @@ func banks(mesh: String) -> Array[String]:
 	return out
 
 
-## Vues d'essai : « cote », « face », « vilo », « train », « eclate-0.5 », « sans-a+b », « que-a+b ».
-func look(mode: String, degrees: float) -> void:
-	turn(deg_to_rad(degrees))
-	match mode:
-		"cote":
-			slice([Vector4(1, 0, 0, 0), Vector4(1, 0, 0, -1)])
-		"face":
-			slice([Vector4(0, 0, 1, float(plan["cylindres"][0][2])), Vector4(0, 0, 1, -9)])
-		_:
-			slice([])
-	explode(float(mode.trim_prefix("eclate-")) if mode.begins_with("eclate-") else 0.0)
+## Vues d'essai : « vilo », « train », « sans-a+b », « que-a+b ».
+func only(mode: String) -> void:
 	for slot: String in groups:
 		var show_ := true
 		if mode == "vilo":
