@@ -2,6 +2,7 @@ extends RefCounted
 ## Tuyaux, collecteurs, durites et faisceaux de l'établi, dessinés sur place d'un point à l'autre.
 ## Mêmes sommets que assets/moteurs : couleur = (chaleur, lumière, -, numéro de matière), UV = (longueur en mètres, tour).
 
+static var _palette := {}
 static var _table := {}                       # matière -> numéro dans la palette
 
 var pos := PackedVector3Array()
@@ -11,9 +12,15 @@ var uvs := PackedVector2Array()
 var tri := PackedInt32Array()
 
 
+static func table() -> Dictionary:
+	if _palette.is_empty():
+		_palette = JSON.parse_string(FileAccess.get_file_as_string("res://assets/moteurs/palette.json"))
+	return _palette
+
+
 static func number(mat: String) -> int:
 	if _table.is_empty():
-		var names: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/moteurs/palette.json"))["noms"]
+		var names: Array = table()["noms"]
 		for i in names.size():
 			_table[names[i]] = i
 	return _table[mat]
@@ -313,6 +320,29 @@ func flange(at: Vector3, way: Vector3, side: Vector3, half: Vector2, thick: floa
 		turned(at + d * thick, d, [[hole, 0.0002], [0.0, 0.0003]], "ombre", 20)
 	for q: Vector2 in bolts:
 		bolt(at + u * q.x + v * q.y + d * thick, d, 0.0062, bolt_mat)
+
+
+## Ruban plat (courroie) le long d'une ligne du plan xy, large selon z.
+func ribbon(line: PackedVector3Array, wide: float, thick: float, mat: String) -> void:
+	var c := Color(0.0, 1.0, 0.0, number(mat) / 255.0)
+	var n := line.size()
+	var l := 0.0
+	var first := pos.size()
+	for i in n:
+		var d := (line[mini(i + 1, n - 1)] - line[maxi(i - 1, 0)]).normalized()
+		var out := Vector3(d.y, -d.x, 0)
+		l += line[i].distance_to(line[i - 1]) if i > 0 else 0.0
+		for q: Array in [[thick, -0.5, out], [thick, 0.5, out], [0.0, 0.5, -out], [0.0, -0.5, -out]]:
+			pos.append(line[i] + out * float(q[0]) + Vector3(0, 0, wide * float(q[1])))
+			nor.append(q[2])
+			col.append(c)
+			uvs.append(Vector2(l, float(q[1]) + 0.5))
+	for i in n - 1:
+		var a := first + i * 4
+		for q: Array in [[0, 1], [1, 2], [2, 3], [3, 0]]:
+			var u := a + int(q[0])
+			var v := a + int(q[1])
+			tri.append_array([u, v, u + 4, u + 4, v, v + 4])
 
 
 # --- ensembles ---------------------------------------------------------------------------------------------------------------------

@@ -460,8 +460,8 @@ def accessoires(m):
     if m.kind == "L":
         alt = (max(m.B / 2 + 0.016, 0.062) + 0.082, 0.118)
         water = (-0.030, 0.128)
-        if m.diesel:                       # l'autre côté est pris par la pompe d'injection
-            alt, water = (-alt[0], alt[1]), (-water[0], water[1])
+        if m.diesel:                       # plus bas : au-dessus, il y a la pompe d'injection
+            alt = (m.W + 0.068, 0.002)
     elif m.kind == "V":
         alt = (m.W + 0.078, 0.028)
         water = (-0.030, 0.130)

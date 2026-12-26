@@ -9,7 +9,7 @@ func _ready() -> void:
 	var lib: MeshLibrary = load("res://assets/moteurs/%s.res" % args[1])
 	var model := Model.new()
 	add_child(model)
-	model.materials()
+	model.whole = model.skin({}, false)
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()
 	env.environment.background_mode = Environment.BG_COLOR
