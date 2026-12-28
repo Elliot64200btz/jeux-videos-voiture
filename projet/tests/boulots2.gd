@@ -245,13 +245,13 @@ func park(at: Vector3, yaw := 0.0) -> void:
 
 ## Devant quelqu'un : au bord de la route, ou en ville sur la file la plus proche, dans le bon sens.
 func pull_up(at: Vector3) -> void:
-	if not Plan.inside(at.x, at.z):
-		await park(at + Vector3(3.4, 0, 0))
-		return
 	for n in 300:                          # pas sous le nez de quelqu'un
 		if main.traffic.cars.all(func(c: Node3D) -> bool: return c.global_position.distance_to(at) > 28.0):
 			break
 		await wait(0.1)
+	if not Plan.inside(at.x, at.z):
+		await park(at + Vector3(3.4, 0, 0))
+		return
 	var k := Plan.crossing(at)
 	var x := at.x - float(Plan.XS[k.x])
 	var z := at.z - float(Plan.ZS[k.y])

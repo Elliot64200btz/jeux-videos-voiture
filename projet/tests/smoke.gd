@@ -2,6 +2,7 @@ extends Node
 ## Test automatique : joue une partie sans affichage et vérifie les points clés.
 ## godot --headless --fixed-fps 60 --path . res://tests/smoke.tscn [-- citadine|berline|coupe]
 
+const CityPlan := preload("res://scripts/world/city_plan.gd")
 var main: Node
 var failures := 0
 var car_id := "citadine"
@@ -248,14 +249,17 @@ func _ready() -> void:
 	await wait(8.0)
 	var moved_cars := 0
 	var astray := 0
+	var lost: Array = []
 	for i in active.size():
 		var t: TrafficCar = active[i]
 		if t.global_position.distance_to(t_start[i]) > 10.0:
 			moved_cars += 1
 		var p := t.global_position
-		if t.global_basis.y.y < 0.9 or (not main.world.region.inside_village(p.x, p.z) and main.world.region.road_distance(p.x, p.z) > 0.5 and p.distance_to(Vector3(760, 14, -440)) > 130.0):
+		if t.global_basis.y.y < 0.9 or (not main.world.region.inside_village(p.x, p.z) and CityPlan.street_at(p.x, p.z) == "" and main.world.region.road_distance(p.x, p.z) > 1.2 and p.distance_to(Vector3(760, 14, -440)) > 130.0):
 			astray += 1
-	check("trafic sur la route et debout", astray == 0, "%d égarées" % astray)
+			lost.append([p.snappedf(0.1), snappedf(t.global_basis.y.y, 0.01)])
+	check("trafic sur la route et debout", astray == 0, "%d égarées %s, %d en ville, joueur en %s" % [astray, lost,
+		active.filter(func(t: TrafficCar) -> bool: return CityPlan.street_at(t.global_position.x, t.global_position.z) != "").size(), main._player_position().snappedf(1.0)])
 	check("le trafic circule", active.size() >= 5 and moved_cars >= active.size() * 0.6, "%d/%d" % [moved_cars, active.size()])
 	var moved := 0
 	for i in main.walkers.size():

@@ -56,6 +56,16 @@
     "Seize nouveaux petits boulots, à pied ou avec ta voiture : taxi, pizzas, pompiste, chantier, tonte, marché, dépannage…",
     "Pour jouer entre amis, tout le monde doit avoir la 0.8.0."
    ]
+  },
+  {
+   "version": "0.9.0",
+   "taille": 21196108,
+   "sha256": "6cbc32ab4d72171cbf6a8078c5af8d8f973066c8a16b2e7ac6f4acd899001072",
+   "nouveau": [
+    "Grandval, une vraie grande ville à l'est du village : gratte-ciel, boutiques, feux, passants et circulation.",
+    "Une course de nuit entre les immeubles, un belvédère en haut d'une tour, et un nouveau boulot en nacelle.",
+    "Pour jouer entre amis, tout le monde doit avoir la 0.9.0."
+   ]
   }
  ]
 }
