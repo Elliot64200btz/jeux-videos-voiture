@@ -33,6 +33,15 @@ Au garage de Marcel, approche-toi à pied du moteur posé sur son support et app
 
 Sur la route, un moteur trop poussé te prévient, puis casse pour de bon. Marcel guide tes trois premiers montages, puis te laisse faire.
 
+## Grandval, la grande ville
+
+Elle est à l'est du village. Suis les panneaux, choisis-la sur la carte (**M**) ou prends le taxi depuis ton téléphone.
+
+- **La Nuit de Grandval** : une course de trois tours entre les immeubles, avec Naïma, place de la République. Les rues sont fermées, la nuit tombe.
+- **Le belvédère** : pour 5 €, l'ascenseur de la tour Horizon te monte à 170 m, avec des longues-vues.
+- **Le boulot de Yanis** : laver les vitres de la tour, dans une nacelle.
+- **Les feux** : les autres voitures les respectent et les passants attendent le leur. À toi de voir.
+
 ## Ton téléphone
 
 **P** l'ouvre (croix haut à la manette, à pied ; le petit téléphone à l'écran tactile). En voiture, arrête-toi d'abord.
@@ -44,7 +53,7 @@ Sur la route, un moteur trop poussé te prévient, puis casse pour de bon. Marce
 
 ## Gagner de l'argent
 
-Vingt petits boulots, dans ton téléphone et sur le tableau près du garage. Bien fait, un travail rapporte plus et la
+Vingt et un petits boulots, dans ton téléphone et sur le tableau près du garage. Bien fait, un travail rapporte plus et la
 réputation monte : meilleure paie, remises sur les pièces.
 
 - **Coup de main au garage**, chez Marcel, de 8 h à 19 h : roue, plaquettes, vidange ou batterie, avec les vrais gestes.
@@ -55,6 +64,7 @@ réputation monte : meilleure paie, remises sur les pièces.
 - **Lucien, devant le café** : laver les vitrines, monter le marché, livrer les pizzas en voiture.
 - **Bernard, au chantier** : déménager, ranger du bois, monter un mur qui grandit de jour en jour.
 - **Momo, au Relais 107** : servir à la pompe, laver des voitures, dépanner au bord de la route.
+- **Yanis, à Grandval**, de 7 h à 20 h : laver les vitres d'une tour, en nacelle.
 - **Nadia, par téléphone** : taxi et colis urgents, avec ta voiture.
 
 ## Si ta voiture prend feu
@@ -130,6 +140,9 @@ sur « Installer » à droite de l'accueil, puis relancer le jeu.
 Pour savoir s'il y a du nouveau, le jeu lit un petit fichier sur GitHub quand tu es à l'accueil. Il n'envoie rien sur toi ni sur ta
 partie. Sans Internet, il marche pareil.
 
+- **0.9.0** : Grandval, une vraie ville à l'est du village : gratte-ciel, boutiques, feux, passants et circulation. Course de nuit dans
+  les rues, belvédère au sommet d'une tour, et un nouveau boulot en nacelle. Pour jouer entre amis, tout le monde doit avoir la 0.9.0.
+
 - **0.8.0** : un téléphone dans ta poche (amis, messages, boulots, annonces, taxi, photos) et seize nouveaux petits boulots, à pied ou
   avec ta voiture. Pour jouer entre amis, tout le monde doit avoir la 0.8.0.
 
@@ -162,13 +175,13 @@ partie. Sans Internet, il marche pareil.
 ## Dans le jeu
 
 - **Le jeu entre amis**, de 2 à 8 joueurs : même monde, même heure, même météo, même circulation, chocs et dégâts partagés,
-  messages, et les six épreuves ensemble avec mise, moteurs à égalité et revanche
+  messages, et les sept épreuves ensemble avec mise, moteurs à égalité et revanche
 - Quatorze voitures aux marques inventées, chacune calquée sur un modèle qui a existé (dimensions, poids, performances)
-- Une région : village, garage, casse, campagne, col, zone industrielle, voie rapide, carrière
+- Une région : grande ville, village, garage, casse, campagne, col, zone industrielle, voie rapide, carrière
 - Un éditeur de personnage : visage, silhouette, âge, barbe, coiffure, lunettes, tenues ;
   peau, cheveux, tissus et postures refaits
 - Un atelier en 3D : on dévisse, on dépose, on remonte ; peinture, autocollants, jantes, sièges, vitres
-- Six épreuves : course, montée, drift, endurance, survie, casse-tôle, avec des pièces en jeu
+- Sept épreuves : course, course de nuit en ville, montée, drift, endurance, survie, casse-tôle, avec des pièces en jeu
 - Trois épaves de départ laissées dix ans dans un pré : herbe, lierre, mousse, rouille perforante, pièces manquantes, vitres brisées
 - Des dégâts à l'image des vrais accidents : tôle qui se plie là où ça tape, capot en V, vitres en miettes, tonneaux,
   peinture rabotée jusqu'au métal, radiateur qui fume et se vide, pneus qui éclatent, moteur qui cale,

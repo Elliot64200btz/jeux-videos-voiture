@@ -2044,7 +2044,7 @@ func _context_tips() -> void:
 	if State.races > 0 or State.tips_seen.has("welcome"):
 		_tip_once("maison", "Au fait, tu as une maison ! Elle est au %s, la lettre M sur la carte. Tu peux y dormir, t'y changer et garer ta voiture au garage." % Homes.address(home()))
 	if not driving and p.distance_to(Jobs.BOARD) < 8.0:
-		_tip_once("boulots", "À court d'argent ? Vingt petits boulots t'attendent, à pied ou en voiture. Lis ce tableau avec %s, ou ouvre ton téléphone avec %s." % [Controls.label("interact"), Controls.label("phone")])
+		_tip_once("boulots", "À court d'argent ? Vingt et un petits boulots t'attendent, à pied ou en voiture. Lis ce tableau avec %s, ou ouvre ton téléphone avec %s." % [Controls.label("interact"), Controls.label("phone")])
 	if World.JUNKYARD_ZONE.has_point(Vector2(p.x, p.z)) and not driving:
 		_tip_once("junkyard", "Les pièces de Gérard sont dans les gros tas : fouille-les avec %s, il y en a toujours sous les autres. Une pièce usée coûte moins cher, mais elle rend moins bien." % Controls.label("interact"))
 	if driving and not State.tips_seen.has("radar") and police.radar_ahead(car):

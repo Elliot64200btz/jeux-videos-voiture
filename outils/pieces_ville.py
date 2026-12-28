@@ -106,6 +106,25 @@ def person(x, y, r):
     ball(x, y + 0.02, 1.66, 0.118, mat("cheveux", (0.05, 0.03, 0.02), 0.7))
 
 
+def bust(x, y, tone):
+    """Mannequin de vitrine : un buste habillé sur son pied."""
+    cloth = mat("robe", tone, 0.95)
+    rod(x, y, 0.0, 0.025, 0.19, mat(*STEEL))
+    rod(x, y, 0.0, 0.9, 0.018, mat(*STEEL))
+    rings = [(0.62, 0.25, 0.18), (0.80, 0.215, 0.16), (0.96, 0.19, 0.135), (1.08, 0.145, 0.11), (1.24, 0.175, 0.13), (1.36, 0.195, 0.125), (1.44, 0.17, 0.09), (1.47, 0.06, 0.055)]
+    n = 24
+    verts = [(x + math.cos(k * 2 * math.pi / n) * a, y + math.sin(k * 2 * math.pi / n) * b, z) for z, a, b in rings for k in range(n)]
+    faces = [(i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k) for i in range(len(rings) - 1) for k in range(n)]
+    m = bpy.data.meshes.new("buste")
+    m.from_pydata(verts, [], faces)
+    m.materials.append(cloth)
+    for f in m.polygons:
+        f.use_smooth = True
+    bpy.context.collection.objects.link(bpy.data.objects.new("buste", m))
+    rod(x, y, 1.46, 1.56, 0.052, mat("cou", (0.62, 0.55, 0.46), 0.6))
+    ball(x, y, 1.575, 0.035, mat(*WOOD))
+
+
 def shelves(x0, x1, y, r, rows, items):
     box(x0, x1, y - 0.02, y, 0, 2.3, mat(*WHITE))
     for k in range(rows):
@@ -163,8 +182,6 @@ def office_hall(r, w, d, h):
     rod(1.0, 2.9, 0.0, 0.40, 0.42, mat(*WOOD))
     plant(-0.6, 1.2, r, 1.9)
     plant(w - 0.4, d - 0.5, r, 2.0)
-    person(-0.7, 3.7, r)
-    person(-0.1, 4.0, r)
 
 
 def shop_clothes(r, w, d, h):
@@ -180,8 +197,8 @@ def shop_clothes(r, w, d, h):
         x = -0.7 + k * 0.45
         for q in range(r.randint(2, 5)):
             box(x, x + 0.34, 2.45, 2.8, 0.75 + q * 0.05, 0.795 + q * 0.05, mat("pull", r.choice(tones), 0.95))
-    for x in (-1.25, 1.2):                       # mannequins en vitrine
-        person(x, 0.7, r)
+    for x, c in ((-1.45, (0.10, 0.13, 0.26)), (1.4, (0.42, 0.07, 0.08))):
+        bust(x, 0.7, c)
     shelves(-1.6, 1.6, d - 0.02, r, 5, dict(w=(0.3, 0.4), h=(0.12, 0.28), c=tones))
 
 
@@ -199,7 +216,6 @@ def shop_grocery(r, w, d, h):
             for j in range(5):
                 ball(x + 0.07 + i * 0.092, 0.46 + j * 0.115, 0.66 + 0.03 * j, 0.05, mat("fruit", c, 0.45))
     box(w - 1.1, w - 0.4, 1.0, 2.6, 0, 0.95, mat("caisse", (0.12, 0.30, 0.20), 0.5))
-    person(w - 0.3, 2.0, r)
 
 
 def shop_restaurant(r, w, d, h):
@@ -213,8 +229,6 @@ def shop_restaurant(r, w, d, h):
         rod(x, y, 2.05, h, 0.008, mat(*DARK))
     box(-w + 0.4, w - 0.4, d - 0.9, d - 0.4, 0, 1.08, mat(*WOOD))
     shelves(-1.8, 1.8, d - 0.02, r, 5, dict(w=(0.08, 0.11), h=(0.26, 0.32), c=[(0.05, 0.2, 0.08), (0.35, 0.18, 0.05), (0.6, 0.6, 0.5), (0.3, 0.03, 0.05)]))
-    person(-1.2, 2.2, r)
-    person(0.6, d - 0.25, r)
 
 
 def shop_books(r, w, d, h):
@@ -227,7 +241,6 @@ def shop_books(r, w, d, h):
         for i in range(5):
             for j in range(3):
                 box(x - 0.64 + i * 0.26, x - 0.44 + i * 0.26, 0.96 + j * 0.24, 1.14 + j * 0.24, 0.7, 0.7 + r.uniform(0.04, 0.2), mat("livre", r.choice(goods["c"]), 0.6))
-    person(-0.1, 2.3, r)
     plant(w - 0.4, 0.6, r, 1.2)
 
 

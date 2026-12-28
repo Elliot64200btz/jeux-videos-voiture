@@ -8,6 +8,10 @@ L'équipe y puise chaque semaine, en ajoute et raye ce qui est fait. Les plus ut
 - Des tutoriels qui expliquent mieux une vraie voiture : allumage, refroidissement, freins, électricité, radio.
 - Plus de voitures calquées sur de vrais modèles des années 80 et 90.
 
+## Grandval
+- Entrer dans une boutique ou un café ; un concessionnaire de voitures neuves (prévu pour la 1.0).
+- Des bus qui roulent et où l'on monte ; livraisons à vélo.
+
 ## Images
 - Garage de Marcel : les textes parlent d'un miroir et d'un canapé qui n'existent pas ; un liseré clair en dents de scie apparaît en haut des murs
   vers 10 h (lumière qui passe entre mur et plafond) ; les poteaux jaunes du pont ne ressemblent pas à un vrai pont élévateur.

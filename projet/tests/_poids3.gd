@@ -47,6 +47,21 @@ func _ready() -> void:
 		var bare: Array = await measure()
 		main.jobs.yard.visible = true
 		main.car.visible = true
+		if OS.get_environment("DETAIL") != "":
+			for c in main.traffic.cars:
+				c.visible = false
+			var calm: Array = await measure()
+			main.world.city.visible = false
+			var village: Array = await measure()
+			for n in main.walkers:
+				n.body.visible = false
+			var empty: Array = await measure()
+			for n in main.walkers:
+				n.body.visible = true
+			main.world.city.visible = true
+			for c in main.traffic.cars:
+				c.visible = true
+			print("  dont la circulation %d appels, dont Grandval %d appels, dont les passants du village %d appels" % [all[0] - calm[0], calm[0] - village[0], village[0] - empty[0]])
 		print("VUE %s : %d appels, %.2f M triangles ; dont ta voiture %d appels, %.2f M ; dont les patrons des boulots %d appels, %.2f M" % [arg, all[0], all[1] / 1e6,
 			all[0] - less[0], (all[1] - less[1]) / 1e6, less[0] - bare[0], (less[1] - bare[1]) / 1e6])
 	var mo := 1048576.0

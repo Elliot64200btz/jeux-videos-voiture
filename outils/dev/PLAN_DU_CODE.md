@@ -1,26 +1,26 @@
 # Plan du code (fabriqué automatiquement par outils/dev/plan.py)
 
 
-## scripts/camera_rig.gd (247 lignes)
+## scripts/camera_rig.gd (249 lignes)
 Caméra : poursuite, capot, habitacle, 1re/3e personne à pied, vue menu.
-- 39 `func _ready() -> void`
-- 48 `func next_view() -> void`
-- 56 `func _unhandled_input(event: InputEvent) -> void`
-- 68 `func look_by(move: Vector2) -> void` : Tourne la tête, ou la vue autour de la voiture, comme le ferait la souris.
-- 78 `func _ray(from: Vector3, to: Vector3) -> Vector3`
-- 86 `func start_orbit(at: Vector3) -> void`
-- 94 `func set_orbit(turn: float, height: float, distance: float) -> void`
-- 98 `func turn_orbit(turn: float, height: float) -> void`
-- 103 `func zoom_orbit(factor: float) -> void`
-- 108 `func _clear_view() -> void` : Coupe la vue juste avant la voiture : ni pilier ni mur ne cache le travail.
-- 120 `func goal_position() -> Vector3` : Où sera la caméra une fois le mouvement fini.
-- 124 `func snap() -> void`
-- 131 `func glide(seconds: float) -> void` : Quitte la vue actuelle en douceur : la prochaine image part d'ici et rejoint le nouveau point de vue.
-- 139 `func gliding() -> bool`
-- 143 `func _process(delta: float) -> void`
-- 155 `func _follow(delta: float) -> void`
-- 191 `func _update_car(delta: float) -> void`
-- 233 `func _update_foot() -> void`
+- 40 `func _ready() -> void`
+- 49 `func next_view() -> void`
+- 57 `func _unhandled_input(event: InputEvent) -> void`
+- 69 `func look_by(move: Vector2) -> void` : Tourne la tête, ou la vue autour de la voiture, comme le ferait la souris.
+- 79 `func _ray(from: Vector3, to: Vector3) -> Vector3`
+- 87 `func start_orbit(at: Vector3) -> void`
+- 95 `func set_orbit(turn: float, height: float, distance: float) -> void`
+- 99 `func turn_orbit(turn: float, height: float) -> void`
+- 104 `func zoom_orbit(factor: float) -> void`
+- 109 `func _clear_view() -> void` : Coupe la vue juste avant la voiture : ni pilier ni mur ne cache le travail.
+- 121 `func goal_position() -> Vector3` : Où sera la caméra une fois le mouvement fini.
+- 125 `func snap() -> void`
+- 132 `func glide(seconds: float) -> void` : Quitte la vue actuelle en douceur : la prochaine image part d'ici et rejoint le nouveau point de vue.
+- 140 `func gliding() -> bool`
+- 144 `func _process(delta: float) -> void`
+- 156 `func _follow(delta: float) -> void`
+- 192 `func _update_car(delta: float) -> void`
+- 234 `func _update_foot() -> void`
 
 ## scripts/car_entry.gd (213 lignes)
 Monter en voiture et en descendre. Les gestes sont posés sur les mesures du modèle (Cockpit) : poignée, seuil, siège, volant ; la main suit vraiment la portière. Sert au joueur, aux amis en ligne et aux scènes de film. Tout est dans le repère de la voiture ; « who » est le personnage assis au volant (Humanoid.drive).
@@ -58,45 +58,46 @@ Ouvre les fichiers de données avant tout le reste du jeu : jeu.pck             
 - 123 `func newer(a: String, b: String) -> bool` : Vrai si la version « a » est plus récente que « b ».
 - 134 `func _process(_delta: float) -> void` : Le menu est à l'écran depuis une seconde : ce lancement est réussi, et le prochain n'aura plus rien à préparer.
 
-## scripts/events.gd (634 lignes)
+## scripts/events.gd (648 lignes)
 Les organisateurs d'épreuves : invitation, adversaires, grille, prix et pièces mises en jeu.
-- 57 `func setup(game: Node) -> void`
-- 89 `func _on_ground(p: Vector3) -> Vector3`
-- 93 `func _slope(p: Vector3) -> Basis`
-- 100 `static func look(id: String, paint: Color, tint := 0.4, deco := ["", 0]) -> Dictionary` : Apparence d'une voiture entretenue.
-- 106 `func active() -> bool`
-- 110 `func level(id: String) -> int`
-- 117 `func offer(at: Vector3, reach: float) -> Array` : Ce que propose l'organisateur le plus proche : [texte, action] ou [].
-- 125 `func _blocker(id: String) -> String`
-- 135 `func _prize(id: String) -> Dictionary` : Pièce sport que l'organisateur met en jeu ; elle change à chaque victoire.
-- 140 `func invite(id: String) -> void`
-- 174 `static func ordinal(n: int) -> String`
-- 178 `func _accept(m: Modal, id: String, part: Dictionary) -> void`
-- 186 `func _curtain(to: float, seconds := 0.3) -> void`
-- 193 `static func punch(id: String) -> float` : Chevaux par kilo.
-- 198 `static func target_of(car: GameCar, difficulty: int) -> float` : Niveau visé par les pilotes : entre la voiture telle qu'elle est et le niveau de l'épreuve.
-- 203 `func _pilot(title: String, person: Dictionary, event: String, n: int, target: float, taken: Array, paint: Variant = null) -> Dictionary` : Tire au sort un pilote et sa voiture, sans rien construire : ces lignes peuvent partir chez un ami.
-- 228 `func cast_pilots(event: String, count: int, target: float, n: int) -> Array` : Les pilotes d'une épreuve ; l'organisateur part le dernier d'entre eux, avec sa propre couleur.
-- 246 `func _build_pilot(p: Dictionary, where: Transform3D, remote := false) -> Dictionary` : Construit la voiture d'un pilote. "remote" : un autre ordinateur la conduit.
-- 265 `func _put_ai(car: GameCar) -> AIDriver`
-- 272 `func launch(id: String) -> void`
-- 317 `func _give_tips(id: String) -> void`
-- 325 `func launch_together(contest: Contest) -> void` : La même grille chez tout le monde ; chacun amène sa voiture, l'arbitre conduit les pilotes.
-- 397 `func take_pilots() -> void` : Ces pilotes n'ont plus d'arbitre : cet ordinateur les conduit à partir de maintenant.
-- 404 `func _on_pilot_struck(at: Vector3, push: Vector3, strength: float, lost: Array, r: Race.Racer) -> void`
-- 410 `func _finished_together(result: Dictionary) -> void` : Je suis arrivé (ou éliminé) : ma place est acquise, la fenêtre suit la fin de l'épreuve.
-- 422 `static func pot_of(contest: Contest) -> int`
-- 427 `func watch() -> void` : Regarder la fin de l'épreuve depuis la voiture des autres.
-- 434 `func next_watched() -> void`
-- 444 `func stop_watching() -> void`
-- 454 `func _process(_delta: float) -> void`
-- 464 `func update_hud() -> void`
-- 493 `func rivals_on_map() -> Array`
-- 499 `func _on_finished(result: Dictionary) -> void`
-- 544 `func clear() -> void` : Range tout : adversaires, barrières, circulation.
-- 599 `func _crowded(contest: Contest) -> bool` : Un ami s'est-il arrêté sur ma voiture ? S'il revient en même temps que moi, le plus petit numéro garde sa place.
-- 608 `func _own_place(me: int) -> Variant` : Une place libre près d'ici. Le long du tracé, chacun a les siennes, une sur huit : deux amis qui se rangent au même instant ne tombent jamais au même endroit.
-- 625 `func abandon() -> void`
+- 62 `func setup(game: Node) -> void`
+- 94 `func _on_ground(p: Vector3) -> Vector3`
+- 98 `func _slope(p: Vector3) -> Basis`
+- 105 `static func look(id: String, paint: Color, tint := 0.4, deco := ["", 0]) -> Dictionary` : Apparence d'une voiture entretenue.
+- 111 `func active() -> bool`
+- 115 `func level(id: String) -> int`
+- 122 `func offer(at: Vector3, reach: float) -> Array` : Ce que propose l'organisateur le plus proche : [texte, action] ou [].
+- 130 `func _blocker(id: String) -> String`
+- 140 `func _prize(id: String) -> Dictionary` : Pièce sport que l'organisateur met en jeu ; elle change à chaque victoire.
+- 145 `func invite(id: String) -> void`
+- 179 `static func ordinal(n: int) -> String`
+- 183 `func _accept(m: Modal, id: String, part: Dictionary) -> void`
+- 191 `func _curtain(to: float, seconds := 0.3) -> void`
+- 198 `static func punch(id: String) -> float` : Chevaux par kilo.
+- 203 `static func target_of(car: GameCar, difficulty: int) -> float` : Niveau visé par les pilotes : entre la voiture telle qu'elle est et le niveau de l'épreuve.
+- 208 `func _pilot(title: String, person: Dictionary, event: String, n: int, target: float, taken: Array, paint: Variant = null) -> Dictionary` : Tire au sort un pilote et sa voiture, sans rien construire : ces lignes peuvent partir chez un ami.
+- 233 `func cast_pilots(event: String, count: int, target: float, n: int) -> Array` : Les pilotes d'une épreuve ; l'organisateur part le dernier d'entre eux, avec sa propre couleur.
+- 251 `func _build_pilot(p: Dictionary, where: Transform3D, remote := false) -> Dictionary` : Construit la voiture d'un pilote. "remote" : un autre ordinateur la conduit.
+- 270 `func _put_ai(car: GameCar) -> AIDriver`
+- 277 `func launch(id: String) -> void`
+- 324 `func _nightfall(id: String) -> void` : La course de Grandval part toujours de nuit. Entre amis, l'heure appartient à celui qui a ouvert la partie.
+- 330 `func _give_tips(id: String) -> void`
+- 338 `func launch_together(contest: Contest) -> void` : La même grille chez tout le monde ; chacun amène sa voiture, l'arbitre conduit les pilotes.
+- 411 `func take_pilots() -> void` : Ces pilotes n'ont plus d'arbitre : cet ordinateur les conduit à partir de maintenant.
+- 418 `func _on_pilot_struck(at: Vector3, push: Vector3, strength: float, lost: Array, r: Race.Racer) -> void`
+- 424 `func _finished_together(result: Dictionary) -> void` : Je suis arrivé (ou éliminé) : ma place est acquise, la fenêtre suit la fin de l'épreuve.
+- 436 `static func pot_of(contest: Contest) -> int`
+- 441 `func watch() -> void` : Regarder la fin de l'épreuve depuis la voiture des autres.
+- 448 `func next_watched() -> void`
+- 458 `func stop_watching() -> void`
+- 468 `func _process(_delta: float) -> void`
+- 478 `func update_hud() -> void`
+- 507 `func rivals_on_map() -> Array`
+- 513 `func _on_finished(result: Dictionary) -> void`
+- 558 `func clear() -> void` : Range tout : adversaires, barrières, circulation.
+- 613 `func _crowded(contest: Contest) -> bool` : Un ami s'est-il arrêté sur ma voiture ? S'il revient en même temps que moi, le plus petit numéro garde sa place.
+- 622 `func _own_place(me: int) -> Variant` : Une place libre près d'ici. Le long du tracé, chacun a les siennes, une sur huit : deux amis qui se rangent au même instant ne tombent jamais au même endroit.
+- 639 `func abandon() -> void`
 
 ## scripts/fire_care.gd (241 lignes)
 Le joueur face au feu : alertes, fumée dans l'habitacle, sortie d'urgence, extincteur, et Marcel qui remorque la carcasse. Quitter la voiture en vitesse passe par _jump_out() : c'est le seul endroit à changer pour un geste d'évacuation plus vif.
@@ -126,7 +127,7 @@ Données fixes du jeu : voitures, pièces et outils. Les marques sont inventées
 - 234 `func condition_word(cond: float) -> String`
 
 ## scripts/game_version.gd (10 lignes)
-Les numéros de version. Ils sont dans un script parce qu'une mise à jour légère ne peut pas changer project.godot : le moteur l'a déjà lu quand elle s'ouvre. La version affichée à l'accueil. À augmenter à chaque mise à jour. Deux joueurs ne se rejoignent que s'ils ont le même. À changer seulement si ce que les ordinateurs s'envoient change, ou si la carte, les voitures ou les pièces ne sont plus les mêmes. 0.8.0 : les boulots du village et le chantier.
+Les numéros de version. Ils sont dans un script parce qu'une mise à jour légère ne peut pas changer project.godot : le moteur l'a déjà lu quand elle s'ouvre. La version affichée à l'accueil. À augmenter à chaque mise à jour. Deux joueurs ne se rejoignent que s'ils ont le même. À changer seulement si ce que les ordinateurs s'envoient change, ou si la carte, les voitures ou les pièces ne sont plus les mêmes. 0.9.0 : la ville de Grandval.
 
 ## scripts/graphics.gd (228 lignes)
 Réglages d'image, du plus beau au plus léger. « Équilibrée » est pensé pour un MacBook Air ; « Ultra » pour un gros PC, une PS5, une Xbox Series et les vidéos ; « Mobile » pour un téléphone, une tablette ou une Switch. Niveau en cours, lisible de partout. Pour être prévenu d'un changement : entrer dans le groupe « qualite » et avoir une méthode set_quality(level).
@@ -148,144 +149,144 @@ GPS : le chemin le plus court par les routes, d'un point à un autre de la carte
 - 80 `func way(from: Vector2, to: Vector2) -> PackedVector2Array`
 - 94 `static func length(path: PackedVector2Array) -> float`
 
-## scripts/main.gd (2103 lignes)
+## scripts/main.gd (2117 lignes)
 Chef d'orchestre : accueil, partie, à pied ou au volant, PNJ, boutiques, course, conseils.
-- 94 `func _ready() -> void`
-- 134 `func _watch_film() -> void` : Le film d'ouverture, puis l'accueil.
-- 165 `func _exit_tree() -> void`
-- 172 `func home() -> int` : Ma maison : celle de ma partie, ou la voisine si un ami y habite déjà.
-- 176 `func _notification(what: int) -> void`
-- 187 `func _step_back(away: bool) -> void` : Une autre application passe devant : pause et ralenti, pour ne pas chauffer l'ordinateur pour rien.
-- 202 `func _on_update_changed() -> void` : Le téléchargement s'est terminé pendant la partie.
-- 207 `func _open_menu() -> void`
-- 232 `func _show_preview(id: String, look: Dictionary) -> void` : La voiture et le personnage de l'accueil. id vide : ma voiture, comme je l'ai laissée ; sinon une épave à choisir.
-- 254 `func _edit_in_menu(look: Dictionary) -> void` : Éditeur de personnage depuis l'accueil.
-- 265 `func _edit_person() -> void` : Se changer en cours de partie : dehors ou devant le miroir du garage, à pied.
-- 290 `func _begin_story(look: Dictionary, after := Callable()) -> void` : Nouvelle partie : je crée mon personnage, puis le taxi me dépose à la casse.
-- 301 `func _on_new_game(id: String, look: Dictionary) -> void` : Commence tout de suite, au volant d'une épave déjà en marche, sans histoire (essais).
-- 306 `func _on_resume() -> void`
-- 312 `func _on_with_friends(look: Dictionary) -> void` : « Jouer avec des amis » depuis l'accueil : ma partie s'ouvre (ou commence), puis l'écran des amis.
-- 322 `func _appearance() -> Dictionary`
-- 326 `func _saved_transform() -> Transform3D`
-- 334 `func _make_car(id: String, slots: Dictionary, look: Dictionary, where: Transform3D, dents := []) -> GameCar`
-- 345 `func _on_part_lost(_slot: String, part: Dictionary, body: RigidBody3D) -> void` : Une pièce arrachée reste sur la route : on peut descendre la ramasser.
-- 357 `func _pick_up(entry: Dictionary) -> void`
-- 368 `func _add_driver(target: GameCar, look: Dictionary) -> Humanoid`
-- 378 `func _start_game(after := Callable()) -> void` : « after » est appelé quand le joueur a la main (après le film de l'arrivée s'il y en a un).
-- 483 `func _put_player_car(where: Transform3D) -> void` : Met la voiture courante du joueur sur la carte, à la place de la précédente.
-- 508 `func list_cars(rivals: Array = []) -> void` : Voitures dont les passants se méfient : la mienne, celles des amis, et mes adversaires pendant une épreuve.
-- 519 `func change_car(index: int, where: Transform3D) -> void` : Prend une autre voiture du garage ; celle qu'on laisse y retourne.
-- 530 `func _npc(title: String, look: Dictionary, pos: Vector3, angle: float) -> NPC`
-- 539 `func _spawn_people() -> void`
-- 557 `func _spawn_traffic() -> void`
-- 569 `func _on_bumped(_other: TrafficCar, strength: float) -> void` : Accrochage avec un automobiliste : il descend la vitre, et le constat coûte cher.
-- 584 `func _on_street_car(_who: Node3D, strength: float) -> void` : Une voiture garée vient d'être emboutie : un voisin a forcément tout vu.
-- 597 `func _spawn_junk() -> void`
-- 634 `func _unearth(entry: Dictionary) -> void`
-- 642 `func _heap_near(pos: Vector3, reach: float) -> int` : Le tas de pièces à portée de main, -1 sinon.
-- 650 `func _dig(heap: int) -> void`
-- 673 `func _donor_mesh(part_name: String) -> MeshInstance3D`
-- 687 `func _part_visual(part: Dictionary, price: int, room := 9.0) -> Node3D` : Une pièce à vendre et son étiquette. « room » : place disponible, en mètres (au-delà, la pièce est réduite).
-- 735 `func _process(delta: float) -> void`
-- 792 `func _physics_process(_delta: float) -> void`
-- 797 `func _on_radio(text: String) -> void`
-- 803 `func _update_lights() -> void` : Conducteurs prudents : feux allumés la nuit, sous la pluie et dans le brouillard.
-- 814 `func _update_sound(delta: float) -> void`
-- 821 `func _player_position() -> Vector3`
-- 825 `func _car_in_garage() -> bool`
-- 829 `func _find_interaction() -> Array`
-- 918 `func _unhandled_input(event: InputEvent) -> void`
-- 954 `func _capture_mouse() -> void`
-- 961 `func _toggle_vehicle() -> void`
-- 978 `func _hurry() -> void` : Nouvel appui pendant qu'il monte ou descend : il se dépêche.
-- 986 `func _door_side() -> Vector3` : Côté conducteur, à hauteur de poignée.
-- 991 `func _board() -> void` : Il va à la portière, l'ouvre, s'installe, referme et met le contact. Se rappelle depuis un script : await main._board().
-- 1019 `func _jump_in() -> void` : Au volant tout de suite, sans gestes.
-- 1026 `func _alight(fast := false) -> void` : Il ouvre, sort une jambe puis l'autre, se redresse et referme.
-- 1046 `func leave_fast(away := 7.0) -> void` : Sortir en vitesse d'une voiture en flammes : portière laissée ouverte, puis il court se mettre à l'abri.
-- 1061 `func _follow_entry(delta: float) -> void` : Fait avancer la montée ou la descente en cours.
-- 1087 `func _step_out() -> void` : Debout dehors : le personnage à pied reprend exactement la pose du conducteur.
-- 1100 `func _drop_entry() -> void` : La montée ou la descente s'arrête net : une épreuve commence, la voiture change.
-- 1108 `func _free_side() -> int` : Côté par lequel on peut passer : -1 celui du conducteur, 1 l'autre, 0 aucun.
-- 1124 `func _ground_beside(at: Vector3) -> float` : Hauteur du sol à côté de la voiture (repère de la voiture) : trottoir, bas-côté.
-- 1131 `func _way_to(at: Vector3) -> Array[Vector3]` : Chemin à pied jusqu'à la portière, en contournant la voiture par le bout le plus proche.
-- 1146 `func _exit_spot() -> Vector3`
-- 1163 `func _set_driving(on: bool) -> void` : Tout de suite au volant ou à pied, sans gestes.
-- 1168 `func _switch(on: bool, spot: Vector3) -> void`
-- 1196 `func make_room(other: GameCar) -> void` : Deux voitures au même endroit quand un ami arrive : la mienne se range à côté.
-- 1208 `func _free_spot(from: Transform3D) -> Transform3D` : La place libre la plus proche : d'abord à côté, puis devant et derrière.
-- 1230 `func _taken(at: Vector3) -> bool` : Une autre voiture occupe-t-elle déjà cet endroit ?
-- 1238 `func _reset_car(near := Vector3.INF) -> void` : Repose la voiture sur la route la plus proche ("near" : ailleurs que là où elle est, pour rejoindre un ami).
-- 1300 `func hands_off() -> void` : Lâche les commandes sans s'arrêter : la voiture continue sur son élan.
-- 1311 `func hands_on() -> void`
-- 1318 `func _open_modal(m: Modal) -> void`
-- 1333 `func _on_modal_closed(m: Modal) -> void`
-- 1350 `func _open_bench() -> void` : L'établi des moteurs, chez Marcel.
-- 1362 `func _open_workshop(first := "Moteur") -> void` : Atelier autour de la voiture : dehors avec ses outils, ou chez Marcel avec tout le matériel.
-- 1373 `func _talk(walker: NPC) -> void`
-- 1378 `func _buy_junk(entry: Dictionary) -> void`
-- 1398 `func _open_garage() -> void`
-- 1405 `func _garage_home(m: Modal) -> void`
-- 1429 `func _rest_menu(m: Modal, words: String, back: Callable) -> void` : Le canapé de Marcel ou mon lit : on choisit l'heure du réveil.
-- 1437 `func _rest(m: Modal, hour: float) -> void`
-- 1445 `func _garage_shop(m: Modal) -> void`
-- 1456 `func _settle_home() -> void` : Mon nom sur la boîte aux lettres, et celui des amis sur la leur.
-- 1462 `func _mind_gates() -> void` : Les portes de garage se lèvent quand leur propriétaire arrive, et jamais ne se referment sur une voiture.
-- 1473 `func _open_home() -> void`
-- 1479 `func _home_page(m: Modal) -> void`
-- 1493 `func _garage_cars(m: Modal, back: Callable, where: Transform3D) -> void` : Les autres voitures du joueur, rangées chez Marcel ou chez lui. « where » : où elle attend.
-- 1506 `func _take_car(m: Modal, index: int, where: Transform3D) -> void`
-- 1512 `func _sell_car(m: Modal, index: int, value: int) -> void`
-- 1521 `func _tow(free := false) -> void` : Dépannage : Marcel ramène la voiture au garage, avec un fond d'essence.
-- 1532 `func _garage_tools(m: Modal) -> void`
-- 1544 `func _buy_tool(m: Modal, id: String) -> void`
-- 1554 `func _sell_menu(m: Modal, rate: float, back: Callable) -> void`
-- 1567 `func _sell(m: Modal, index: int, price: int, rate: float, back: Callable) -> void`
-- 1576 `func _open_junk_dealer() -> void`
-- 1583 `func _junk_home(m: Modal) -> void`
-- 1602 `func _open_pause() -> void`
-- 1609 `func _pause_home(m: Modal) -> void`
-- 1634 `func _pause_action(m: Modal, action: Callable) -> void`
-- 1639 `func _pause_controls(m: Modal) -> void`
-- 1660 `func _toggle_fps(m: Modal) -> void`
-- 1667 `func _next_quality(m: Modal) -> void`
-- 1679 `func _next_aid(m: Modal) -> void`
-- 1686 `func _next_volume(m: Modal) -> void`
-- 1694 `func _toggle_alone(m: Modal) -> void`
-- 1703 `func _apply_volume() -> void`
-- 1709 `func _watch_fluidity(delta: float) -> void` : Si l'ordinateur peine pendant plusieurs secondes, on calcule une image un peu plus petite.
-- 1732 `func _save_settings() -> void`
-- 1745 `func _back_to_menu() -> void`
-- 1753 `func _quit() -> void`
-- 1761 `func _say_goodbye() -> void` : Avant de partir : les amis sont prévenus tout de suite, et mon code ne vaut plus rien.
-- 1771 `func open_phone(first := "") -> void` : Le téléphone du joueur. first : l'appli à ouvrir.
-- 1785 `func text_from(who: String, text: String) -> void` : Un message d'un habitant : il sonne, et reste dans le téléphone.
-- 1790 `func _on_phone_news(title: String, text: String) -> void`
-- 1797 `func together() -> bool`
-- 1801 `func _open_online() -> void`
-- 1807 `func open_contest(id := "", like := {}) -> void` : Proposer une épreuve à ses amis ("like" : les réglages d'une revanche).
-- 1814 `func set_player_name(text: String) -> void` : Nom choisi dans l'écran des amis ; le numéro de cet ordinateur est tiré à ce moment-là.
-- 1826 `func on_online(on: bool, text: String) -> void` : La partie commune commence ou s'arrête.
-- 1838 `func doing() -> String` : Ce que mes amis peuvent lire au-dessus de moi quand je ne conduis pas.
-- 1856 `func _on_struck(at: Vector3, push: Vector3, strength: float, lost: Array) -> void`
-- 1861 `func _greet() -> void`
-- 1867 `func go_to_friend(id: int) -> void` : Me poser sur la route, tout près d'un ami.
-- 1880 `func _update_dash() -> void`
-- 1909 `func _markers() -> Array`
-- 1932 `func _friends_on_map(ids: Array) -> Array`
-- 1940 `func _update_minimap() -> void`
-- 1970 `func _target() -> Array` : Où mène le GPS : le lieu choisi sur la carte, sinon l'objectif du moment.
-- 1994 `func _open_map() -> void`
-- 2007 `func _on_place_chosen(place: Array) -> void`
-- 2013 `func _tip_once(id: String, text: String) -> void`
-- 2021 `func _welcome() -> void`
-- 2026 `func _context_tips() -> void`
-- 2044 `func _on_part_installed(slot: String) -> void`
-- 2051 `func _on_tire_burst(wheel: int) -> void`
-- 2056 `func _on_impact(_kind: String, strength: float) -> void`
-- 2062 `func _update_objective() -> void`
-- 2088 `func _pack() -> void` : Reporte l'état de la voiture conduite dans la sauvegarde.
-- 2094 `func _save() -> void`
+- 95 `func _ready() -> void`
+- 135 `func _watch_film() -> void` : Le film d'ouverture, puis l'accueil.
+- 166 `func _exit_tree() -> void`
+- 173 `func home() -> int` : Ma maison : celle de ma partie, ou la voisine si un ami y habite déjà.
+- 177 `func _notification(what: int) -> void`
+- 188 `func _step_back(away: bool) -> void` : Une autre application passe devant : pause et ralenti, pour ne pas chauffer l'ordinateur pour rien.
+- 203 `func _on_update_changed() -> void` : Le téléchargement s'est terminé pendant la partie.
+- 208 `func _open_menu() -> void`
+- 233 `func _show_preview(id: String, look: Dictionary) -> void` : La voiture et le personnage de l'accueil. id vide : ma voiture, comme je l'ai laissée ; sinon une épave à choisir.
+- 255 `func _edit_in_menu(look: Dictionary) -> void` : Éditeur de personnage depuis l'accueil.
+- 266 `func _edit_person() -> void` : Se changer en cours de partie : dehors ou devant le miroir du garage, à pied.
+- 291 `func _begin_story(look: Dictionary, after := Callable()) -> void` : Nouvelle partie : je crée mon personnage, puis le taxi me dépose à la casse.
+- 302 `func _on_new_game(id: String, look: Dictionary) -> void` : Commence tout de suite, au volant d'une épave déjà en marche, sans histoire (essais).
+- 307 `func _on_resume() -> void`
+- 313 `func _on_with_friends(look: Dictionary) -> void` : « Jouer avec des amis » depuis l'accueil : ma partie s'ouvre (ou commence), puis l'écran des amis.
+- 323 `func _appearance() -> Dictionary`
+- 327 `func _saved_transform() -> Transform3D`
+- 335 `func _make_car(id: String, slots: Dictionary, look: Dictionary, where: Transform3D, dents := []) -> GameCar`
+- 346 `func _on_part_lost(_slot: String, part: Dictionary, body: RigidBody3D) -> void` : Une pièce arrachée reste sur la route : on peut descendre la ramasser.
+- 358 `func _pick_up(entry: Dictionary) -> void`
+- 369 `func _add_driver(target: GameCar, look: Dictionary) -> Humanoid`
+- 379 `func _start_game(after := Callable()) -> void` : « after » est appelé quand le joueur a la main (après le film de l'arrivée s'il y en a un).
+- 489 `func _put_player_car(where: Transform3D) -> void` : Met la voiture courante du joueur sur la carte, à la place de la précédente.
+- 514 `func list_cars(rivals: Array = []) -> void` : Voitures dont les passants se méfient : la mienne, celles des amis, et mes adversaires pendant une épreuve.
+- 525 `func change_car(index: int, where: Transform3D) -> void` : Prend une autre voiture du garage ; celle qu'on laisse y retourne.
+- 536 `func _npc(title: String, look: Dictionary, pos: Vector3, angle: float) -> NPC`
+- 545 `func _spawn_people() -> void`
+- 563 `func _spawn_traffic() -> void`
+- 575 `func _on_bumped(_other: TrafficCar, strength: float) -> void` : Accrochage avec un automobiliste : il descend la vitre, et le constat coûte cher.
+- 590 `func _on_street_car(_who: Node3D, strength: float) -> void` : Une voiture garée vient d'être emboutie : un voisin a forcément tout vu.
+- 603 `func _spawn_junk() -> void`
+- 640 `func _unearth(entry: Dictionary) -> void`
+- 648 `func _heap_near(pos: Vector3, reach: float) -> int` : Le tas de pièces à portée de main, -1 sinon.
+- 656 `func _dig(heap: int) -> void`
+- 679 `func _donor_mesh(part_name: String) -> MeshInstance3D`
+- 693 `func _part_visual(part: Dictionary, price: int, room := 9.0) -> Node3D` : Une pièce à vendre et son étiquette. « room » : place disponible, en mètres (au-delà, la pièce est réduite).
+- 741 `func _process(delta: float) -> void`
+- 798 `func _physics_process(_delta: float) -> void`
+- 803 `func _on_radio(text: String) -> void`
+- 809 `func _update_lights() -> void` : Conducteurs prudents : feux allumés la nuit, sous la pluie et dans le brouillard.
+- 820 `func _update_sound(delta: float) -> void`
+- 827 `func _player_position() -> Vector3`
+- 831 `func _car_in_garage() -> bool`
+- 835 `func _find_interaction() -> Array`
+- 927 `func _unhandled_input(event: InputEvent) -> void`
+- 963 `func _capture_mouse() -> void`
+- 970 `func _toggle_vehicle() -> void`
+- 987 `func _hurry() -> void` : Nouvel appui pendant qu'il monte ou descend : il se dépêche.
+- 995 `func _door_side() -> Vector3` : Côté conducteur, à hauteur de poignée.
+- 1000 `func _board() -> void` : Il va à la portière, l'ouvre, s'installe, referme et met le contact. Se rappelle depuis un script : await main._board().
+- 1028 `func _jump_in() -> void` : Au volant tout de suite, sans gestes.
+- 1035 `func _alight(fast := false) -> void` : Il ouvre, sort une jambe puis l'autre, se redresse et referme.
+- 1055 `func leave_fast(away := 7.0) -> void` : Sortir en vitesse d'une voiture en flammes : portière laissée ouverte, puis il court se mettre à l'abri.
+- 1070 `func _follow_entry(delta: float) -> void` : Fait avancer la montée ou la descente en cours.
+- 1096 `func _step_out() -> void` : Debout dehors : le personnage à pied reprend exactement la pose du conducteur.
+- 1109 `func _drop_entry() -> void` : La montée ou la descente s'arrête net : une épreuve commence, la voiture change.
+- 1117 `func _free_side() -> int` : Côté par lequel on peut passer : -1 celui du conducteur, 1 l'autre, 0 aucun.
+- 1133 `func _ground_beside(at: Vector3) -> float` : Hauteur du sol à côté de la voiture (repère de la voiture) : trottoir, bas-côté.
+- 1140 `func _way_to(at: Vector3) -> Array[Vector3]` : Chemin à pied jusqu'à la portière, en contournant la voiture par le bout le plus proche.
+- 1155 `func _exit_spot() -> Vector3`
+- 1172 `func _set_driving(on: bool) -> void` : Tout de suite au volant ou à pied, sans gestes.
+- 1177 `func _switch(on: bool, spot: Vector3) -> void`
+- 1205 `func make_room(other: GameCar) -> void` : Deux voitures au même endroit quand un ami arrive : la mienne se range à côté.
+- 1217 `func _free_spot(from: Transform3D) -> Transform3D` : La place libre la plus proche : d'abord à côté, puis devant et derrière.
+- 1239 `func _taken(at: Vector3) -> bool` : Une autre voiture occupe-t-elle déjà cet endroit ?
+- 1247 `func _reset_car(near := Vector3.INF) -> void` : Repose la voiture sur la route la plus proche ("near" : ailleurs que là où elle est, pour rejoindre un ami).
+- 1313 `func hands_off() -> void` : Lâche les commandes sans s'arrêter : la voiture continue sur son élan.
+- 1324 `func hands_on() -> void`
+- 1331 `func _open_modal(m: Modal) -> void`
+- 1346 `func _on_modal_closed(m: Modal) -> void`
+- 1363 `func _open_bench() -> void` : L'établi des moteurs, chez Marcel.
+- 1375 `func _open_workshop(first := "Moteur") -> void` : Atelier autour de la voiture : dehors avec ses outils, ou chez Marcel avec tout le matériel.
+- 1386 `func _talk(walker: NPC) -> void`
+- 1391 `func _buy_junk(entry: Dictionary) -> void`
+- 1411 `func _open_garage() -> void`
+- 1418 `func _garage_home(m: Modal) -> void`
+- 1442 `func _rest_menu(m: Modal, words: String, back: Callable) -> void` : Le canapé de Marcel ou mon lit : on choisit l'heure du réveil.
+- 1450 `func _rest(m: Modal, hour: float) -> void`
+- 1458 `func _garage_shop(m: Modal) -> void`
+- 1469 `func _settle_home() -> void` : Mon nom sur la boîte aux lettres, et celui des amis sur la leur.
+- 1475 `func _mind_gates() -> void` : Les portes de garage se lèvent quand leur propriétaire arrive, et jamais ne se referment sur une voiture.
+- 1486 `func _open_home() -> void`
+- 1492 `func _home_page(m: Modal) -> void`
+- 1506 `func _garage_cars(m: Modal, back: Callable, where: Transform3D) -> void` : Les autres voitures du joueur, rangées chez Marcel ou chez lui. « where » : où elle attend.
+- 1519 `func _take_car(m: Modal, index: int, where: Transform3D) -> void`
+- 1525 `func _sell_car(m: Modal, index: int, value: int) -> void`
+- 1534 `func _tow(free := false) -> void` : Dépannage : Marcel ramène la voiture au garage, avec un fond d'essence.
+- 1545 `func _garage_tools(m: Modal) -> void`
+- 1557 `func _buy_tool(m: Modal, id: String) -> void`
+- 1567 `func _sell_menu(m: Modal, rate: float, back: Callable) -> void`
+- 1580 `func _sell(m: Modal, index: int, price: int, rate: float, back: Callable) -> void`
+- 1589 `func _open_junk_dealer() -> void`
+- 1596 `func _junk_home(m: Modal) -> void`
+- 1615 `func _open_pause() -> void`
+- 1622 `func _pause_home(m: Modal) -> void`
+- 1647 `func _pause_action(m: Modal, action: Callable) -> void`
+- 1652 `func _pause_controls(m: Modal) -> void`
+- 1673 `func _toggle_fps(m: Modal) -> void`
+- 1680 `func _next_quality(m: Modal) -> void`
+- 1692 `func _next_aid(m: Modal) -> void`
+- 1699 `func _next_volume(m: Modal) -> void`
+- 1707 `func _toggle_alone(m: Modal) -> void`
+- 1716 `func _apply_volume() -> void`
+- 1722 `func _watch_fluidity(delta: float) -> void` : Si l'ordinateur peine pendant plusieurs secondes, on calcule une image un peu plus petite.
+- 1745 `func _save_settings() -> void`
+- 1758 `func _back_to_menu() -> void`
+- 1766 `func _quit() -> void`
+- 1774 `func _say_goodbye() -> void` : Avant de partir : les amis sont prévenus tout de suite, et mon code ne vaut plus rien.
+- 1784 `func open_phone(first := "") -> void` : Le téléphone du joueur. first : l'appli à ouvrir.
+- 1798 `func text_from(who: String, text: String) -> void` : Un message d'un habitant : il sonne, et reste dans le téléphone.
+- 1803 `func _on_phone_news(title: String, text: String) -> void`
+- 1810 `func together() -> bool`
+- 1814 `func _open_online() -> void`
+- 1820 `func open_contest(id := "", like := {}) -> void` : Proposer une épreuve à ses amis ("like" : les réglages d'une revanche).
+- 1827 `func set_player_name(text: String) -> void` : Nom choisi dans l'écran des amis ; le numéro de cet ordinateur est tiré à ce moment-là.
+- 1839 `func on_online(on: bool, text: String) -> void` : La partie commune commence ou s'arrête.
+- 1851 `func doing() -> String` : Ce que mes amis peuvent lire au-dessus de moi quand je ne conduis pas.
+- 1869 `func _on_struck(at: Vector3, push: Vector3, strength: float, lost: Array) -> void`
+- 1874 `func _greet() -> void`
+- 1880 `func go_to_friend(id: int) -> void` : Me poser sur la route, tout près d'un ami.
+- 1893 `func _update_dash() -> void`
+- 1922 `func _markers() -> Array`
+- 1946 `func _friends_on_map(ids: Array) -> Array`
+- 1954 `func _update_minimap() -> void`
+- 1984 `func _target() -> Array` : Où mène le GPS : le lieu choisi sur la carte, sinon l'objectif du moment.
+- 2008 `func _open_map() -> void`
+- 2021 `func _on_place_chosen(place: Array) -> void`
+- 2027 `func _tip_once(id: String, text: String) -> void`
+- 2035 `func _welcome() -> void`
+- 2040 `func _context_tips() -> void`
+- 2058 `func _on_part_installed(slot: String) -> void`
+- 2065 `func _on_tire_burst(wheel: int) -> void`
+- 2070 `func _on_impact(_kind: String, strength: float) -> void`
+- 2076 `func _update_objective() -> void`
+- 2102 `func _pack() -> void` : Reporte l'état de la voiture conduite dans la sauvegarde.
+- 2108 `func _save() -> void`
 
 ## scripts/meet.gd (513 lignes)
 Rassemblement du soir au Relais 107 : belles autos et passionnés, garage ouvert à tous, bourse aux pièces et concours de la plus belle voiture. Places : position et cap (degrés). L'allée passe au milieu.
@@ -335,65 +336,65 @@ Radars fixes, contrôles de gendarmerie au bord des routes et permis à points. 
 - 352 `func faults(car: GameCar) -> Array` : Ce qui ne va pas sur la voiture, dit comme un gendarme.
 - 364 `func _talk() -> void`
 
-## scripts/race.gd (1190 lignes)
+## scripts/race.gd (1207 lignes)
 Épreuves : course, montée, drift, endurance, survie par élimination, arène. Tracé, grille, décompte, classement, essence, pannes et arrivée.
-- 100 `func _closest(points: PackedVector3Array, at: Vector3) -> int`
-- 109 `func prepare(event_id: String, difficulty: int, count := 4) -> Array` : Prépare le tracé, le décor de l'épreuve et la grille. Renvoie les places de départ, joueur en dernier.
-- 160 `func _place(k: int, count: int) -> Transform3D`
-- 177 `func reset_spot() -> Transform3D` : Où replacer le joueur dans une épreuve sans tracé.
-- 188 `func grid_offset(k: int) -> int`
-- 193 `func _dress(used: Array) -> void` : Barrières, panneaux fléchés, arche de départ, bidons, plots.
-- 233 `static func _paint(color: Color, glow := 0.0) -> StandardMaterial3D`
-- 247 `func _solid(at: Transform3D, size: Vector3) -> void`
-- 261 `func _ring(center: Vector3, radius: float) -> void` : Blocs de béton entre les pneus : personne ne sort de l'arène pendant l'épreuve.
-- 283 `func _close_road(edge_id: String, node: String) -> void`
-- 321 `func _arch(at_index: int, text: String) -> void`
-- 353 `func _arrows() -> void` : Panneaux à chevrons à l'extérieur des virages serrés.
-- 389 `func _can(at_index: int) -> void`
-- 409 `func _cone(at: Vector3) -> void`
-- 434 `func start(entries: Array) -> void` : racers : [{title, car, ai}], le joueur (sans ai) compris, dans l'ordre de la grille. Entre amis s'ajoutent : k (place sur la grille), who (joueur), remote (calculée ailleurs), power.
-- 483 `func _instruct(r: Racer, cars: Array) -> void` : Donne ses consignes à un pilote : trajectoire, adhérence, arrêt au stand.
-- 508 `func hand_over(r: Racer, ai: AIDriver) -> void` : L'ordinateur qui conduisait ce pilote est parti : il continue ici, d'où il en était.
-- 517 `func abort() -> void`
-- 540 `func _tell(key: String, text: String) -> void`
-- 546 `func _follow(r: Racer) -> void`
-- 579 `func _exact(r: Racer) -> float` : Avance exacte, pour départager deux voitures côte à côte.
-- 589 `func standings() -> Array`
-- 604 `func position_of_player() -> int`
-- 608 `func lap() -> int`
-- 612 `func alive() -> int`
-- 620 `func _physics_process(delta: float) -> void`
-- 651 `func _advance() -> void` : Où en est chacun, et qui vient de finir.
-- 672 `func _pack() -> float` : Avance du joueur ; entre amis, la moyenne de ceux qui courent encore.
-- 684 `func _run(delta: float) -> void`
-- 711 `func _aftermath(delta: float) -> void` : J'ai fini, mais d'autres courent encore : leurs places continuent de se jouer.
-- 729 `func learn(r: Racer, facts: Dictionary) -> void` : Un autre ordinateur annonce ce qui arrive à l'un de ses coureurs.
-- 744 `func _thirst(delta: float, laps_per_tank: float) -> void`
-- 762 `func _endurance(delta: float) -> void`
-- 779 `func _pit_stops() -> void` : Les pilotes aussi doivent passer à la pompe.
-- 786 `func _survive(delta: float) -> void`
-- 802 `func _mishaps(delta: float) -> void` : Les pannes tombent au hasard.
-- 813 `func _gates(delta: float) -> void` : Bornes : dès que tous les autres sont passés, le dernier est éliminé.
-- 836 `func _knock_out(r: Racer) -> void` : Un coureur est éliminé. Entre amis, c'est l'arbitre qui fixe sa place.
-- 845 `func knock(r: Racer, rank: int) -> void`
-- 866 `func _break_down(r: Racer) -> void`
-- 890 `func _repair(delta: float) -> void`
-- 908 `func _on_hit(kind: String, strength: float, r: Racer) -> void`
-- 928 `func _arena(delta: float) -> void`
-- 954 `func _call_time() -> void` : Trois minutes : la voiture la moins abîmée gagne.
-- 966 `func rival_scores() -> Array`
-- 971 `func multiplier() -> float`
-- 975 `func _drift(delta: float) -> void`
-- 1014 `func _bank() -> void`
-- 1026 `func _scores() -> Array` : Notes du drift, joueurs et pilotes, de la meilleure à la moins bonne : [nom, points, moi ?, joueur].
-- 1040 `func first_player() -> int` : Le mieux classé des joueurs ; 0 tant que ce n'est pas joué.
-- 1049 `func table() -> Array` : Classement du moment : [rang et nom, précision, moi ?, joueur (0 : pilote)].
-- 1077 `func racing() -> bool` : Reste-t-il quelqu'un en piste ?
-- 1085 `func _end() -> void`
-- 1104 `static func clock(t: float) -> String`
-- 1109 `func board() -> String` : Texte du panneau de course.
-- 1142 `func _board_together() -> String` : Entre amis : le classement avec les noms.
-- 1174 `func hint() -> String` : Consigne affichée en bas de l'écran.
+- 104 `func _closest(points: PackedVector3Array, at: Vector3) -> int`
+- 113 `func prepare(event_id: String, difficulty: int, count := 4) -> Array` : Prépare le tracé, le décor de l'épreuve et la grille. Renvoie les places de départ, joueur en dernier.
+- 176 `func _place(k: int, count: int) -> Transform3D`
+- 193 `func reset_spot() -> Transform3D` : Où replacer le joueur dans une épreuve sans tracé.
+- 204 `func grid_offset(k: int) -> int`
+- 209 `func _dress(used: Array) -> void` : Barrières, panneaux fléchés, arche de départ, bidons, plots.
+- 249 `static func _paint(color: Color, glow := 0.0) -> StandardMaterial3D`
+- 263 `func _solid(at: Transform3D, size: Vector3) -> void`
+- 277 `func _ring(center: Vector3, radius: float) -> void` : Blocs de béton entre les pneus : personne ne sort de l'arène pendant l'épreuve.
+- 299 `func _close_road(edge_id: String, node: String) -> void`
+- 337 `func _arch(at_index: int, text: String) -> void`
+- 369 `func _arrows() -> void` : Panneaux à chevrons à l'extérieur des virages serrés.
+- 405 `func _can(at_index: int) -> void`
+- 425 `func _cone(at: Vector3) -> void`
+- 450 `func start(entries: Array) -> void` : racers : [{title, car, ai}], le joueur (sans ai) compris, dans l'ordre de la grille. Entre amis s'ajoutent : k (place sur la grille), who (joueur), remote (calculée ailleurs), power.
+- 499 `func _instruct(r: Racer, cars: Array) -> void` : Donne ses consignes à un pilote : trajectoire, adhérence, arrêt au stand.
+- 524 `func hand_over(r: Racer, ai: AIDriver) -> void` : L'ordinateur qui conduisait ce pilote est parti : il continue ici, d'où il en était.
+- 533 `func abort() -> void`
+- 557 `func _tell(key: String, text: String) -> void`
+- 563 `func _follow(r: Racer) -> void`
+- 596 `func _exact(r: Racer) -> float` : Avance exacte, pour départager deux voitures côte à côte.
+- 606 `func standings() -> Array`
+- 621 `func position_of_player() -> int`
+- 625 `func lap() -> int`
+- 629 `func alive() -> int`
+- 637 `func _physics_process(delta: float) -> void`
+- 668 `func _advance() -> void` : Où en est chacun, et qui vient de finir.
+- 689 `func _pack() -> float` : Avance du joueur ; entre amis, la moyenne de ceux qui courent encore.
+- 701 `func _run(delta: float) -> void`
+- 728 `func _aftermath(delta: float) -> void` : J'ai fini, mais d'autres courent encore : leurs places continuent de se jouer.
+- 746 `func learn(r: Racer, facts: Dictionary) -> void` : Un autre ordinateur annonce ce qui arrive à l'un de ses coureurs.
+- 761 `func _thirst(delta: float, laps_per_tank: float) -> void`
+- 779 `func _endurance(delta: float) -> void`
+- 796 `func _pit_stops() -> void` : Les pilotes aussi doivent passer à la pompe.
+- 803 `func _survive(delta: float) -> void`
+- 819 `func _mishaps(delta: float) -> void` : Les pannes tombent au hasard.
+- 830 `func _gates(delta: float) -> void` : Bornes : dès que tous les autres sont passés, le dernier est éliminé.
+- 853 `func _knock_out(r: Racer) -> void` : Un coureur est éliminé. Entre amis, c'est l'arbitre qui fixe sa place.
+- 862 `func knock(r: Racer, rank: int) -> void`
+- 883 `func _break_down(r: Racer) -> void`
+- 907 `func _repair(delta: float) -> void`
+- 925 `func _on_hit(kind: String, strength: float, r: Racer) -> void`
+- 945 `func _arena(delta: float) -> void`
+- 971 `func _call_time() -> void` : Trois minutes : la voiture la moins abîmée gagne.
+- 983 `func rival_scores() -> Array`
+- 988 `func multiplier() -> float`
+- 992 `func _drift(delta: float) -> void`
+- 1031 `func _bank() -> void`
+- 1043 `func _scores() -> Array` : Notes du drift, joueurs et pilotes, de la meilleure à la moins bonne : [nom, points, moi ?, joueur].
+- 1057 `func first_player() -> int` : Le mieux classé des joueurs ; 0 tant que ce n'est pas joué.
+- 1066 `func table() -> Array` : Classement du moment : [rang et nom, précision, moi ?, joueur (0 : pilote)].
+- 1094 `func racing() -> bool` : Reste-t-il quelqu'un en piste ?
+- 1102 `func _end() -> void`
+- 1121 `static func clock(t: float) -> String`
+- 1126 `func board() -> String` : Texte du panneau de course.
+- 1159 `func _board_together() -> String` : Entre amis : le classement avec les noms.
+- 1191 `func hint() -> String` : Consigne affichée en bas de l'écran.
 
 ## scripts/shops.gd (356 lignes)
 Commerces hors du village : occasions et pièces sport à la zone, essence au Relais, voiture bâchée des Granges.
@@ -479,53 +480,58 @@ Voitures des habitants, garées dans le village. Immobiles tant qu'on les laisse
 - 34 `func _process(_delta: float) -> void`
 - 50 `func _physics_process(delta: float) -> void`
 
-## scripts/traffic.gd (1013 lignes)
+## scripts/traffic.gd (1075 lignes)
 Circulation de la région : un réseau de routes à deux sens, et des conducteurs qui gardent leurs distances, ralentissent avant les virages, cèdent le passage, doublent, s'impatientent.
-- 39 `func setup(owner_world: World) -> void`
-- 64 `func _node(id: String, at: Vector3) -> void`
-- 68 `func _edge(id: String, a: String, b: String, points: PackedVector3Array, width: float, limit: float, rank: int, camber := PackedFloat32Array()) -> void`
-- 83 `func _closest(points: PackedVector3Array, at: Vector3) -> int`
-- 91 `func _slice_ring(from_at: Vector3, to_at: Vector3) -> PackedVector3Array`
-- 103 `func _network() -> void`
-- 148 `func _lane(edge_id: String, forward: bool) -> Dictionary` : File de droite d'une route dans un sens, avec la vitesse que permet chaque virage.
-- 178 `func _speeds(points: PackedVector3Array, limit: float) -> PackedFloat32Array`
-- 192 `func _link(from_key: String, to_key: String, a: Dictionary, b: Dictionary) -> Dictionary` : Trajectoire dans un carrefour : une courbe douce entre la file d'arrivée et la file de départ.
-- 220 `func _choose(edge_id: String, forward: bool) -> Array`
-- 243 `func circuit(steps: Array) -> PackedVector3Array` : Tracé fermé passant par plusieurs routes : [[tronçon, sens], …]. Points tous les 4 m, au milieu de la chaussée.
-- 293 `func _random_model() -> String`
-- 306 `static func today() -> int` : Numéro du jour : la distribution change chaque jour, mais elle est la même chez tous les joueurs.
-- 310 `func add_car(cast: int) -> void`
-- 332 `func _route(c: TrafficCar, edge_id: String, forward: bool, at_index: int) -> void` : Trace sa route à partir d'un point d'une file.
-- 357 `func _start(c: TrafficCar, edge_id: String, forward: bool, at_index: int) -> void`
-- 374 `func adopt(c: TrafficCar) -> void` : Prend la suite d'un ami : la voiture est quelque part, à une certaine vitesse ; on lui trouve sa file et elle continue.
-- 411 `func _extend(c: TrafficCar) -> void` : Prolonge la file au-delà du prochain carrefour, et oublie ce qui est loin derrière.
-- 445 `func _focus() -> Vector3`
-- 450 `func _place(c: TrafficCar, near: float) -> bool` : Fait réapparaître une voiture plus loin sur la route, hors de la vue du joueur.
-- 479 `func fill() -> void`
-- 488 `func friends() -> Array` : Amis présents dans la partie : la circulation compte aussi avec eux.
-- 492 `func set_open(on: bool) -> void`
-- 505 `func _add_body(node: Node3D, speed: Vector3, w: float, h: float) -> void`
-- 511 `func _watch() -> void`
-- 532 `func _scan(c: TrafficCar, shift: float, start: float, reach: float, margin := 0.12) -> Array` : Premier obstacle sur la file, décalée de "shift" : [distance, vitesse dans mon sens, qui].
-- 568 `func _must_yield(c: TrafficCar, mark: Dictionary) -> bool` : Quelqu'un arrive-t-il au carrefour avec la priorité ?
-- 602 `func _decide(c: TrafficCar) -> void`
-- 683 `func parked_lead(ahead: Array, gap: float) -> bool`
-- 688 `func _overtake(c: TrafficCar, ahead: Array, gap: float, lead: float, line_gap: float) -> void` : Doubler : seulement en ligne droite, loin d'un carrefour, et si personne n'arrive en face.
-- 754 `func _nobody_behind(c: TrafficCar) -> bool` : Avant de se rabattre : personne n'arrive plus vite par-derrière dans la file ?
-- 771 `func _pass(c: TrafficCar, who: Node3D, shift: float) -> void`
-- 780 `func _squeeze(c: TrafficCar, who: Node3D, gap: float) -> bool` : Route barrée par une voiture arrêtée : on se faufile du côté où il reste de la place.
-- 799 `func _free_ground(c: TrafficCar, shift: float, reach: float) -> bool` : Pas de mur, d'arbre ni de poteau sur ce passage ?
-- 816 `func _physics_process(delta: float) -> void`
-- 864 `func _out_of_sight(c: TrafficCar, here: Vector3) -> bool`
-- 874 `func _process(delta: float) -> void`
-- 886 `func _light_road(here: Vector3) -> void` : Les phares des voitures les plus proches éclairent vraiment la route.
-- 901 `func _drive(c: TrafficCar, delta: float) -> void`
-- 922 `func _touched(c: TrafficCar) -> bool` : Le joueur va toucher cette voiture : elle devient un objet physique.
-- 938 `func _loose(c: TrafficCar, delta: float) -> void`
-- 953 `func _wrecked(c: TrafficCar, delta: float) -> void`
-- 963 `func _clear_to_rejoin(c: TrafficCar) -> bool` : On laisse passer ceux qui arrivent avant de revenir dans la file.
-- 976 `func _resume(c: TrafficCar) -> void` : Reprend sa file en douceur.
-- 1004 `func _rejoin(c: TrafficCar, delta: float) -> void`
+- 41 `func setup(owner_world: World) -> void`
+- 66 `func _node(id: String, at: Vector3) -> void`
+- 70 `func _edge(id: String, a: String, b: String, points: PackedVector3Array, width: float, limit: float, rank: int, camber := PackedFloat32Array()) -> void`
+- 85 `func _closest(points: PackedVector3Array, at: Vector3) -> int`
+- 93 `func _slice_ring(from_at: Vector3, to_at: Vector3) -> PackedVector3Array`
+- 105 `func _network() -> void`
+- 159 `func _piece(id: String, a: String, b: String, road: Dictionary, from: int, to: int, limit: float) -> void`
+- 164 `func _city(street: Callable) -> void` : Les rues de Grandval : « g<i><j> » est le carrefour de la rue i (ouest-est) et de la rue j (nord-sud).
+- 179 `func _lane(edge_id: String, forward: bool) -> Dictionary` : File de droite d'une route dans un sens, avec la vitesse que permet chaque virage.
+- 210 `func _trim(node: String) -> float` : Place que prend un carrefour. En ville, on s'arrête derrière le passage piéton, et les coins aussi se prennent large.
+- 216 `func _speeds(points: PackedVector3Array, limit: float) -> PackedFloat32Array`
+- 230 `func _link(from_key: String, to_key: String, a: Dictionary, b: Dictionary) -> Dictionary` : Trajectoire dans un carrefour : une courbe douce entre la file d'arrivée et la file de départ.
+- 258 `func _choose(edge_id: String, forward: bool) -> Array`
+- 281 `func circuit(steps: Array) -> PackedVector3Array` : Tracé fermé passant par plusieurs routes : [[tronçon, sens], …]. Points tous les 4 m, au milieu de la chaussée.
+- 331 `func _random_model() -> String`
+- 344 `static func today() -> int` : Numéro du jour : la distribution change chaque jour, mais elle est la même chez tous les joueurs.
+- 348 `func add_car(cast: int) -> void`
+- 370 `func _route(c: TrafficCar, edge_id: String, forward: bool, at_index: int) -> void` : Trace sa route à partir d'un point d'une file.
+- 395 `func _start(c: TrafficCar, edge_id: String, forward: bool, at_index: int) -> void`
+- 412 `func adopt(c: TrafficCar) -> void` : Prend la suite d'un ami : la voiture est quelque part, à une certaine vitesse ; on lui trouve sa file et elle continue.
+- 449 `func _extend(c: TrafficCar) -> void` : Prolonge la file au-delà du prochain carrefour, et oublie ce qui est loin derrière.
+- 484 `func _light_of(node: String, points: PackedVector3Array) -> Array` : Feu à respecter au bout d'une file : [i, j, axe nord-sud], vide s'il n'y en a pas.
+- 491 `func _focus() -> Vector3`
+- 496 `func _place(c: TrafficCar, near: float) -> bool` : Fait réapparaître une voiture plus loin sur la route, hors de la vue du joueur.
+- 529 `func _reaches(e: Dictionary, here: Vector3) -> bool` : Cette route passe-t-elle assez près pour y faire apparaître quelqu'un ?
+- 538 `func fill() -> void`
+- 547 `func friends() -> Array` : Amis présents dans la partie : la circulation compte aussi avec eux.
+- 551 `func set_open(on: bool) -> void`
+- 564 `func _add_body(node: Node3D, speed: Vector3, w: float, h: float) -> void`
+- 570 `func _watch() -> void`
+- 591 `func _scan(c: TrafficCar, shift: float, start: float, reach: float, margin := 0.12) -> Array` : Premier obstacle sur la file, décalée de "shift" : [distance, vitesse dans mon sens, qui].
+- 627 `func _must_yield(c: TrafficCar, mark: Dictionary) -> bool` : Quelqu'un arrive-t-il au carrefour avec la priorité ?
+- 661 `func _decide(c: TrafficCar) -> void`
+- 745 `func parked_lead(ahead: Array, gap: float) -> bool`
+- 750 `func _overtake(c: TrafficCar, ahead: Array, gap: float, lead: float, line_gap: float) -> void` : Doubler : seulement en ligne droite, loin d'un carrefour, et si personne n'arrive en face.
+- 816 `func _nobody_behind(c: TrafficCar) -> bool` : Avant de se rabattre : personne n'arrive plus vite par-derrière dans la file ?
+- 833 `func _pass(c: TrafficCar, who: Node3D, shift: float) -> void`
+- 842 `func _squeeze(c: TrafficCar, who: Node3D, gap: float) -> bool` : Route barrée par une voiture arrêtée : on se faufile du côté où il reste de la place.
+- 861 `func _free_ground(c: TrafficCar, shift: float, reach: float) -> bool` : Pas de mur, d'arbre ni de poteau sur ce passage ?
+- 878 `func _physics_process(delta: float) -> void`
+- 926 `func _out_of_sight(c: TrafficCar, here: Vector3) -> bool`
+- 936 `func _process(delta: float) -> void`
+- 948 `func _light_road(here: Vector3) -> void` : Les phares des voitures les plus proches éclairent vraiment la route.
+- 963 `func _drive(c: TrafficCar, delta: float) -> void`
+- 984 `func _touched(c: TrafficCar) -> bool` : Le joueur va toucher cette voiture : elle devient un objet physique.
+- 1000 `func _loose(c: TrafficCar, delta: float) -> void`
+- 1015 `func _wrecked(c: TrafficCar, delta: float) -> void`
+- 1025 `func _clear_to_rejoin(c: TrafficCar) -> bool` : On laisse passer ceux qui arrivent avant de revenir dans la file.
+- 1038 `func _resume(c: TrafficCar) -> void` : Reprend sa file en douceur.
+- 1066 `func _rejoin(c: TrafficCar, delta: float) -> void`
 
 ## scripts/traffic_car.gd (296 lignes)
 Voiture de la circulation : guidée sur sa file tant que tout va bien, objet physique dès qu'on la touche.
@@ -654,7 +660,7 @@ Le feu d'une voiture, du premier filet de fumée sous le capot à l'embrasement 
 - 438 `func _char(delta: float) -> void` : Le feu gagne la tôle de l'avant vers l'arrière ; les vitres puis les pneus éclatent l'un après l'autre.
 - 454 `func _pop(what: String, index: int) -> void`
 
-## scripts/car/car_model.gd (1169 lignes)
+## scripts/car/car_model.gd (1175 lignes)
 Apparence complète d'une voiture : panneaux, matières, optiques, ouvrants et chocs visibles. Sert à la fois aux voitures conduites, garées, exposées à l'atelier et aux épaves. Pièces extérieures : elles se froissent, rouillent et se salissent.
 - 81 `func setup(id: String, car_slots: Dictionary, appearance: Dictionary, dents := []) -> void`
 - 111 `func _notification(what: int) -> void`
@@ -665,68 +671,69 @@ Apparence complète d'une voiture : panneaux, matières, optiques, ouvrants et c
 - 162 `static func loose(source: Material) -> ShaderMaterial` : Matière d'une pièce seule : le même métal, le même verre, la même fonte que montée sur la voiture.
 - 186 `func _material(source: Material, outside: bool) -> Material`
 - 234 `func _prepare(node_name: String, node: MeshInstance3D) -> void`
-- 271 `func _silhouettes() -> void` : Remplace le modèle lointain par deux silhouettes légères, roues comprises.
-- 288 `func set_cockpit(on: bool) -> void` : Vue du conducteur : montants garnis de plastique, et le toit coupe la lumière des lampadaires.
-- 300 `func _look_inside() -> void` : Habitacle détaillé au volant ou portière ouverte, modèle simple le reste du temps.
-- 307 `func _plant() -> void` : Végétation : chargée seulement pour les voitures à l'abandon.
-- 335 `func growth(slot: String) -> float` : Végétation d'une pièce : celle de la caisse, ou celle que la pièce portait en étant démontée.
-- 343 `func burnt(slot: String) -> float` : Part brûlée d'une pièce, ou de la caisse avec son habitacle (« body ») : 0 intacte, 1 calcinée.
-- 349 `func set_burnt(much: float) -> void` : Le feu a gagné toute la voiture jusque-là. Une pièce remplacée plus tard repart propre.
-- 357 `func _show_burnt() -> void`
-- 369 `func _char_wheel(wheel: Node3D) -> void`
-- 375 `func blow(wind: Vector3, delta: float) -> void` : Vent de la route sur les herbes, dans le repère de la voiture ; à bonne allure les feuilles mortes s'envolent.
-- 387 `func lighten(share: float, bias: float, wheels := [], sealed := true) -> void` : Voiture secondaire : le modèle simplifié prend le relais plus tôt. wheels : roues qui ne sont pas accrochées au modèle ; sealed : rien ne s'y démonte, la structure cachée ne sert pas.
-- 404 `func _add_halos() -> void`
-- 440 `static func _halo_material() -> ShaderMaterial`
-- 448 `func _cast_shadow(source: MeshInstance3D) -> void` : L'ombre portée vient d'une seule coque simplifiée, un peu rentrée : cinquante fois moins de calcul.
-- 461 `func mat(material_name: String) -> ShaderMaterial`
-- 465 `func _set_all(parameter: String, value: Variant, names := []) -> void`
-- 473 `func cond(slot: String) -> float`
-- 478 `func has_part(slot: String) -> bool`
-- 482 `func refresh() -> void`
-- 488 `func refresh_look() -> void`
-- 533 `func refresh_glass() -> void` : Vitres : étoiles du pare-brise feuilleté, vitres trempées tombées en miettes.
-- 548 `func window_broken(id: int) -> bool`
-- 553 `func has_window(id: int) -> bool`
-- 557 `func break_window(id: int) -> void`
-- 561 `func set_window(id: int, broken_: float) -> void`
-- 571 `func window_of(slot: String) -> int` : Vitre portée par une pièce démontable : 0 s'il n'y en a pas.
-- 579 `func star_windshield(at: Vector3, radius: float) -> void` : Impact sur le pare-brise ; un choc voisin agrandit l'étoile existante.
-- 595 `func refresh_stickers() -> void` : Autocollants : dessinés une fois sur une image, qui sert ensuite de décor à la peinture.
-- 624 `func _wear(texture: Texture2D) -> void`
-- 629 `func refresh_parts() -> void`
-- 700 `func _overgrow(slot: String) -> void`
-- 709 `func _place_panels() -> void` : Un panneau abîmé ne tombe plus juste : pare-chocs qui pend, capot bâillant, porte affaissée.
-- 751 `func _own_interior() -> void` : Toit ou flanc enfoncé : le ciel de toit, les pare-soleil, la planche de bord et les sièges suivent la tôle. Leurs matières sont communes à toutes les voitures ; celle-ci reçoit donc les siennes.
-- 769 `func refresh_impacts() -> void`
-- 810 `func _crumpled(node: MeshInstance3D) -> bool` : Un choc peut-il déformer cette pièce ? L'habitacle ne bouge que si ses matières lui sont propres.
-- 828 `func crush_at(p: Vector3) -> Vector3` : Enfoncement ressenti en un point de la voiture : même calcul que dans car_deform.gdshaderinc.
-- 848 `func add_impact(at: Vector3, toward: Vector3, depth: float, radius: float, wide := 0.0) -> void` : Ajoute un choc visible (repère de la voiture). Deux chocs voisins s'additionnent. wide : demi-largeur de ce qu'on a touché (0 : un poteau, 0,7 : un mur).
-- 869 `func rattle(push: float, delta: float) -> void` : Pièces mal fixées qui battent en roulant. push : secousse latérale et longitudinale (m/s²).
-- 880 `func scratch(at: Vector3, radius: float, toward := Vector3.ZERO, much := 0.12, way := Vector3.BACK) -> void` : Tôle râpée : le bitume (en tonneau) ou un mur emporte la peinture dans le sens de la glissade. much : force du passage, de 0 à 1 ; way : vitesse dans le repère de la voiture.
-- 899 `static func _full(h: Array) -> Array` : Colonnes d'un choc : position, rayon, sens, profondeur, demi-largeur, tôle râpée, sens de la glissade. Les parties enregistrées avec une ancienne version en ont moins : on complète.
-- 907 `func set_signals(lights: bool, brake: bool, reverse: bool) -> void`
-- 916 `func lamp_works(slot: String) -> bool`
-- 920 `func _update_glow() -> void`
-- 949 `func _process(delta: float) -> void`
-- 967 `func _show_blink(on: bool) -> void`
-- 974 `func blink_lit() -> bool` : Le clignotant est-il allumé à cet instant ?
-- 978 `func open_amount(n: String) -> float`
-- 983 `func closer() -> CarDetail` : Modèles détaillés de cette voiture (moteur, habitacle).
-- 991 `func rest_of(part: String) -> Transform3D` : Place d'une pièce montée et fermée, dans le repère de la voiture.
-- 996 `func animate_cockpit(steer: float, kmh: float, rpm: float, delta: float) -> void` : Volant et aiguilles des compteurs.
-- 1009 `static func _rim_mesh(style: String) -> Mesh`
-- 1019 `func make_wheel(side: float, index := 0) -> Node3D` : Pneu et jante d'un côté (-1 gauche, 1 droite).
-- 1045 `func make_caliper(side: float) -> MeshInstance3D`
-- 1057 `func _paint_wheel(holder: Node3D) -> void`
-- 1098 `func wheel_positions() -> Array` : Position des quatre roues, dans l'ordre avant gauche, avant droite, arrière gauche, arrière droite.
-- 1106 `func tire_sag() -> float` : Affaissement des vieux pneus sous-gonflés, en mètres.
-- 1111 `func add_static_wheels(steer := 0.0) -> void` : Roues posées au sol, pour une voiture immobile.
-- 1123 `func turn_static_wheels(angle: float, steer: float) -> void` : Fait tourner et braquer ces roues-là, pour une voiture qu'un script déplace.
-- 1130 `func refresh_wheels(wheels: Array) -> void`
-- 1138 `static func random_plate() -> String` : Numéro inventé, au format actuel.
-- 1145 `func _build_plates(root: Node) -> void`
-- 1159 `func set_plate(text: String) -> void`
+- 271 `static func silhouettes() -> Dictionary` : Silhouettes de toutes les voitures : « id », « id_fond » (très loin) et « id_ombre ».
+- 281 `func _silhouettes() -> void` : Remplace le modèle lointain par deux silhouettes légères, roues comprises.
+- 294 `func set_cockpit(on: bool) -> void` : Vue du conducteur : montants garnis de plastique, et le toit coupe la lumière des lampadaires.
+- 306 `func _look_inside() -> void` : Habitacle détaillé au volant ou portière ouverte, modèle simple le reste du temps.
+- 313 `func _plant() -> void` : Végétation : chargée seulement pour les voitures à l'abandon.
+- 341 `func growth(slot: String) -> float` : Végétation d'une pièce : celle de la caisse, ou celle que la pièce portait en étant démontée.
+- 349 `func burnt(slot: String) -> float` : Part brûlée d'une pièce, ou de la caisse avec son habitacle (« body ») : 0 intacte, 1 calcinée.
+- 355 `func set_burnt(much: float) -> void` : Le feu a gagné toute la voiture jusque-là. Une pièce remplacée plus tard repart propre.
+- 363 `func _show_burnt() -> void`
+- 375 `func _char_wheel(wheel: Node3D) -> void`
+- 381 `func blow(wind: Vector3, delta: float) -> void` : Vent de la route sur les herbes, dans le repère de la voiture ; à bonne allure les feuilles mortes s'envolent.
+- 393 `func lighten(share: float, bias: float, wheels := [], sealed := true) -> void` : Voiture secondaire : le modèle simplifié prend le relais plus tôt. wheels : roues qui ne sont pas accrochées au modèle ; sealed : rien ne s'y démonte, la structure cachée ne sert pas.
+- 410 `func _add_halos() -> void`
+- 446 `static func _halo_material() -> ShaderMaterial`
+- 454 `func _cast_shadow(source: MeshInstance3D) -> void` : L'ombre portée vient d'une seule coque simplifiée, un peu rentrée : cinquante fois moins de calcul.
+- 467 `func mat(material_name: String) -> ShaderMaterial`
+- 471 `func _set_all(parameter: String, value: Variant, names := []) -> void`
+- 479 `func cond(slot: String) -> float`
+- 484 `func has_part(slot: String) -> bool`
+- 488 `func refresh() -> void`
+- 494 `func refresh_look() -> void`
+- 539 `func refresh_glass() -> void` : Vitres : étoiles du pare-brise feuilleté, vitres trempées tombées en miettes.
+- 554 `func window_broken(id: int) -> bool`
+- 559 `func has_window(id: int) -> bool`
+- 563 `func break_window(id: int) -> void`
+- 567 `func set_window(id: int, broken_: float) -> void`
+- 577 `func window_of(slot: String) -> int` : Vitre portée par une pièce démontable : 0 s'il n'y en a pas.
+- 585 `func star_windshield(at: Vector3, radius: float) -> void` : Impact sur le pare-brise ; un choc voisin agrandit l'étoile existante.
+- 601 `func refresh_stickers() -> void` : Autocollants : dessinés une fois sur une image, qui sert ensuite de décor à la peinture.
+- 630 `func _wear(texture: Texture2D) -> void`
+- 635 `func refresh_parts() -> void`
+- 706 `func _overgrow(slot: String) -> void`
+- 715 `func _place_panels() -> void` : Un panneau abîmé ne tombe plus juste : pare-chocs qui pend, capot bâillant, porte affaissée.
+- 757 `func _own_interior() -> void` : Toit ou flanc enfoncé : le ciel de toit, les pare-soleil, la planche de bord et les sièges suivent la tôle. Leurs matières sont communes à toutes les voitures ; celle-ci reçoit donc les siennes.
+- 775 `func refresh_impacts() -> void`
+- 816 `func _crumpled(node: MeshInstance3D) -> bool` : Un choc peut-il déformer cette pièce ? L'habitacle ne bouge que si ses matières lui sont propres.
+- 834 `func crush_at(p: Vector3) -> Vector3` : Enfoncement ressenti en un point de la voiture : même calcul que dans car_deform.gdshaderinc.
+- 854 `func add_impact(at: Vector3, toward: Vector3, depth: float, radius: float, wide := 0.0) -> void` : Ajoute un choc visible (repère de la voiture). Deux chocs voisins s'additionnent. wide : demi-largeur de ce qu'on a touché (0 : un poteau, 0,7 : un mur).
+- 875 `func rattle(push: float, delta: float) -> void` : Pièces mal fixées qui battent en roulant. push : secousse latérale et longitudinale (m/s²).
+- 886 `func scratch(at: Vector3, radius: float, toward := Vector3.ZERO, much := 0.12, way := Vector3.BACK) -> void` : Tôle râpée : le bitume (en tonneau) ou un mur emporte la peinture dans le sens de la glissade. much : force du passage, de 0 à 1 ; way : vitesse dans le repère de la voiture.
+- 905 `static func _full(h: Array) -> Array` : Colonnes d'un choc : position, rayon, sens, profondeur, demi-largeur, tôle râpée, sens de la glissade. Les parties enregistrées avec une ancienne version en ont moins : on complète.
+- 913 `func set_signals(lights: bool, brake: bool, reverse: bool) -> void`
+- 922 `func lamp_works(slot: String) -> bool`
+- 926 `func _update_glow() -> void`
+- 955 `func _process(delta: float) -> void`
+- 973 `func _show_blink(on: bool) -> void`
+- 980 `func blink_lit() -> bool` : Le clignotant est-il allumé à cet instant ?
+- 984 `func open_amount(n: String) -> float`
+- 989 `func closer() -> CarDetail` : Modèles détaillés de cette voiture (moteur, habitacle).
+- 997 `func rest_of(part: String) -> Transform3D` : Place d'une pièce montée et fermée, dans le repère de la voiture.
+- 1002 `func animate_cockpit(steer: float, kmh: float, rpm: float, delta: float) -> void` : Volant et aiguilles des compteurs.
+- 1015 `static func _rim_mesh(style: String) -> Mesh`
+- 1025 `func make_wheel(side: float, index := 0) -> Node3D` : Pneu et jante d'un côté (-1 gauche, 1 droite).
+- 1051 `func make_caliper(side: float) -> MeshInstance3D`
+- 1063 `func _paint_wheel(holder: Node3D) -> void`
+- 1104 `func wheel_positions() -> Array` : Position des quatre roues, dans l'ordre avant gauche, avant droite, arrière gauche, arrière droite.
+- 1112 `func tire_sag() -> float` : Affaissement des vieux pneus sous-gonflés, en mètres.
+- 1117 `func add_static_wheels(steer := 0.0) -> void` : Roues posées au sol, pour une voiture immobile.
+- 1129 `func turn_static_wheels(angle: float, steer: float) -> void` : Fait tourner et braquer ces roues-là, pour une voiture qu'un script déplace.
+- 1136 `func refresh_wheels(wheels: Array) -> void`
+- 1144 `static func random_plate() -> String` : Numéro inventé, au format actuel.
+- 1151 `func _build_plates(root: Node) -> void`
+- 1165 `func set_plate(text: String) -> void`
 
 ## scripts/car/cockpit.gd (282 lignes)
 Repères d'un modèle de voiture pour ceux qui s'y assoient : plancher, pédales, siège, volant, levier de vitesses, toit, portière. Mesurés une fois par modèle, par des rayons tirés dans ses propres maillages : l'habitacle peut être redessiné sans toucher aux personnages. Tout est dans le repère de la voiture (avant = -Z, conducteur à gauche).
@@ -1066,26 +1073,26 @@ Une porte qui s'ouvre : le couloir sombre, le battant, et l'habitant sur le seui
 - 10 `func open(job: Job, door: Dictionary, look: Dictionary) -> void` : door : une porte de Village.doors (place du seuil et orientation).
 - 29 `func shut() -> void`
 
-## scripts/jobs/drop_job.gd (206 lignes)
+## scripts/jobs/drop_job.gd (207 lignes)
 Livraisons en voiture : les pizzas de Lucien, qui refroidissent, et les colis urgents, qui n'aiment pas les chocs. Colis express : [nom, place, phrase]
-- 26 `static func lesson(id: String) -> Array`
-- 36 `static func hurdle(j: Jobs) -> String`
-- 40 `func begin() -> void`
-- 60 `func _pizza_doors() -> void` : Deux portes du village et deux voisins de l'impasse des Tilleuls.
-- 69 `func tick(delta: float) -> void`
-- 90 `func _next_stop(at: Vector3) -> Variant` : L'adresse toute proche où il reste à livrer, ou null.
-- 97 `func offer(at: Vector3) -> Array`
-- 106 `func _load_up() -> void`
-- 116 `func bumped() -> void`
-- 120 `func _deliver(s: Dictionary) -> void`
-- 151 `func tasks() -> Array`
-- 158 `func gauge() -> Array`
-- 166 `func goals() -> Array`
-- 176 `func _each() -> float`
-- 180 `func _count() -> int`
-- 184 `func due() -> int`
-- 188 `func doing() -> String`
-- 192 `func _finish() -> void`
+- 27 `static func lesson(id: String) -> Array`
+- 37 `static func hurdle(j: Jobs) -> String`
+- 41 `func begin() -> void`
+- 61 `func _pizza_doors() -> void` : Deux portes du village et deux voisins de l'impasse des Tilleuls.
+- 70 `func tick(delta: float) -> void`
+- 91 `func _next_stop(at: Vector3) -> Variant` : L'adresse toute proche où il reste à livrer, ou null.
+- 98 `func offer(at: Vector3) -> Array`
+- 107 `func _load_up() -> void`
+- 117 `func bumped() -> void`
+- 121 `func _deliver(s: Dictionary) -> void`
+- 152 `func tasks() -> Array`
+- 159 `func gauge() -> Array`
+- 167 `func goals() -> Array`
+- 177 `func _each() -> float`
+- 181 `func _count() -> int`
+- 185 `func due() -> int`
+- 189 `func doing() -> String`
+- 193 `func _finish() -> void`
 
 ## scripts/jobs/fix_job.gd (244 lignes)
 Dépannage au bord de la route : trouver l'automobiliste en panne, écouter ce qu'il raconte, sortir le bon matériel. panne : [objet, ce qu'il faut faire, durée, geste, ce que dit le conducteur]
@@ -1195,6 +1202,33 @@ L'écran du garage : une suite d'étapes, chacune avec son geste (clé, pont, pi
 - 997 `func _star_rank(i: int) -> int` : Ordre conseillé en étoile : 1, 3, 5, 2, 4 pour cinq vis ; en croix pour quatre.
 - 1001 `func _draw_align(on: Control) -> void`
 
+## scripts/jobs/glass_job.gd (239 lignes)
+Laveur de vitres à la tour Horizon : une nacelle pendue sous la terrasse, trois étages, quatre vitres par étage, et le vide dessous.
+- 25 `static func lesson(_id: String) -> Array`
+- 31 `static func hurdle(j: Jobs) -> String`
+- 36 `func begin() -> void`
+- 59 `func _height(f: int) -> float`
+- 63 `func _pane(f: int, z: float) -> void`
+- 83 `func _build() -> void` : Plancher, garde-corps, moteurs et câbles ; le côté de la façade reste ouvert.
+- 117 `func _climb() -> void`
+- 130 `func _hold_tool() -> void`
+- 134 `func _ready_for(i: int) -> bool`
+- 138 `func _floor_done() -> bool`
+- 142 `func offer(at: Vector3) -> Array`
+- 152 `func _go_down() -> void`
+- 158 `func tick(delta: float) -> void`
+- 176 `func working(i: int, _delta: float) -> void`
+- 180 `func completed(_i: int) -> void`
+- 187 `func refilled() -> void`
+- 194 `func all_done() -> void`
+- 200 `func _return() -> void` : Retour sur le trottoir, à côté de Yanis.
+- 211 `func _land() -> void`
+- 217 `func goals() -> Array`
+- 221 `func tasks() -> Array`
+- 228 `func verdict(q: float) -> String`
+- 232 `func doing() -> String`
+- 236 `func tidy() -> void`
+
 ## scripts/jobs/haul_job.gd (366 lignes)
 Porter des choses d'un endroit à un autre : déménagement, bois de chauffage, parpaings du chantier, étals du marché, poubelles à rouler. Ce qui est fragile n'aime ni la course ni les sauts. objet : [article et nom, poids de 0 à 1, fragile, bruit quand on le pose]
 - 27 `static func lesson(id: String) -> Array`
@@ -1282,32 +1316,32 @@ Un petit boulot en cours : base commune. Chaque boulot dit ce qu'on peut faire l
 - 174 `func person(title: String, look: Dictionary, at: Vector3, yaw: float) -> NPC` : Quelqu'un, avec son nom au-dessus de la tête.
 - 186 `func random_look() -> Dictionary` : Une apparence tirée du hasard du jour : le même client a toujours la même tête.
 
-## scripts/jobs/job_book.gd (193 lignes)
+## scripts/jobs/job_book.gd (196 lignes)
 Carnet des petits boulots : réputation chez chaque patron, travail du jour et depuis le début. Tout tient dans State.jobs, enregistré avec la partie ; un champ absent ou abîmé reprend sa valeur de départ. Les patrons. place : où les trouver ; open, close : horaires ; cut : remise la plus forte sur leurs pièces.
-- 66 `static func book() -> Dictionary`
-- 77 `static func _number(group: String, id: String) -> float`
-- 84 `static func rep(boss: String) -> float`
-- 88 `static func add_rep(boss: String, amount: float) -> void`
-- 93 `static func stars(boss: String) -> int` : De 0 à 5 étoiles.
-- 97 `static func stars_text(boss: String) -> String`
-- 103 `static func raise(boss: String) -> float` : Un patron content paie mieux : jusqu'à un quart de plus.
-- 108 `static func discount(boss: String) -> float` : Remise sur les pièces achetées à ce patron, de 0 à une dizaine de pour cent.
-- 112 `static func price(boss: String, full: int) -> int`
-- 117 `static func by_car(job: String) -> bool` : Ce travail se fait-il avec sa voiture ?
-- 123 `static func done(job: String) -> int`
-- 127 `static func today(job: String) -> int`
-- 131 `static func left(job: String) -> int`
-- 136 `static func take(job: String) -> void` : Une place prise pour la journée, qu'on finisse ou non : on ne recommence pas le même client sans fin.
-- 140 `static func note_done(job: String, quality: float, pay: int) -> void`
-- 148 `static func help(job: String) -> int` : Aide donnée : 2 la première fois (tout est expliqué), 1 les deux suivantes (rappels), 0 ensuite.
-- 154 `static func day() -> int`
-- 158 `static func next_day() -> void`
-- 165 `static func rush() -> String` : Le boulot qui paie moitié plus aujourd'hui.
-- 171 `static func is_open(boss: String, hour: float) -> bool`
-- 175 `static func hours_text(boss: String) -> String`
-- 179 `static func clock(hour: float) -> String`
-- 185 `static func dice(job: String, more := 0) -> RandomNumberGenerator` : Le hasard du jour : même journée, même client. On ne retire pas la carte en ressortant.
-- 191 `static func euros(v: float) -> String`
+- 69 `static func book() -> Dictionary`
+- 80 `static func _number(group: String, id: String) -> float`
+- 87 `static func rep(boss: String) -> float`
+- 91 `static func add_rep(boss: String, amount: float) -> void`
+- 96 `static func stars(boss: String) -> int` : De 0 à 5 étoiles.
+- 100 `static func stars_text(boss: String) -> String`
+- 106 `static func raise(boss: String) -> float` : Un patron content paie mieux : jusqu'à un quart de plus.
+- 111 `static func discount(boss: String) -> float` : Remise sur les pièces achetées à ce patron, de 0 à une dizaine de pour cent.
+- 115 `static func price(boss: String, full: int) -> int`
+- 120 `static func by_car(job: String) -> bool` : Ce travail se fait-il avec sa voiture ?
+- 126 `static func done(job: String) -> int`
+- 130 `static func today(job: String) -> int`
+- 134 `static func left(job: String) -> int`
+- 139 `static func take(job: String) -> void` : Une place prise pour la journée, qu'on finisse ou non : on ne recommence pas le même client sans fin.
+- 143 `static func note_done(job: String, quality: float, pay: int) -> void`
+- 151 `static func help(job: String) -> int` : Aide donnée : 2 la première fois (tout est expliqué), 1 les deux suivantes (rappels), 0 ensuite.
+- 157 `static func day() -> int`
+- 161 `static func next_day() -> void`
+- 168 `static func rush() -> String` : Le boulot qui paie moitié plus aujourd'hui.
+- 174 `static func is_open(boss: String, hour: float) -> bool`
+- 178 `static func hours_text(boss: String) -> String`
+- 182 `static func clock(hour: float) -> String`
+- 188 `static func dice(job: String, more := 0) -> RandomNumberGenerator` : Le hasard du jour : même journée, même client. On ne retire pas la carte en ressortant.
+- 194 `static func euros(v: float) -> String`
 
 ## scripts/jobs/job_nut.gd (102 lignes)
 Une vis que l'on tourne vraiment : elle cède d'un coup, se dévisse, se revisse à la main, puis se serre au couple. À gauche on dévisse, à droite on visse. Trop fort, elle casse ; pas assez, elle se desserrera.
@@ -1367,54 +1401,54 @@ Travail de près : la caméra tourne autour de l'ouvrage et un repère suit la s
 - 340 `static func words(on: Control, at: Vector2, text: String, px := 17, color := UIKit.TEXT) -> void`
 - 348 `static func bar(on: Control, box: Rect2, value: float, zone := Vector2.ZERO, color := UIKit.ORANGE) -> void` : Barre droite avec sa bonne zone.
 
-## scripts/jobs/job_yard.gd (185 lignes)
+## scripts/jobs/job_yard.gd (188 lignes)
 Le décor permanent des petits boulots du village et du Relais : les patrons à leur poste, les jardinières de la place, les bacs verts, et le chantier de Bernard dont le mur grandit à chaque journée de travail. patron : [place, cap, nom affiché]
-- 44 `func setup(owner_: Node) -> void`
-- 61 `func _process(delta: float) -> void` : Un patron n'est là qu'à ses heures, et seulement si l'on est assez près pour le voir.
-- 85 `func boss_near(at: Vector3) -> String` : Le patron devant lequel on est, ou "".
-- 92 `func greet(id: String) -> void`
-- 98 `func _flower_beds() -> void`
-- 107 `func _batch(what: String, count: int, middle: Vector3, far: float) -> MultiMesh` : Plusieurs fois le même objet, dessinés d'un seul coup.
-- 123 `func water(i: int, fresh: bool) -> void` : Une jardinière fleurie, ou desséchée en attendant qu'on l'arrose.
-- 137 `func _building_site() -> void`
-- 153 `static func brick(k: int) -> Transform3D` : Place du parpaing numéro k : trois côtés de la maison, rang par rang, en quinconce.
-- 161 `func bricks() -> int` : Parpaings déjà posés : ceux de Bernard, puis tous les tiens.
-- 165 `func add_brick() -> void`
-- 170 `func _show_brick(k: int) -> void`
-- 178 `func refresh() -> void` : Une autre partie, un autre mur.
-- 183 `func _wall_body() -> void`
+- 47 `func setup(owner_: Node) -> void`
+- 64 `func _process(delta: float) -> void` : Un patron n'est là qu'à ses heures, et seulement si l'on est assez près pour le voir.
+- 88 `func boss_near(at: Vector3) -> String` : Le patron devant lequel on est, ou "".
+- 95 `func greet(id: String) -> void`
+- 101 `func _flower_beds() -> void`
+- 110 `func _batch(what: String, count: int, middle: Vector3, far: float) -> MultiMesh` : Plusieurs fois le même objet, dessinés d'un seul coup.
+- 126 `func water(i: int, fresh: bool) -> void` : Une jardinière fleurie, ou desséchée en attendant qu'on l'arrose.
+- 140 `func _building_site() -> void`
+- 156 `static func brick(k: int) -> Transform3D` : Place du parpaing numéro k : trois côtés de la maison, rang par rang, en quinconce.
+- 164 `func bricks() -> int` : Parpaings déjà posés : ceux de Bernard, puis tous les tiens.
+- 168 `func add_brick() -> void`
+- 173 `func _show_brick(k: int) -> void`
+- 181 `func refresh() -> void` : Une autre partie, un autre mur.
+- 186 `func _wall_body() -> void`
 
-## scripts/jobs/jobs.gd (406 lignes)
+## scripts/jobs/jobs.gd (408 lignes)
 Les petits boulots : gagner de l'argent à pied ou avec sa voiture. Tableau d'annonces devant le garage, patrons à leur poste, un boulot à la fois, arrêt propre quand on s'éloigne ou qu'une épreuve commence.
-- 56 `func setup(owner_: Node) -> void`
-- 73 `func _boss_at(title: String, look: Dictionary, at: Vector3, yaw: float) -> NPC`
-- 83 `func hour() -> float`
-- 89 `func _process(delta: float) -> void`
-- 118 `func _day_check() -> void` : Minuit passé, ou une nuit sur le canapé de Marcel : une nouvelle journée, de nouveaux clients.
-- 130 `func free_spot(at: Vector3, radius: float) -> bool` : Place libre au sol : ni ma voiture, ni celle d'un ami ou d'un habitant.
-- 140 `func refusal(id: String) -> String` : Pourquoi on ne peut pas commencer ; vide si tout va bien.
-- 149 `func start(id: String) -> void`
-- 161 `func open_screen(s: JobScreen) -> void`
-- 169 `func _on_screen_closed(s: JobScreen) -> void` : L'écran s'est fermé sans que le travail soit fini : on s'arrête là.
-- 177 `func _screen_gone() -> void`
-- 182 `func finish(quality: float, lines: Array, remark: String) -> void` : Fin normale. lines : [ligne de paie, euros] ; remark : l'avis du patron.
-- 205 `func _result(job: Job, quality: float, lines: Array, total: int, remark: String, stars: int) -> Modal`
-- 228 `func stop(reason: String) -> void` : Arrêt en route. Ce qui est déjà gagné est payé, et rien ne reste coincé.
-- 247 `func _end() -> void`
-- 265 `func offer(at: Vector3) -> Array` : À pied : [texte, action] ou [].
-- 278 `func talk_to(who: String) -> void`
-- 286 `static func place_of(id: String) -> Vector3` : L'endroit où l'on prend ce travail ; pour la centrale, le téléphone suffit.
-- 290 `func talk() -> void`
-- 299 `func boss_page(m: Modal, boss: String, back: Callable) -> void` : Page « petits boulots » dans la fenêtre d'un patron déjà ouverte (Marcel, Gérard).
-- 306 `static func greeting(boss: String) -> String`
-- 312 `func work_menu(m: Modal, boss: String) -> void` : Les boulots d'un patron, dans sa fenêtre à lui ou dans une fenêtre déjà ouverte (Marcel, Gérard).
-- 329 `func brief(id: String) -> void` : La première fois, le patron explique tout ; ensuite on y va directement.
-- 342 `func open_board() -> void`
-- 357 `func _go_to(m: Modal, id: String) -> void`
-- 366 `func markers() -> Array`
-- 376 `func doing() -> String` : Ce que voient les amis au-dessus de ma tête.
-- 381 `func pose() -> String` : Mon geste et ce que je porte, pour les amis : « porter:cagette ».
-- 387 `static func show_on(body: Humanoid, text: String) -> void` : Le geste d'un ami au travail. Tout est contrôlé : rien d'inconnu n'est joué ni montré.
+- 58 `func setup(owner_: Node) -> void`
+- 75 `func _boss_at(title: String, look: Dictionary, at: Vector3, yaw: float) -> NPC`
+- 85 `func hour() -> float`
+- 91 `func _process(delta: float) -> void`
+- 120 `func _day_check() -> void` : Minuit passé, ou une nuit sur le canapé de Marcel : une nouvelle journée, de nouveaux clients.
+- 132 `func free_spot(at: Vector3, radius: float) -> bool` : Place libre au sol : ni ma voiture, ni celle d'un ami ou d'un habitant.
+- 142 `func refusal(id: String) -> String` : Pourquoi on ne peut pas commencer ; vide si tout va bien.
+- 151 `func start(id: String) -> void`
+- 163 `func open_screen(s: JobScreen) -> void`
+- 171 `func _on_screen_closed(s: JobScreen) -> void` : L'écran s'est fermé sans que le travail soit fini : on s'arrête là.
+- 179 `func _screen_gone() -> void`
+- 184 `func finish(quality: float, lines: Array, remark: String) -> void` : Fin normale. lines : [ligne de paie, euros] ; remark : l'avis du patron.
+- 207 `func _result(job: Job, quality: float, lines: Array, total: int, remark: String, stars: int) -> Modal`
+- 230 `func stop(reason: String) -> void` : Arrêt en route. Ce qui est déjà gagné est payé, et rien ne reste coincé.
+- 249 `func _end() -> void`
+- 267 `func offer(at: Vector3) -> Array` : À pied : [texte, action] ou [].
+- 280 `func talk_to(who: String) -> void`
+- 288 `static func place_of(id: String) -> Vector3` : L'endroit où l'on prend ce travail ; pour la centrale, le téléphone suffit.
+- 292 `func talk() -> void`
+- 301 `func boss_page(m: Modal, boss: String, back: Callable) -> void` : Page « petits boulots » dans la fenêtre d'un patron déjà ouverte (Marcel, Gérard).
+- 308 `static func greeting(boss: String) -> String`
+- 314 `func work_menu(m: Modal, boss: String) -> void` : Les boulots d'un patron, dans sa fenêtre à lui ou dans une fenêtre déjà ouverte (Marcel, Gérard).
+- 331 `func brief(id: String) -> void` : La première fois, le patron explique tout ; ensuite on y va directement.
+- 344 `func open_board() -> void`
+- 359 `func _go_to(m: Modal, id: String) -> void`
+- 368 `func markers() -> Array`
+- 378 `func doing() -> String` : Ce que voient les amis au-dessus de ma tête.
+- 383 `func pose() -> String` : Mon geste et ce que je porte, pour les amis : « porter:cagette ».
+- 389 `static func show_on(body: Humanoid, text: String) -> void` : Le geste d'un ami au travail. Tout est contrôlé : rien d'inconnu n'est joué ni montré.
 
 ## scripts/jobs/mow_job.gd (222 lignes)
 Tondre une pelouse : on pousse la tondeuse, l'herbe haute se couche derrière elle. Payé à la surface vraiment tondue.
@@ -1473,29 +1507,29 @@ Pompiste au Relais 107 : les clients arrivent, disent ce qu'ils veulent ; on cho
 - 333 `func tidy() -> void`
 - 338 `func _finish() -> void`
 
-## scripts/jobs/ride_job.gd (211 lignes)
+## scripts/jobs/ride_job.gd (214 lignes)
 Taxi : un client attend, on s'arrête devant lui, il monte à côté. Il paie la course au kilomètre, et il juge la conduite. Où les gens attendent et où ils vont : [nom, place au bord de la route].
-- 34 `static func lesson(_id: String) -> Array`
-- 41 `static func hurdle(j: Jobs) -> String`
-- 45 `func begin() -> void`
-- 62 `func _closest_of(list: Array, at: Vector3) -> int`
-- 70 `func _ride() -> Dictionary`
-- 74 `func _wait_there() -> void`
-- 82 `func _spot(i: int) -> Vector3`
-- 87 `func tick(delta: float) -> void`
-- 107 `func _climb_in() -> void`
-- 128 `func jolted() -> void`
-- 132 `func bumped() -> void`
-- 136 `func _complain(kind: String) -> void`
-- 142 `func _drop_off() -> void`
-- 164 `func _get_out() -> void`
-- 172 `func tasks() -> Array`
-- 182 `func gauge() -> Array`
-- 186 `func goals() -> Array`
-- 192 `func due() -> int`
-- 196 `func doing() -> String`
-- 200 `func tidy() -> void`
-- 207 `func _finish() -> void`
+- 37 `static func lesson(_id: String) -> Array`
+- 44 `static func hurdle(j: Jobs) -> String`
+- 48 `func begin() -> void`
+- 65 `func _closest_of(list: Array, at: Vector3) -> int`
+- 73 `func _ride() -> Dictionary`
+- 77 `func _wait_there() -> void`
+- 85 `func _spot(i: int) -> Vector3`
+- 90 `func tick(delta: float) -> void`
+- 110 `func _climb_in() -> void`
+- 131 `func jolted() -> void`
+- 135 `func bumped() -> void`
+- 139 `func _complain(kind: String) -> void`
+- 145 `func _drop_off() -> void`
+- 167 `func _get_out() -> void`
+- 175 `func tasks() -> Array`
+- 185 `func gauge() -> Array`
+- 189 `func goals() -> Array`
+- 195 `func due() -> int`
+- 199 `func doing() -> String`
+- 203 `func tidy() -> void`
+- 210 `func _finish() -> void`
 
 ## scripts/jobs/road_job.gd (84 lignes)
 Base des boulots en voiture : trajets, chocs, douceur de conduite et paiement au kilomètre. On travaille avec sa propre voiture : si elle tombe en panne, le boulot attend, l'heure tourne.
@@ -2140,33 +2174,33 @@ La partie entre amis : ouvrir ou rejoindre, dire ce que je fais, montrer ce que 
 - 590 `func _on_state(from: int, bytes: PackedByteArray) -> void`
 - 607 `func _on_message(from: int, kind: String, data: Variant) -> void`
 
-## scripts/net/remote_player.gd (344 lignes)
+## scripts/net/remote_player.gd (345 lignes)
 Un ami dans la partie : sa voiture, lui-même au volant ou à pied, et son nom au-dessus de lui. Une couleur par joueur, loin de l'orangé qui veut dire « toi » dans le jeu.
-- 43 `func setup(owner: Online, number: int, card: Dictionary) -> void`
-- 51 `func rename(card: Dictionary) -> void`
-- 56 `func place() -> Vector3` : Où il se trouve, en voiture ou à pied.
-- 62 `func here() -> bool`
-- 66 `func speed() -> float`
-- 73 `func describe(d: Dictionary) -> void` : Sa voiture : modèle, pièces, peinture, bosses. Seules les parties qui ont changé arrivent.
-- 95 `func _build(model: String, d: Dictionary) -> void`
-- 116 `func dress(d: Dictionary) -> void`
-- 131 `func _seat() -> void` : Assoit son personnage au volant de sa voiture.
-- 146 `func _begin_entry(getting_in: bool) -> void` : Il monte ou descend : son conducteur fait les gestes, ses portières suivent les siennes.
-- 158 `func hear_car(bytes: PackedByteArray) -> void`
-- 178 `func _make_room() -> void` : Sa voiture vient d'apparaître, peut-être là où est garée la mienne.
-- 185 `static func write_walk(at: float, where: Vector3, heading: float, pace: float, act := 0) -> PackedByteArray`
-- 198 `func hear_walk(b: PackedByteArray) -> void`
-- 214 `func hit(d: Variant) -> void`
-- 221 `func open_doors(d: Variant) -> void`
-- 229 `func wave() -> void`
-- 236 `func _physics_process(_delta: float) -> void`
-- 254 `func _overlaps(mine: GameCar, margin: float) -> bool`
-- 267 `func _process(delta: float) -> void`
-- 279 `func _walk(delta: float) -> void` : À pied : entre deux positions reçues, un peu en retard pour toujours savoir où il va.
-- 323 `func shown() -> bool`
-- 328 `func top() -> Vector3` : Juste au-dessus de sa tête ou de son toit.
-- 335 `func note() -> String` : Ce qu'il vient de dire, ou ce qu'il fait quand il ne tient ni le volant ni ses jambes.
-- 341 `func say(text: String) -> void`
+- 44 `func setup(owner: Online, number: int, card: Dictionary) -> void`
+- 52 `func rename(card: Dictionary) -> void`
+- 57 `func place() -> Vector3` : Où il se trouve, en voiture ou à pied.
+- 63 `func here() -> bool`
+- 67 `func speed() -> float`
+- 74 `func describe(d: Dictionary) -> void` : Sa voiture : modèle, pièces, peinture, bosses. Seules les parties qui ont changé arrivent.
+- 96 `func _build(model: String, d: Dictionary) -> void`
+- 117 `func dress(d: Dictionary) -> void`
+- 132 `func _seat() -> void` : Assoit son personnage au volant de sa voiture.
+- 147 `func _begin_entry(getting_in: bool) -> void` : Il monte ou descend : son conducteur fait les gestes, ses portières suivent les siennes.
+- 159 `func hear_car(bytes: PackedByteArray) -> void`
+- 179 `func _make_room() -> void` : Sa voiture vient d'apparaître, peut-être là où est garée la mienne.
+- 186 `static func write_walk(at: float, where: Vector3, heading: float, pace: float, act := 0) -> PackedByteArray`
+- 199 `func hear_walk(b: PackedByteArray) -> void`
+- 215 `func hit(d: Variant) -> void`
+- 222 `func open_doors(d: Variant) -> void`
+- 230 `func wave() -> void`
+- 237 `func _physics_process(_delta: float) -> void`
+- 255 `func _overlaps(mine: GameCar, margin: float) -> bool`
+- 268 `func _process(delta: float) -> void`
+- 280 `func _walk(delta: float) -> void` : À pied : entre deux positions reçues, un peu en retard pour toujours savoir où il va.
+- 324 `func shown() -> bool`
+- 329 `func top() -> Vector3` : Juste au-dessus de sa tête ou de son toit.
+- 336 `func note() -> String` : Ce qu'il vient de dire, ou ce qu'il fait quand il ne tient ni le volant ni ses jambes.
+- 342 `func say(text: String) -> void`
 
 ## scripts/net/rendezvous.gd (597 lignes)
 Fait se rencontrer deux box Internet grâce au code de la partie. Le jeu, lui, circule ensuite en direct entre joueurs. 1. Chacun demande à un service public (STUN) sous quelle adresse Internet sa box le montre. 2. L'hôte demande aussi à sa box d'ouvrir un port le temps de la partie (UPnP), si elle l'accepte. 3. Les adresses, chiffrées avec le code, sont déposées sur un service de messages gratuit (ntfy.sh) : sans le code, elles sont illisibles, et il les oublie au bout de quelques heures. 4. Les deux côtés s'appellent en même temps : chaque box croit alors que c'est elle qui a téléphoné.
@@ -2298,47 +2332,47 @@ Mèches de cheveux, barbe, sourcils et cils : de fins rubans plantés dans la pe
 - 61 `static func plant(skeleton: Skeleton3D, gender: String, style: String, brows: int, beard: int, hair: Material, face: Material) -> void` : Plante les mèches sur un personnage. « style » : nom de la coiffure (vide : crâne rasé).
 - 79 `static func set_ranges(skeleton: Skeleton3D, level: int, zoom := 1.0) -> void` : Règle les distances. « zoom » : combien de fois plus loin on garde les détails (gros plans au téléobjectif).
 
-## scripts/people/humanoid.gd (767 lignes)
+## scripts/people/humanoid.gd (769 lignes)
 Personnage réaliste (MakeHuman), animé par des mouvements captés sur de vraies personnes (base Carnegie Mellon). Il regarde vers -Z. Fabriqué par outils/make_people.py.
-- 190 `static func known(who: String) -> Dictionary` : Apparence d'une personne connue, en gros plan possible.
-- 195 `static func random_look() -> Dictionary`
-- 212 `static func random_shapes(spread: float, age := 0.0) -> Dictionary` : Visage et silhouette au hasard : la plupart des gens sont proches de la moyenne.
-- 222 `static func anim_speed(gender: String, clip: String) -> float`
-- 232 `static func _texture(name: String) -> Texture2D`
-- 236 `static func _base(albedo: String, rough: float, tint := Color.WHITE) -> StandardMaterial3D`
-- 246 `static func _cutout(m: StandardMaterial3D, soft: bool) -> void`
-- 255 `static func _shader(name: String, textures: Dictionary, values: Dictionary) -> ShaderMaterial`
-- 267 `static func _density(gender: String, outfit: String, low: bool) -> float` : Mètres de tissu par unité de texture, mesurés à la fabrication.
-- 276 `static func _material(role: String, gender: String, look: Dictionary, outfit: String) -> Material`
-- 390 `static func _leather(colour: Color) -> Color` : Le cuir se teint plus sourd qu'un tissu : noir, brun, bordeaux, camel…
-- 395 `static func racer(look: Dictionary, colour := -1, raised := false) -> Dictionary` : Habille quelqu'un en pilote : combinaison à sa couleur (TOPS), casque intégral, visière fermée ou relevée.
-- 403 `static func age_of(look: Dictionary) -> float`
-- 408 `static func _stubble(gender: String, look: Dictionary) -> String` : Poils dessinés sur la peau : barbe, ou cheveux très courts sous une casquette ou un crâne rasé.
-- 417 `func build(look: Dictionary) -> void`
-- 504 `func reshape(look: Dictionary) -> void` : Applique les curseurs du visage et du corps, sans rien reconstruire.
-- 525 `func _ready() -> void`
-- 530 `func set_quality(level: int) -> void` : Finesse des cheveux, du visage et du corps selon la qualité choisie.
-- 539 `func close_up(zoom := 3.0) -> void` : Gros plan (éditeur de personnage, cinématique) : les détails restent, même vus de loin au téléobjectif.
-- 545 `func expression(nom: String, seconds := 2.5) -> void` : Une expression passe sur le visage : « concentre », « etonne », « content » ou « inquiet » (voir FaceLife.FEELINGS).
-- 553 `func _process(delta: float) -> void` : Clignements, lèvres qui bougent en parlant, sourire. Seulement de près : au-delà on ne le voit pas.
-- 589 `func drive(model: CarModel, car: GameCar = null) -> void` : Assis au volant de cette voiture, dont il est l'enfant : pieds aux pédales, mains sur le volant, tête sous le toit. Avec « car », il suit la conduite image par image ; sinon la pose est calculée une fois et ne coûte plus rien.
-- 609 `func eye_position() -> Vector3` : Position des yeux (repère du personnage).
-- 616 `func posture() -> Posture`
-- 621 `func fit_shoes() -> void` : Mesure la chaussure portée avec les formes de ce corps-là : les pieds se posent exactement dessus.
-- 628 `func skeleton() -> Skeleton3D`
-- 632 `func gender() -> String`
-- 637 `func resize(size: float) -> void` : Échelle du corps, sans toucher au personnage lui-même.
-- 644 `func eye_height() -> float` : Hauteur des yeux debout, selon le sexe et la taille.
-- 648 `func wave() -> void`
-- 657 `func talk(seconds: float) -> void`
-- 668 `func gesture(kind: String, seconds := 0.0) -> void` : Geste de travail, joué jusqu'à stop_gesture() ou pendant « seconds » : « porter » (un objet dans les bras, en marchant aussi), « accroupi » (à genoux devant une roue), « penche » (les mains dans un moteur), « frotter » (éponge ou chiffon), « ramasser » (une fois, au sol), « pousser » (une voiture, un chariot), « arroser » (jet ou extincteur).
-- 677 `func stop_gesture() -> void`
-- 685 `func _show_phone(on: bool) -> void` : Le téléphone, dans la main droite, l'écran vers le visage.
-- 705 `func animate(speed: float, delta: float) -> void`
-- 736 `func leading_foot() -> int` : Pied qui passe devant en ce moment, pour partir du bon pied dans un saut.
-- 743 `func land_on(foot: int) -> void` : Reprend la course juste après la pose de ce pied.
-- 748 `func look_toward(world_point: Vector3, delta: float) -> void`
-- 762 `func stand_still() -> void` : Pose calme et droite, pour l'éditeur de personnage.
+- 192 `static func known(who: String) -> Dictionary` : Apparence d'une personne connue, en gros plan possible.
+- 197 `static func random_look() -> Dictionary`
+- 214 `static func random_shapes(spread: float, age := 0.0) -> Dictionary` : Visage et silhouette au hasard : la plupart des gens sont proches de la moyenne.
+- 224 `static func anim_speed(gender: String, clip: String) -> float`
+- 234 `static func _texture(name: String) -> Texture2D`
+- 238 `static func _base(albedo: String, rough: float, tint := Color.WHITE) -> StandardMaterial3D`
+- 248 `static func _cutout(m: StandardMaterial3D, soft: bool) -> void`
+- 257 `static func _shader(name: String, textures: Dictionary, values: Dictionary) -> ShaderMaterial`
+- 269 `static func _density(gender: String, outfit: String, low: bool) -> float` : Mètres de tissu par unité de texture, mesurés à la fabrication.
+- 278 `static func _material(role: String, gender: String, look: Dictionary, outfit: String) -> Material`
+- 392 `static func _leather(colour: Color) -> Color` : Le cuir se teint plus sourd qu'un tissu : noir, brun, bordeaux, camel…
+- 397 `static func racer(look: Dictionary, colour := -1, raised := false) -> Dictionary` : Habille quelqu'un en pilote : combinaison à sa couleur (TOPS), casque intégral, visière fermée ou relevée.
+- 405 `static func age_of(look: Dictionary) -> float`
+- 410 `static func _stubble(gender: String, look: Dictionary) -> String` : Poils dessinés sur la peau : barbe, ou cheveux très courts sous une casquette ou un crâne rasé.
+- 419 `func build(look: Dictionary) -> void`
+- 506 `func reshape(look: Dictionary) -> void` : Applique les curseurs du visage et du corps, sans rien reconstruire.
+- 527 `func _ready() -> void`
+- 532 `func set_quality(level: int) -> void` : Finesse des cheveux, du visage et du corps selon la qualité choisie.
+- 541 `func close_up(zoom := 3.0) -> void` : Gros plan (éditeur de personnage, cinématique) : les détails restent, même vus de loin au téléobjectif.
+- 547 `func expression(nom: String, seconds := 2.5) -> void` : Une expression passe sur le visage : « concentre », « etonne », « content » ou « inquiet » (voir FaceLife.FEELINGS).
+- 555 `func _process(delta: float) -> void` : Clignements, lèvres qui bougent en parlant, sourire. Seulement de près : au-delà on ne le voit pas.
+- 591 `func drive(model: CarModel, car: GameCar = null) -> void` : Assis au volant de cette voiture, dont il est l'enfant : pieds aux pédales, mains sur le volant, tête sous le toit. Avec « car », il suit la conduite image par image ; sinon la pose est calculée une fois et ne coûte plus rien.
+- 611 `func eye_position() -> Vector3` : Position des yeux (repère du personnage).
+- 618 `func posture() -> Posture`
+- 623 `func fit_shoes() -> void` : Mesure la chaussure portée avec les formes de ce corps-là : les pieds se posent exactement dessus.
+- 630 `func skeleton() -> Skeleton3D`
+- 634 `func gender() -> String`
+- 639 `func resize(size: float) -> void` : Échelle du corps, sans toucher au personnage lui-même.
+- 646 `func eye_height() -> float` : Hauteur des yeux debout, selon le sexe et la taille.
+- 650 `func wave() -> void`
+- 659 `func talk(seconds: float) -> void`
+- 670 `func gesture(kind: String, seconds := 0.0) -> void` : Geste de travail, joué jusqu'à stop_gesture() ou pendant « seconds » : « porter » (un objet dans les bras, en marchant aussi), « accroupi » (à genoux devant une roue), « penche » (les mains dans un moteur), « frotter » (éponge ou chiffon), « ramasser » (une fois, au sol), « pousser » (une voiture, un chariot), « arroser » (jet ou extincteur).
+- 679 `func stop_gesture() -> void`
+- 687 `func _show_phone(on: bool) -> void` : Le téléphone, dans la main droite, l'écran vers le visage.
+- 707 `func animate(speed: float, delta: float) -> void`
+- 738 `func leading_foot() -> int` : Pied qui passe devant en ce moment, pour partir du bon pied dans un saut.
+- 745 `func land_on(foot: int) -> void` : Reprend la course juste après la pose de ce pied.
+- 750 `func look_toward(world_point: Vector3, delta: float) -> void`
+- 764 `func stand_still() -> void` : Pose calme et droite, pour l'éditeur de personnage.
 
 ## scripts/people/motion.gd (146 lignes)
 Mouvement réglé à la main : chaque partie du corps passe par des positions à des instants donnés, reliées en douceur. Une partie absente reste à l'animation captée. Joué par-dessus elle, à travers Posture.  Parties : « bassin » [x, y, z, penché en avant, tourné à gauche, penché à gauche], « dos » [penché, tourné, penché de côté], « tete » [baissée, tournée à gauche], « pied_g » et « pied_d » [x, y, z, pointe levée, pointe à gauche] (semelle sous la cheville), « main_g » et « main_d » [x, y, z, doigts levés, doigts vers la gauche, paume tournée], « genou_g », « coude_g »… [x, y, z] : point vers lequel plie l'articulation, « prise_g » et « prise_d » [doigts fermés]. Avant = -Z, gauche = -X. Mètres pour un homme de taille moyenne (« unit » met à l'échelle), angles en radians.
@@ -2367,16 +2401,16 @@ Mouvements réglés à la main (voir Motion) : saut, réception, franchissement 
 - 178 `static func gesture(kind: String) -> Array` : [mouvement, en boucle ?, tenir la dernière position ?]
 - 184 `static func _gesture(kind: String) -> Array`
 
-## scripts/people/npc.gd (160 lignes)
+## scripts/people/npc.gd (166 lignes)
 PNJ : passant qui se promène (avec pauses et réflexes) ou personnage à son poste.
-- 25 `func setup(look: Dictionary, title := "") -> void`
-- 45 `func start_at(i: int) -> void`
-- 50 `func pause_for(seconds: float) -> void`
-- 55 `func converse(seconds: float) -> void` : Répond quand on lui parle : se tourne vers le joueur et fait des gestes.
-- 61 `func _end_chat() -> void`
-- 68 `func _meet() -> void` : Deux passants qui se croisent s'arrêtent parfois pour discuter.
-- 85 `func _danger() -> Node3D`
-- 98 `func _process(delta: float) -> void`
+- 27 `func setup(look: Dictionary, title := "") -> void`
+- 47 `func start_at(i: int) -> void`
+- 52 `func pause_for(seconds: float) -> void`
+- 57 `func converse(seconds: float) -> void` : Répond quand on lui parle : se tourne vers le joueur et fait des gestes.
+- 63 `func _end_chat() -> void`
+- 70 `func _meet() -> void` : Deux passants qui se croisent s'arrêtent parfois pour discuter.
+- 87 `func _danger() -> Node3D`
+- 100 `func _process(delta: float) -> void`
 
 ## scripts/people/player_avatar.gd (363 lignes)
 Le joueur à pied : marche, course, saut, franchissement d'un obstacle en s'aidant des mains. Un script peut aussi le conduire (go_to, go_along, jump) : montée en voiture, scène de film, fuite.
@@ -2611,14 +2645,16 @@ Boîte aux lettres chiffrée sur le service de messages : un lieu, une clé et u
 - 40 `func seal(d: Dictionary) -> String`
 - 54 `func open(text: String) -> Dictionary` : Vide si la lettre est abîmée, ou écrite par quelqu'un qui n'a pas le secret.
 
-## scripts/phone/taxi.gd (87 lignes)
+## scripts/phone/taxi.gd (99 lignes)
 Le taxi appelé du téléphone : quand on est à pied, il dépose devant les lieux utiles contre quelques euros. Où il dépose : [nom, place, cap].
-- 22 `func setup(owner_: Node) -> void`
-- 33 `func stops() -> Array`
-- 41 `func fare(to: Vector3) -> int`
-- 45 `func _km(to: Vector3) -> float`
-- 51 `func refusal() -> String` : Pourquoi il ne vient pas ; vide si tout va bien.
-- 63 `func ride(stop: Array) -> void`
+- 25 `func setup(owner_: Node) -> void`
+- 36 `func stops() -> Array`
+- 44 `func fare(to: Vector3) -> int`
+- 48 `func _km(to: Vector3) -> float`
+- 54 `func refusal() -> String` : Pourquoi il ne vient pas ; vide si tout va bien.
+- 67 `func darken() -> void` : Le noir entre deux endroits ; l'ascenseur de la tour Horizon s'en sert aussi.
+- 72 `func lighten() -> void`
+- 77 `func ride(stop: Array) -> void`
 
 ## scripts/platform/clavier_ecran.gd (136 lignes)
 Clavier affiché par le jeu quand on joue à la manette : nom du joueur, code des amis, messages, texte des autocollants. La croix choisit une lettre, le bouton du bas la tape ; les boutons de tranche effacent et mettent une espace.
@@ -2728,21 +2764,21 @@ Adapte les écrans du jeu à un doigt, à un petit écran ou à une télévision
 - 199 `static func first_button(root: Node) -> Control` : Le premier bouton utilisable de l'écran posé devant les autres.
 - 213 `static func _layer_of(on: Node) -> int`
 
-## scripts/platform/succes.gd (205 lignes)
+## scripts/platform/succes.gd (208 lignes)
 Les succès du jeu, comptés ici même : ils marchent sans Internet et sans compte. Quand la machine a les siens (Steam, Game Center, consoles), chaque succès gagné lui est transmis avec le même identifiant. identifiant -> [titre, ce qu'il faut faire, compteur suivi, but]
-- 53 `func _ready() -> void`
-- 57 `func load_file() -> void`
-- 69 `func save_file() -> void`
-- 79 `func add(key: String, amount := 1.0) -> void` : Ajoute à un compteur (pièces montées, kilomètres…).
-- 84 `func value_of(id: String) -> int`
-- 89 `func follow(what: Node) -> void` : Une partie commence. Les succès gagnés avant que la machine ait un compte lui sont transmis maintenant.
-- 98 `func _process(delta: float) -> void` : Un regard par seconde suffit : rien n'est calculé à chaque image.
-- 107 `func look() -> void`
-- 113 `func look_without_game() -> void` : Compare les compteurs aux buts.
-- 124 `func _drive() -> void` : Kilomètres : au total, de nuit, sous la pluie, et sans faute.
-- 140 `func _values() -> Dictionary`
-- 175 `func win(id: String) -> void`
-- 189 `func page(m: Modal, back: Callable) -> void` : Page des succès, dans le menu pause.
+- 55 `func _ready() -> void`
+- 59 `func load_file() -> void`
+- 71 `func save_file() -> void`
+- 81 `func add(key: String, amount := 1.0) -> void` : Ajoute à un compteur (pièces montées, kilomètres…).
+- 86 `func value_of(id: String) -> int`
+- 91 `func follow(what: Node) -> void` : Une partie commence. Les succès gagnés avant que la machine ait un compte lui sont transmis maintenant.
+- 100 `func _process(delta: float) -> void` : Un regard par seconde suffit : rien n'est calculé à chaque image.
+- 109 `func look() -> void`
+- 115 `func look_without_game() -> void` : Compare les compteurs aux buts.
+- 126 `func _drive() -> void` : Kilomètres : au total, de nuit, sous la pluie, et sans faute.
+- 142 `func _values() -> Dictionary`
+- 178 `func win(id: String) -> void`
+- 192 `func page(m: Modal, back: Callable) -> void` : Page des succès, dans le menu pause.
 
 ## scripts/platform/profils/android.gd (15 lignes)
 Téléphone Android. Les écrans changent d'une marque à l'autre : la vraie zone libre est lue sur l'appareil.
@@ -3042,7 +3078,7 @@ Messages entre amis : une ligne à écrire, six phrases toutes prêtes, et les d
 - 113 `func add(title: String, color: Color, text: String) -> void`
 - 134 `func _process(delta: float) -> void`
 
-## scripts/ui/contest_menu.gd (123 lignes)
+## scripts/ui/contest_menu.gd (124 lignes)
 Proposer une épreuve à ses amis : laquelle, avec quelle mise, puis qui vient.
 - 11 `func _init(what: Contest, event_id := "", like := {}) -> void`
 - 24 `func _exit_tree() -> void`
@@ -3051,10 +3087,10 @@ Proposer une épreuve à ses amis : laquelle, avec quelle mise, puis qui vient.
 - 50 `func _choice() -> void`
 - 56 `func _pick(id: String) -> void`
 - 61 `func _settings() -> void`
-- 88 `func _next_stake() -> void`
-- 94 `func _flip(key: String) -> void`
-- 99 `func _waiting() -> void`
-- 120 `func _process(_delta: float) -> void`
+- 89 `func _next_stake() -> void`
+- 95 `func _flip(key: String) -> void`
+- 100 `func _waiting() -> void`
+- 121 `func _process(_delta: float) -> void`
 
 ## scripts/ui/contest_results.gd (81 lignes)
 Résultat d'une épreuve entre amis. Le classement se met à jour tant que d'autres courent.
@@ -3453,6 +3489,127 @@ Atelier en 3D : on tourne autour de la voiture, on choisit une pièce, on dévis
 - 1447 `func _serve(id: String) -> void`
 - 1515 `func _fix_panel(slot: String) -> void`
 
+## scripts/world/city.gd (603 lignes)
+Grandval, la grande ville : rues, trottoirs, feux, arbres, place et parc. Les immeubles sont dans city_block.gd, le plan (rues, îlots, feux) dans city_plan.gd. Tout est posé à l'altitude Plan.Y : ici, y = 0 est la chaussée. Portes de la ville, côté extérieur du boulevard : le trottoir s'y ouvre.
+- 36 `func build(w: World) -> void`
+- 72 `func _materials() -> void`
+- 95 `func _glowing(tone: Color) -> StandardMaterial3D`
+- 106 `func set_night(on: float, dark: float, hour: float) -> void` : Fenêtres, enseignes, couronnes et balises, selon la nuit (0 à 1) et l'heure.
+- 116 `func _process(delta: float) -> void`
+- 123 `func solid(center: Vector3, size: Vector3, yaw := 0.0) -> void` : Boîte de collision ; center dans le repère de la ville.
+- 135 `func _outer() -> Rect2`
+- 141 `func _ground() -> void` : Collisions : une dalle pour les rues, un plateau par îlot avec un bord en pente douce que les roues montent.
+- 163 `func _plateau(tris: PackedVector3Array, b: Rect2) -> void`
+- 176 `func _streets() -> void` : Toutes les chaussées en un maillage : un ruban entre deux carrefours, une simple dalle dans les carrefours.
+- 197 `func _strip(a: Array, from: Vector2, to: Vector2, h: float) -> void`
+- 216 `func _slab(a: Array, r: Rect2, y: float) -> void`
+- 226 `func _pavement(c: int, r: int) -> void`
+- 244 `func _outside() -> void` : Le bord extérieur du boulevard : trottoir, puis une rangée d'arbres et une haie qui cachent la fin de la ville.
+- 276 `func _tree(x: float, z: float, size: float, y := 0.0) -> void`
+- 282 `func _crossings() -> void`
+- 310 `func _arrives(i: int, j: int, way: Vector3) -> bool` : Y a-t-il une rue qui débouche dans ce carrefour en roulant dans ce sens ?
+- 320 `func _quad_on_road(o: Vector3, a: Vector3, b: Vector3) -> void`
+- 328 `func _zebra(m: Vector3, way: Vector3, right: Vector3, wide: float) -> void`
+- 335 `func _signal(lamps: SurfaceTool, at: Vector3, way: Vector3, right: Vector3, i: int, j: int, north: bool) -> void` : Poteau, caisson et ses trois lampes, tourné vers ceux qui arrivent ; un petit rappel à hauteur d'yeux.
+- 355 `func _lamp_disc(st: SurfaceTool, m: Vector3, right: Vector3, radius: float, tone: Color) -> void`
+- 370 `func _along(step: float, clear: float, place: Callable) -> void` : Appelle place(point au bord du trottoir, vers l'îlot, sens de la rue) tous les « step » mètres, entre les carrefours.
+- 383 `func _lamp_posts() -> void`
+- 389 `func _lamp_post(at: Vector3, out: Vector3) -> void` : Mât de rue : une crosse au-dessus de la chaussée et une lanterne plate.
+- 402 `func _avenue_trees() -> void` : Platanes des deux grandes avenues, chacun dans sa grille ; bancs entre les arbres.
+- 423 `func shop_row(block: Node3D, o: Vector3, right: Vector3, out: Vector3, w: float, base: float, bay: float, id: int) -> void` : Enseignes des boutiques d'une façade ancienne : mêmes boutiques, mêmes métiers que dans city_facade.gdshader.
+- 443 `func _sign_quad(st: SurfaceTool, m: Vector3, right: Vector3, half: float, cell: Vector2) -> void`
+- 455 `func _awning(block: Node3D, m: Vector3, right: Vector3, out: Vector3, half: float) -> void` : Store de toile déplié au-dessus de la vitrine.
+- 466 `func _finish_names(block: Node3D) -> void`
+- 478 `func tower_sign(block: Node3D, text: String, at: Vector3, yaw: float, tall: float) -> void` : Grandes lettres au sommet d'une tour.
+- 494 `func _lawn(r: Rect2, y: float) -> void`
+- 499 `func garden(r: Rect2) -> void` : Pelouse, bordure et quelques arbres entre deux immeubles.
+- 507 `func _square(p: Rect2) -> void` : Place de la République : fontaine, platanes, bancs, et la voiture dressée que la ville a offerte à ses mécaniciens.
+- 528 `func _statue(foot: Vector3) -> void`
+- 542 `func _park(p: Rect2) -> void` : Parc Pasteur : pelouses, allées de gravier, bassin.
+- 567 `func _car_park(p: Rect2) -> void` : Parking Gambetta : une nappe d'enrobé, des places en épi, le point de rendez-vous des coureurs de nuit.
+- 591 `func _probes() -> void` : Reflets du décor sur les carrosseries, au cœur de la ville.
+
+## scripts/world/city_block.gd (435 lignes)
+Un îlot de Grandval : ses immeubles, leurs toits, leurs balcons et leurs enseignes. Les murs tiennent en un maillage, les volumes de pierre et de zinc en un autre, et les petits détails ne s'affichent que de près.
+- 27 `func setup(owner_: Node3D, column: int, row: int) -> void`
+- 53 `func _finish() -> void`
+- 65 `func _mount(mesh: ArrayMesh, mat: Material, far: float) -> MeshInstance3D`
+- 76 `func _pick(list: Array) -> Variant`
+- 80 `func _next() -> int`
+- 85 `func _look(style: int, bay: float, floor_: float, base: float, tint: Color) -> Dictionary`
+- 92 `func _old_block(p: Rect2, skip := "") -> void` : Immeubles serrés tout autour d'une cour. skip : côtés laissés libres (« n », « s », « e », « o »).
+- 112 `func _row(o: Vector3, right: Vector3, length: float, deep: float, ends: bool) -> void` : Une rangée d'immeubles, de gauche à droite vue de la rue. ends : ses deux bouts donnent aussi sur une rue.
+- 123 `func _old_house(o: Vector3, right: Vector3, w: float, deep: float, left_street: bool, right_street: bool) -> void`
+- 173 `func _roof(o: Vector3, right: Vector3, out: Vector3, w: float, deep: float, brick: bool) -> void` : Comble brisé : une pente raide d'ardoise ou de zinc percée de lucarnes, puis un toit presque plat et des cheminées.
+- 219 `func _balcony(o: Vector3, right: Vector3, out: Vector3, x0: float, x1: float, tint: Color) -> void` : Balcon filant : dalle de pierre et garde-corps de fer.
+- 234 `func _guard(o: Vector3, a: Vector3, tall: float) -> void` : Garde-corps : un panneau dont city_rail.gdshader découpe les barreaux.
+- 245 `func _court(area: Rect2) -> void`
+- 255 `func _volume(points: PackedVector2Array, low: float, high: float, look: Dictionary, solid := true, busy := true) -> void` : Volume droit, toit plat, acrotère et machines sur le toit.
+- 279 `static func _bounds(points: PackedVector2Array) -> Rect2`
+- 287 `func _machines(area: Rect2, y: float) -> void` : Climatisations, édicule d'ascenseur, antennes.
+- 301 `static func _rect(x0: float, z0: float, x1: float, z1: float) -> PackedVector2Array`
+- 306 `static func _cut(x0: float, z0: float, x1: float, z1: float, k: float) -> PackedVector2Array` : Rectangle aux angles coupés.
+- 310 `static func _oval(m: Vector2, rx: float, rz: float, count: int) -> PackedVector2Array`
+- 318 `func _offices(p: Rect2) -> void`
+- 331 `func _flats(p: Rect2) -> void` : Deux barres d'habitation autour d'un jardin.
+- 343 `func _crown(points: PackedVector2Array, y: float, mast: float, beacons := true) -> void` : Couronne lumineuse, balises rouges et flèche au sommet d'une tour.
+- 364 `func _towers_a(p: Rect2) -> void` : La tour Horizon, la plus haute, sur son socle de boutiques.
+- 383 `func _towers_b(p: Rect2) -> void` : Une tour ovale et une dalle de béton aux fenêtres profondes.
+- 397 `func _walls_only(points: PackedVector2Array, low: float, high: float, look: Dictionary) -> void` : Tour ronde : sa collision est une boîte un peu plus petite que son tour.
+- 405 `func _towers_c(p: Rect2) -> void` : La tour Magellan : deux lames sombres décalées ; à côté, un prisme de verre au sommet en biseau.
+- 423 `func _hotel(p: Rect2) -> void`
+
+## scripts/world/city_life.gd (206 lignes)
+La vie de Grandval : des passants autour du joueur, qui traversent quand leur feu le permet, et les voitures garées.
+- 26 `func setup(w: World) -> void`
+- 32 `func populate(host: Node) -> Array` : Crée les passants ; ils restent cachés tant que personne n'est en ville.
+- 43 `func _sleep(n: NPC, on: bool) -> void`
+- 48 `func _process(_delta: float) -> void`
+- 70 `func clear_streets(on: bool) -> void` : Pendant une course en ville, les passants restent sur leur trottoir ; ceux qui traversaient disparaissent sous le rideau.
+- 78 `func _bring(n: NPC, eye: Vector3) -> void` : Fait apparaître un passant sur un trottoir voisin, hors de la vue.
+- 100 `static func route(c: int, r: int, kind: int) -> PackedVector3Array` : Promenade : le tour d'un îlot, ou de deux îlots voisins en traversant la rue.
+- 131 `func _may_cross(from: Vector3, to: Vector3, n: NPC) -> bool` : Avant de quitter le trottoir : le feu des voitures est-il rouge, et pour assez longtemps ?
+- 148 `func _park_cars() -> void` : Deux silhouettes par voiture, détaillée de près et simple de loin, regroupées par îlot et par modèle.
+- 194 `func _dressed(mesh: ArrayMesh) -> ArrayMesh` : Copie d'une silhouette, habillée de matières qui se dessinent par paquets.
+
+## scripts/world/city_plan.gd (99 lignes)
+Plan de Grandval : rues, carrefours, feux, îlots et immeubles. Que des chiffres, les mêmes pour tout le monde : la circulation, la carte, le GPS et les façades les lisent tous ici. Axes des rues nord-sud (x) et est-ouest (z). Les premiers et les derniers forment le boulevard qui fait le tour.
+- 29 `static func half(axis: int) -> float`
+- 34 `static func block(c: int, r: int) -> Rect2` : Îlot (colonne, rangée) de bordure à bordure.
+- 41 `static func walks(c: int, r: int) -> Vector4` : Largeur des trottoirs d'un îlot : ouest, nord, est, sud. Les deux avenues du milieu ont les plus larges.
+- 46 `static func plot(c: int, r: int) -> Rect2` : Terrain à bâtir de l'îlot, trottoirs retirés.
+- 52 `static func use(c: int, r: int) -> String`
+- 56 `static func inside(x: float, z: float) -> bool`
+- 61 `static func has_lights(i: int, j: int) -> bool` : Le carrefour (i, j) a-t-il des feux ? Partout au centre, et aux trois portes de la ville.
+- 66 `static func light(i: int, j: int, north: bool, clock: float) -> int` : Couleur du feu : 0 vert, 1 orange, 2 rouge. north : pour ceux qui roulent du nord au sud ou l'inverse.
+- 74 `static func shift(i: int, j: int) -> float` : Décalage entre carrefours voisins : ils ne changent pas tous à la même seconde.
+- 79 `static func crossing(p: Vector3) -> Vector2i` : Carrefour le plus proche d'un point : (i, j).
+- 90 `static func street_at(x: float, z: float) -> String` : Nom de la rue où l'on se trouve, vide entre deux rues.
+
+## scripts/world/city_tower.gd (221 lignes)
+Le belvédère de la tour Horizon : l'entrée sur l'avenue, l'ascenseur, la terrasse à 170 mètres et ses longues-vues.
+- 24 `func _ready() -> void`
+- 29 `func _holder(far: float) -> Node3D`
+- 36 `func _show(mb: MeshBuilder, holder: Node3D) -> void`
+- 42 `func _entrance() -> void`
+- 64 `func _edge() -> PackedVector2Array`
+- 70 `func _terrace() -> void`
+- 127 `func _slab(body: StaticBody3D, at: Vector3, size: Vector3, yaw: float) -> void`
+- 137 `func _telescope(mb: MeshBuilder, at: Vector3, yaw: float) -> void`
+- 152 `func offer(at: Vector3) -> Array` : Ce qu'on peut faire ici, à pied : [texte, action] ou [].
+- 171 `func go(up: bool) -> void`
+- 188 `func set_down(at: Vector3, yaw: float) -> void`
+- 197 `func _look(g: Array) -> void`
+- 207 `func stop_looking() -> void`
+- 217 `func _process(_delta: float) -> void` : Un message, une épreuve, un pas de côté : on lâche la longue-vue.
+
+## scripts/world/city_walls.gd (59 lignes)
+Les murs de Grandval : de grands panneaux plats que city_facade.gdshader habille de fenêtres. Un seul maillage par îlot.
+- 16 `func wall(o: Vector3, a: Vector3, tall: float, look: Dictionary) -> void` : Mur vu de face : o en bas à gauche, a vers la droite, haut de tall mètres. look : {style, bay, floor, base, tint, id}.
+- 33 `func prism(points: PackedVector2Array, low: float, high: float, look: Dictionary) -> void` : Tous les murs d'un volume droit. points : le tour vu du ciel, du sud-ouest vers le sud-est, puis le nord.
+- 40 `static func rect(r: Rect2) -> PackedVector2Array`
+- 44 `func mesh() -> ArrayMesh`
+
 ## scripts/world/garage_decor.gd (443 lignes)
 Le bazar du garage de Marcel : étagères, pneus, fûts, compresseur, affiches, sol taché. Un seul maillage, une seule matière. L'image vient de outils/garage_murs.py, qui peint aussi l'ombre au pied de chaque objet : déplacer un objet, c'est la refaire.
 - 41 `func _init() -> void`
@@ -3560,37 +3717,37 @@ Palette en bois de 120 x 80 cm, planche par planche : une seule forme pour toute
 - 38 `static func _board(st: SurfaceTool, rng: RandomNumberGenerator, center: Vector3, size: Vector3, along_x: bool) -> void` : Une planche : la texture suit le fil du bois (en mètres), la couleur porte sa teinte et marque les bouts sciés.
 - 43 `static func plank(st: SurfaceTool, rng: RandomNumberGenerator, center: Vector3, size: Vector3, grain: int) -> void` : grain : l'axe que suit le fil du bois (0 = x, 1 = y, 2 = z).
 
-## scripts/world/places.gd (595 lignes)
+## scripts/world/places.gd (597 lignes)
 Les lieux de la région : zone d'activité, station-service, belvédère, carrière, hameau, panneaux routiers, affiches et bottes de paille.
-- 24 `func setup(owner_world: World) -> void`
-- 45 `func _place(label: String, builder: Callable) -> void` : Chaque lieu a sa propre géométrie : le moteur ne dessine que celui qu'on voit.
-- 57 `func _mat(id: String) -> Material`
-- 89 `func box(mat: String, center: Vector3, size: Vector3, yaw := 0.0, solid := true) -> void`
-- 95 `func solid_box(center: Vector3, size: Vector3, yaw := 0.0) -> void`
-- 105 `func slab(mat: String, x0: float, x1: float, z0: float, z1: float, y: float, soft := false) -> void`
-- 123 `func disc(mat: String, center: Vector3, radius: float, soft := true, segments := 40) -> void`
-- 131 `func line(x0: float, z0: float, x1: float, z1: float, y: float, width := 0.12) -> void`
-- 138 `func image(id: String, at: Vector3, size: Vector2, yaw: float, lit := false, range_end := 500.0) -> MeshInstance3D`
-- 166 `func sign_post(road_id: String, meters: float, forward: bool, images: Array, height := 1.5, out := 1.5) -> void` : Panneau routier au bord d'une route : "forward" = tourné vers ceux qui avancent dans le sens de la route.
-- 179 `func post(at: Vector3, yaw: float, images: Array, height := 1.5) -> void`
-- 195 `func mast(at: Vector3, height := 9.0, solid := true) -> void`
-- 204 `func hall(center: Vector3, size: Vector3, wall: String, doors: int, sign_id := "", face := 1.0) -> void`
-- 221 `func container(at: Vector3, yaw: float, color: String) -> void`
-- 232 `func fence(a: Vector3, b: Vector3) -> void`
-- 245 `func _activity_zone() -> void`
-- 297 `func _station() -> void`
-- 343 `func _belvedere() -> void`
-- 365 `func _heap(at: Vector3, radius: float, height: float, mat := "gravel") -> void`
-- 384 `func _boulder(at: Vector3, size: float) -> void`
-- 400 `func _quarry() -> void`
-- 434 `func _scrapyard() -> void`
-- 442 `func _hamlet() -> void`
-- 463 `func _bale(at: Vector3, yaw: float) -> void`
-- 480 `func _hoarding(id: String, road_id: String, meters: float, forward: bool) -> void`
-- 496 `func _length(road_id: String) -> float`
-- 500 `func _roadside() -> void`
-- 550 `func _chevrons(road_id: String) -> void` : Balises à chevrons dans les virages serrés, face aux conducteurs des deux sens.
-- 574 `func _bales() -> void` : Bottes de paille rondes dans les prés fauchés.
+- 26 `func setup(owner_world: World) -> void`
+- 47 `func _place(label: String, builder: Callable) -> void` : Chaque lieu a sa propre géométrie : le moteur ne dessine que celui qu'on voit.
+- 59 `func _mat(id: String) -> Material`
+- 91 `func box(mat: String, center: Vector3, size: Vector3, yaw := 0.0, solid := true) -> void`
+- 97 `func solid_box(center: Vector3, size: Vector3, yaw := 0.0) -> void`
+- 107 `func slab(mat: String, x0: float, x1: float, z0: float, z1: float, y: float, soft := false) -> void`
+- 125 `func disc(mat: String, center: Vector3, radius: float, soft := true, segments := 40) -> void`
+- 133 `func line(x0: float, z0: float, x1: float, z1: float, y: float, width := 0.12) -> void`
+- 140 `func image(id: String, at: Vector3, size: Vector2, yaw: float, lit := false, range_end := 500.0) -> MeshInstance3D`
+- 168 `func sign_post(road_id: String, meters: float, forward: bool, images: Array, height := 1.5, out := 1.5) -> void` : Panneau routier au bord d'une route : "forward" = tourné vers ceux qui avancent dans le sens de la route.
+- 181 `func post(at: Vector3, yaw: float, images: Array, height := 1.5) -> void`
+- 197 `func mast(at: Vector3, height := 9.0, solid := true) -> void`
+- 206 `func hall(center: Vector3, size: Vector3, wall: String, doors: int, sign_id := "", face := 1.0) -> void`
+- 223 `func container(at: Vector3, yaw: float, color: String) -> void`
+- 234 `func fence(a: Vector3, b: Vector3) -> void`
+- 247 `func _activity_zone() -> void`
+- 299 `func _station() -> void`
+- 345 `func _belvedere() -> void`
+- 367 `func _heap(at: Vector3, radius: float, height: float, mat := "gravel") -> void`
+- 386 `func _boulder(at: Vector3, size: float) -> void`
+- 402 `func _quarry() -> void`
+- 436 `func _scrapyard() -> void`
+- 444 `func _hamlet() -> void`
+- 465 `func _bale(at: Vector3, yaw: float) -> void`
+- 482 `func _hoarding(id: String, road_id: String, meters: float, forward: bool) -> void`
+- 498 `func _length(road_id: String) -> float`
+- 502 `func _roadside() -> void`
+- 552 `func _chevrons(road_id: String) -> void` : Balises à chevrons dans les virages serrés, face aux conducteurs des deux sens.
+- 576 `func _bales() -> void` : Bottes de paille rondes dans les prés fauchés.
 
 ## scripts/world/region.gd (631 lignes)
 La région autour du village : relief, forêts, routes de campagne, col, horizon. Les données sont calculées à l'avance par outils/monde.py et lues telles quelles.
@@ -3736,64 +3893,64 @@ L'heure et le temps qu'il fait : course du soleil, crépuscule, lune, nuages, br
 - 306 `func _process(delta: float) -> void`
 - 352 `func _storm(delta: float) -> void`
 
-## scripts/world/world.gd (1148 lignes)
+## scripts/world/world.gd (1154 lignes)
 Le quartier : boucle de course, rues, maisons, place, garage, casse et décor. Repère : x vers l'est, z vers le sud.
-- 55 `func build() -> void`
-- 106 `func set_lamps(on: float, dark: float) -> void` : Lampadaires et fenêtres : 0 éteints, 1 allumés.
-- 113 `func material(id: String) -> Material`
-- 119 `func _textured(texture: String, scale: float, tint := Color.WHITE, rough := 0.9) -> StandardMaterial3D`
-- 136 `func _wall(texture: String, scale: float, tint := Color.WHITE, grime := 0.0, rough := 0.9) -> ShaderMaterial` : Mur ou toit : photo posée selon la pente, salissures ("grime") au pied et en coulures.
-- 149 `func _shutter(color: Color, slats: bool) -> ShaderMaterial`
-- 157 `func _shaded(shader: String) -> ShaderMaterial`
-- 163 `func _shop_window(kind: int, paint: Color) -> ShaderMaterial`
-- 170 `func _awning(stripe: Color) -> ShaderMaterial`
-- 176 `func _ivy() -> ShaderMaterial`
-- 182 `func _geranium(bloom: Color) -> ShaderMaterial`
-- 189 `func _flat(color: Color, rough := 0.8, metal := 0.0) -> StandardMaterial3D`
-- 197 `func _glowing(color: Color, energy: float) -> StandardMaterial3D`
-- 205 `func _lamp() -> StandardMaterial3D`
-- 213 `func _windows() -> ShaderMaterial`
-- 219 `func _make_materials() -> void`
-- 281 `func _sky_and_sun() -> void`
-- 332 `func _reflections() -> void` : Reflets du décor sur les carrosseries et les vitres (calculés une seule fois au chargement).
-- 359 `func _solid_box(center: Vector3, size: Vector3, yaw := 0.0) -> void`
-- 369 `func _block(mat: String, center: Vector3, size: Vector3, yaw := 0.0, solid := true) -> void`
-- 377 `func _surface_quad(mat: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, collision := "road") -> void`
-- 388 `func _slab(mat: String, x0: float, x1: float, z0: float, z1: float, y: float, collision := "road") -> void`
-- 392 `func _commit_surface(tris: PackedVector3Array, group: String) -> void`
-- 405 `func _ground() -> void`
-- 418 `static func resample(points: PackedVector3Array, step: float) -> PackedVector3Array`
-- 440 `static func smooth_loop(ctrl: Array, step: float) -> PackedVector3Array`
-- 453 `func _ribbon(mat: String, points: PackedVector3Array, width: float, y: float, closed: bool, collision := "road") -> void`
-- 470 `func _lane(points: PackedVector3Array, width: float, y: float, closed: bool, style: int) -> void` : Une rue du village, avec le même revêtement que les routes de la région.
-- 480 `func _street(a: Vector3, b: Vector3, width: float, y: float, marked: bool) -> void`
-- 489 `func _sidewalk(x0: float, x1: float, z0: float, z1: float, curb: String, road := 0.030) -> void`
-- 495 `func _surface_quad_collision_only(x0: float, x1: float, z0: float, z1: float, y: float) -> void`
-- 503 `func _roads() -> void`
-- 554 `func _flat_quad(mat: String, x0: float, x1: float, z0: float, z1: float, y: float) -> void`
-- 558 `func _street_details() -> void`
-- 577 `func _house(center: Vector3, width: float, depth: float, floors: int, yaw: float, wall: String, shutter: String, sign := "") -> void`
-- 610 `func _shop_front(center: Vector3, width: float, depth: float, yaw: float, basis: Basis, sign: String) -> void` : Enseigne peinte, store banne incliné et lambrequin.
-- 645 `func _bistro(at: Vector3, turn: float) -> void` : Guéridon et deux chaises de terrasse.
-- 663 `func _town_hall(center: Vector3, depth: float, h: float, yaw: float, basis: Basis) -> void` : Fronton avec horloge, devise et drapeaux.
-- 708 `func _climb(foot: Vector3, out: Vector3, turned: Basis, top: float, depth: float) -> void` : Vigne vierge qui grimpe le long d'un mur.
-- 722 `func _village() -> void`
-- 753 `func _paving(x0: float, x1: float, z0: float, z1: float) -> void` : Sol pavé jusqu'au pied des façades, à la hauteur du trottoir.
-- 762 `func _cobbles(x0: float, x1: float, z0: float, z1: float) -> void` : Pavés en éventail de la place.
-- 769 `func _front(x0: float, x1: float, z0: float, z1: float, width: float, gap: float, paved: bool) -> void` : Devant une maison de la rue principale : pavés, ou petit jardin derrière un muret.
-- 787 `func _low_wall(a: Vector3, b: Vector3) -> void`
-- 798 `func _shrub(at: Vector3, r: float) -> void` : Buisson fleuri ou non, fait de rameaux droits.
-- 815 `func _planter(at: Vector3) -> void` : Bac à fleurs en bois.
-- 826 `func _square() -> void`
-- 857 `func places_image(id: String, at: Vector3, size: Vector2, yaw: float) -> MeshInstance3D` : Affiche peinte directement sur un mur.
-- 878 `func _sign_text(text: String, pos: Vector3, yaw: float, size := 0.01, color := Color(1.0, 0.85, 0.35)) -> void`
-- 891 `func _garage() -> void`
-- 954 `func _stadium() -> void` : Le stade municipal, à la place de l'ancienne casse : pelouse tondue en bandes, buts, tribune, vestiaires.
-- 1023 `func _start_area() -> void`
-- 1043 `func _trees() -> void`
-- 1077 `func _tree(kind: String, at: Vector3, size: float) -> void` : Un arbre du village, sauf sur les parcelles de l'impasse.
-- 1082 `func _some_tree() -> String`
-- 1086 `func _lamps() -> void`
-- 1099 `func _lamp_post(p: Vector3, yaw: float) -> void`
-- 1111 `func _poles() -> void` : Poteaux électriques et leurs fils, le long de la boucle.
-- 1143 `func ground_at(x: float, z: float) -> float` : Altitude du sol à cet endroit (chaussée comprise), mesurée par la physique.
+- 57 `func build() -> void`
+- 111 `func set_lamps(on: float, dark: float) -> void` : Lampadaires et fenêtres : 0 éteints, 1 allumés.
+- 119 `func material(id: String) -> Material`
+- 125 `func _textured(texture: String, scale: float, tint := Color.WHITE, rough := 0.9) -> StandardMaterial3D`
+- 142 `func _wall(texture: String, scale: float, tint := Color.WHITE, grime := 0.0, rough := 0.9) -> ShaderMaterial` : Mur ou toit : photo posée selon la pente, salissures ("grime") au pied et en coulures.
+- 155 `func _shutter(color: Color, slats: bool) -> ShaderMaterial`
+- 163 `func _shaded(shader: String) -> ShaderMaterial`
+- 169 `func _shop_window(kind: int, paint: Color) -> ShaderMaterial`
+- 176 `func _awning(stripe: Color) -> ShaderMaterial`
+- 182 `func _ivy() -> ShaderMaterial`
+- 188 `func _geranium(bloom: Color) -> ShaderMaterial`
+- 195 `func _flat(color: Color, rough := 0.8, metal := 0.0) -> StandardMaterial3D`
+- 203 `func _glowing(color: Color, energy: float) -> StandardMaterial3D`
+- 211 `func _lamp() -> StandardMaterial3D`
+- 219 `func _windows() -> ShaderMaterial`
+- 225 `func _make_materials() -> void`
+- 287 `func _sky_and_sun() -> void`
+- 338 `func _reflections() -> void` : Reflets du décor sur les carrosseries et les vitres (calculés une seule fois au chargement).
+- 365 `func _solid_box(center: Vector3, size: Vector3, yaw := 0.0) -> void`
+- 375 `func _block(mat: String, center: Vector3, size: Vector3, yaw := 0.0, solid := true) -> void`
+- 383 `func _surface_quad(mat: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, collision := "road") -> void`
+- 394 `func _slab(mat: String, x0: float, x1: float, z0: float, z1: float, y: float, collision := "road") -> void`
+- 398 `func _commit_surface(tris: PackedVector3Array, group: String) -> void`
+- 411 `func _ground() -> void`
+- 424 `static func resample(points: PackedVector3Array, step: float) -> PackedVector3Array`
+- 446 `static func smooth_loop(ctrl: Array, step: float) -> PackedVector3Array`
+- 459 `func _ribbon(mat: String, points: PackedVector3Array, width: float, y: float, closed: bool, collision := "road") -> void`
+- 476 `func _lane(points: PackedVector3Array, width: float, y: float, closed: bool, style: int) -> void` : Une rue du village, avec le même revêtement que les routes de la région.
+- 486 `func _street(a: Vector3, b: Vector3, width: float, y: float, marked: bool) -> void`
+- 495 `func _sidewalk(x0: float, x1: float, z0: float, z1: float, curb: String, road := 0.030) -> void`
+- 501 `func _surface_quad_collision_only(x0: float, x1: float, z0: float, z1: float, y: float) -> void`
+- 509 `func _roads() -> void`
+- 560 `func _flat_quad(mat: String, x0: float, x1: float, z0: float, z1: float, y: float) -> void`
+- 564 `func _street_details() -> void`
+- 583 `func _house(center: Vector3, width: float, depth: float, floors: int, yaw: float, wall: String, shutter: String, sign := "") -> void`
+- 616 `func _shop_front(center: Vector3, width: float, depth: float, yaw: float, basis: Basis, sign: String) -> void` : Enseigne peinte, store banne incliné et lambrequin.
+- 651 `func _bistro(at: Vector3, turn: float) -> void` : Guéridon et deux chaises de terrasse.
+- 669 `func _town_hall(center: Vector3, depth: float, h: float, yaw: float, basis: Basis) -> void` : Fronton avec horloge, devise et drapeaux.
+- 714 `func _climb(foot: Vector3, out: Vector3, turned: Basis, top: float, depth: float) -> void` : Vigne vierge qui grimpe le long d'un mur.
+- 728 `func _village() -> void`
+- 759 `func _paving(x0: float, x1: float, z0: float, z1: float) -> void` : Sol pavé jusqu'au pied des façades, à la hauteur du trottoir.
+- 768 `func _cobbles(x0: float, x1: float, z0: float, z1: float) -> void` : Pavés en éventail de la place.
+- 775 `func _front(x0: float, x1: float, z0: float, z1: float, width: float, gap: float, paved: bool) -> void` : Devant une maison de la rue principale : pavés, ou petit jardin derrière un muret.
+- 793 `func _low_wall(a: Vector3, b: Vector3) -> void`
+- 804 `func _shrub(at: Vector3, r: float) -> void` : Buisson fleuri ou non, fait de rameaux droits.
+- 821 `func _planter(at: Vector3) -> void` : Bac à fleurs en bois.
+- 832 `func _square() -> void`
+- 863 `func places_image(id: String, at: Vector3, size: Vector2, yaw: float) -> MeshInstance3D` : Affiche peinte directement sur un mur.
+- 884 `func _sign_text(text: String, pos: Vector3, yaw: float, size := 0.01, color := Color(1.0, 0.85, 0.35)) -> void`
+- 897 `func _garage() -> void`
+- 960 `func _stadium() -> void` : Le stade municipal, à la place de l'ancienne casse : pelouse tondue en bandes, buts, tribune, vestiaires.
+- 1029 `func _start_area() -> void`
+- 1049 `func _trees() -> void`
+- 1083 `func _tree(kind: String, at: Vector3, size: float) -> void` : Un arbre du village, sauf sur les parcelles de l'impasse.
+- 1088 `func _some_tree() -> String`
+- 1092 `func _lamps() -> void`
+- 1105 `func _lamp_post(p: Vector3, yaw: float) -> void`
+- 1117 `func _poles() -> void` : Poteaux électriques et leurs fils, le long de la boucle.
+- 1149 `func ground_at(x: float, z: float) -> float` : Altitude du sol à cet endroit (chaussée comprise), mesurée par la physique.

@@ -3,6 +3,19 @@
 La plus récente en haut. Une entrée par passage : la date, le domaine, ce que le joueur verra, les chiffres de fluidité, ce qui n'est pas vérifié,
 et ce que le passage suivant doit savoir.
 
+## 28 décembre 2026 : 0.9.0, la grande ville (demande du joueur, hors passage)
+- Domaine : `decor`, `boulots` et `courses`.
+- Pour le joueur : Grandval, à l'est du village, sur 25 carrefours. Gratte-ciel jusqu'à 170 m, immeubles anciens, boutiques éclairées, place avec
+  fontaine, parc, feux tricolores, circulation, passants et près de 190 voitures garées. Course de nuit « La Nuit de Grandval »,
+  belvédère de la tour Horizon avec longues-vues, boulot de laveur de vitres en nacelle, arrêts de taxi et clients en ville.
+- Fluidité (`poids3.sh`) : ville de 780 à 990 appels et de 0,92 à 1,24 M de triangles, contre 970 appels et 0,97 M au village. Vue du village, la ville
+  ne coûte aucun appel. Mémoire vidéo : 1 222 Mo, au lieu d'environ 1 150.
+- Essais : `ville.tscn` (plan, passants, rue, tour), `epreuves.tscn grandval`, `boulots2.tscn tower`.
+- Pas vérifié : le son à l'oreille, la fluidité et la chauffe sur un vrai Mac, la ville sur un vrai iPhone.
+- À savoir : `ONLINE` passe à 0.9.0 (la carte a changé). Le plan des rues est dans `city_plan.gd` ; tout le reste le lit. Façades, vitrines et bureaux
+  sont dessinés par `city_facade.gdshader` : une rue entière coûte quelques appels. Les feux suivent l'horloge partagée entre amis.
+  Les vitrines se fabriquent avec `outils/pieces_ville.py`, les enseignes avec `outils/enseignes_ville.py`. Photos : `_ville.gd`.
+
 ## 28 décembre 2026 : 0.8.0, le téléphone et vingt petits boulots (demande du joueur, hors passage)
 - Domaine : `boulots` et `reseau`.
 - Pour le joueur : un téléphone (P) avec neuf applis. Amis par numéro, messages, présence et partie rejointe d'un bouton ; annonces de pièces ;
