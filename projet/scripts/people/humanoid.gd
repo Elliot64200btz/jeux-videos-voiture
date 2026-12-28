@@ -103,6 +103,8 @@ const KNOWN := {
 		"shapes": {"age": 0.25, "corpulence": -0.1, "muscles": 0.6, "epaules": 0.5, "nez_long": 0.5, "nez_bosse": 0.3, "machoire": 0.4, "yeux_ecart": 0.2, "taille": 0.3}},
 	"Momo": {"gender": 0, "skin": 1, "eyes": 1, "hair": 1, "hair_style": 5, "outfit": 2, "top": 5, "bottom": 3, "brows": 1, "beard": 4, "glasses": 0, "grease": 0.55,
 		"shapes": {"age": 0.45, "corpulence": 1.0, "ventre": 0.8, "muscles": 0.6, "epaules": 1.0, "joues": 0.7, "visage_large": 0.8, "nez_large": 0.6, "nez_bosse": 0.7, "machoire": 0.8, "taille": 0.9}},
+	"Naïma": {"gender": 1, "skin": 2, "eyes": 0, "hair": 0, "hair_style": 3, "outfit": 5, "top": 0, "bottom": 1, "brows": 2, "beard": 0, "glasses": 0,
+		"shapes": {"age": 0.18, "pommettes": 0.7, "yeux_amande": 0.6, "levres": 0.5, "nez_long": 0.1, "machoire": -0.1, "visage_long": 0.2, "muscles": 0.3, "taille": 0.4}},
 	"Nina": {"gender": 1, "skin": 2, "eyes": 1, "hair": 1, "hair_style": 2, "outfit": 1, "top": 2, "bottom": 1, "brows": 1, "beard": 0, "glasses": 1,
 		"shapes": {"age": 0.1, "yeux_taille": 0.5, "nez_pointe": 0.6, "nez_long": -0.5, "joues": 0.3, "bouche_large": 0.3, "visage_carre": -0.5, "taille": -0.2}},
 }

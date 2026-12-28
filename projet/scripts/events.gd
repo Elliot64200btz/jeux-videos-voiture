@@ -33,6 +33,11 @@ const CAST := {
 		"map": "Casse-tôle", "lines": ["Ta voiture te plaît ? Dis-lui au revoir. Hé hé.", "Encore toi ? J'ai plus de voitures à casser, moi !",
 			"Bon, les gars veulent leur revanche."],
 		"win": "Quel massacre ! J'adore.", "lose": "Allez, un coup de marteau et ça repart."},
+	"grandval": {"name": "Naïma", "at": Vector3(470, 0, 210.6), "turn": 0.0, "car": "sechs", "car_at": Vector3(476.5, 0, 211.4), "car_turn": 1.25,
+		"paint": Color(0.10, 0.02, 0.22), "deco": ["course", 7],
+		"map": "Course de nuit", "lines": ["La nuit, cette ville est à nous. Tu connais la route, ou tu suis mes feux arrière ?", "Joli. Mais les feux sont repassés au vert, et moi aussi.",
+			"Tu connais chaque trottoir, maintenant. Alors je ne lève plus le pied."],
+		"win": "Les tours s'en souviendront. Moi aussi.", "lose": "Tu as vu mes feux arrière ? Rouge, c'est ma couleur."},
 }
 const PILOTS := [["Théo", 0], ["Nadia", 1], ["Samir", 0], ["Lucie", 1], ["Bruno", 0], ["Chloé", 1], ["Hugo", 0], ["Fatou", 1], ["Marek", 0], ["Jeanne", 1]]
 const PAINTS := [Color(0.55, 0.03, 0.02), Color(0.02, 0.18, 0.62), Color(0.80, 0.24, 0.01), Color(0.80, 0.80, 0.78), Color(0.02, 0.02, 0.022),
@@ -292,6 +297,7 @@ func launch(id: String) -> void:
 	hosts[id].car.collision_layer = 0
 	car.engine_running = true
 	car.use_fuel = false
+	_nightfall(id)
 	var count := 1 if id == "drift" else 4
 	var places := race.prepare(id, level(id), count)
 	var entries: Array = []
@@ -312,6 +318,13 @@ func launch(id: String) -> void:
 	busy = false
 	_curtain(0.0, 0.45)
 	_give_tips(id)
+
+
+## La course de Grandval part toujours de nuit. Entre amis, l'heure appartient à celui qui a ouvert la partie.
+func _nightfall(id: String) -> void:
+	var w: Weather = main.world.weather
+	if id == "grandval" and w.hour > 5.5 and w.hour < 21.8 and not main.online.guest():
+		w.set_hour(22.2)
 
 
 func _give_tips(id: String) -> void:
@@ -346,6 +359,7 @@ func launch_together(contest: Contest) -> void:
 	main.traffic.set_open(false)
 	car.engine_running = true
 	car.use_fuel = false
+	_nightfall(id)
 	var grid: Array = d["grille"]
 	var places := race.prepare(id, int(d["niveau"]), grid.size())
 	var entries: Array = []

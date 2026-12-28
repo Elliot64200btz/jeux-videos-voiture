@@ -13,6 +13,7 @@ const BOSSES := {
 	"lucien": {"name": "Lucien", "place": "devant le café", "open": 7.0, "close": 22.5, "cut": 0.0},
 	"bernard": {"name": "Bernard", "place": "au chantier, au nord du carrefour", "open": 7.0, "close": 18.5, "cut": 0.0},
 	"momo": {"name": "Momo", "place": "au Relais 107", "open": 7.0, "close": 21.5, "cut": 0.0},
+	"yanis": {"name": "Yanis", "place": "à Grandval, au pied de la tour Horizon", "open": 7.0, "close": 20.0, "cut": 0.0},
 	"nadia": {"name": "Nadia", "place": "par téléphone", "open": 6.0, "close": 23.5, "cut": 0.0},
 }
 ## Les boulots. patron, places par jour, gain habituel (pour le tableau), métier appris ; car : il faut sa voiture.
@@ -53,13 +54,15 @@ const JOBS := {
 		"about": "Jet, éponge, peau de chamois : de la boue au brillant."},
 	"fix": {"title": "Dépannage au bord de la route", "boss": "momo", "day": 2, "gain": "60 à 85 €", "car": true,
 		"about": "Deux automobilistes en panne. Écoute-les, et sors le bon matériel. Avec ta voiture."},
+	"tower": {"title": "Vitres de la tour Horizon", "boss": "yanis", "day": 1, "gain": "75 à 115 €",
+		"about": "Douze vitres sales, à 170 mètres du sol, dans une nacelle. Déconseillé à ceux qui ont le vertige."},
 	"taxi": {"title": "Taxi", "boss": "nadia", "day": 3, "gain": "60 à 160 €", "car": true,
 		"about": "Trois clients à conduire en douceur, payés au kilomètre. Avec ta voiture."},
 	"express": {"title": "Colis urgents", "boss": "nadia", "day": 2, "gain": "70 à 110 €", "car": true,
 		"about": "Trois colis fragiles à porter dans tout le pays, à l'heure. Avec ta voiture."},
 }
 const ORDER := ["garage", "scrap", "bread", "parcels", "flowers", "posters", "litter", "mow", "bins", "windows", "market", "pizza",
-	"moving", "wood", "site", "pump", "wash", "fix", "taxi", "express"]
+	"moving", "wood", "site", "pump", "wash", "fix", "tower", "taxi", "express"]
 const FULL := 100.0                      # réputation la plus haute : cinq étoiles
 
 

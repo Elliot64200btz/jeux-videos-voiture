@@ -6,6 +6,7 @@ const MotorBench := preload("res://scripts/ui/motor_bench.gd")
 const Story := preload("res://scripts/story/story.gd")
 const Homes := preload("res://scripts/world/homes.gd")
 const Phone := preload("res://scripts/phone/phone.gd")
+const CityPlan := preload("res://scripts/world/city_plan.gd")
 const PhoneBook := preload("res://scripts/phone/phone_book.gd")
 const FriendPost := preload("res://scripts/phone/friend_post.gd")
 const Deals := preload("res://scripts/phone/deals.gd")
@@ -399,6 +400,7 @@ func _start_game(after := Callable()) -> void:
 	avatar.setup(State.character)
 
 	_spawn_people()
+	world.city.tower.game = self
 	world.city.life.village = walkers.duplicate()
 	world.city.life.camera = camera.cam
 	walkers.append_array(world.city.life.populate(self))
@@ -867,6 +869,9 @@ func _find_interaction() -> Array:
 		work = deals.offer(pos)
 	if not work.is_empty():
 		return [key + work[0], work[1]]
+	var lift: Array = world.city.tower.offer(pos) if jobs.current == null else []
+	if not lift.is_empty():
+		return [key + lift[0], lift[1]]
 	var best: Dictionary = {}
 	var best_d := 1.9
 	for entry in junk:
@@ -1256,6 +1261,10 @@ func _reset_car(near := Vector3.INF) -> void:
 		paths.append(world.traffic_path)
 		for id in world.region.roads:
 			paths.append(world.region.roads[id].points)
+		if CityPlan.inside(from.x, from.z):
+			for id: String in traffic.edges:
+				if id.begins_with("g"):
+					paths.append(traffic.edges[id].points)
 	var best := Vector3.ZERO
 	var dir := Vector3.FORWARD
 	var best_d := INF
@@ -1916,6 +1925,7 @@ func _markers() -> Array:
 		[Vector2(84, 272), Color(1.0, 0.62, 0.20), "Casse de Gérard", "C", true],
 		[Vector2(320, 426), Color(0.95, 0.90, 0.40), "Relais 107", "E"],
 		[Vector2(738, -384), Color(0.80, 0.62, 1.0), "Auto-Pièces 107 et occasions", "P"],
+		[Vector2(476, 191), Color(0.62, 0.86, 1.0), "Tour Horizon, belvédère", "H"],
 	]
 	if home() >= 0:
 		var house := Homes.plot(home()).origin

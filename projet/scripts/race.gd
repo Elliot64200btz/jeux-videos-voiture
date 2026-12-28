@@ -28,6 +28,10 @@ const EVENTS := {
 	"arene": {"title": "Casse-tôle de la Carrière", "host": "Momo", "laps": 1, "prizes": [650, 300, 150, 60],
 		"rules": "Quatre voitures dans l'arène, la dernière qui roule gagne. Les chocs abîment vraiment ta voiture !",
 		"tips": ["Frappe avec l'arrière : le radiateur est devant. Vise leurs portières et leurs roues."]},
+	"grandval": {"title": "La Nuit de Grandval", "host": "Naïma", "laps": 3, "prizes": [1000, 500, 240, 90],
+		"rules": "Trois tours de 1,1 km entre les tours, rues fermées. On part toujours à la nuit tombée.",
+		"tips": ["Huit virages à angle droit : freine droit, vise l'angle du trottoir, accélère tôt.",
+			"Les voitures garées ne bougent pas, elles. Garde-toi une marge."]},
 }
 const TROUBLES := {
 	"crevaison": "Crevaison ! La voiture tire et n'accroche plus.",
@@ -144,6 +148,18 @@ func prepare(event_id: String, difficulty: int, count := 4) -> Array:
 			for k in stops:
 				var share: float = [0.30, 0.60, 0.92][k] if stops == 3 else (0.92 if stops == 1 else lerpf(0.45 if stops == 2 else 0.18, 0.92, float(k) / (stops - 1)))
 				gates.append(int(path.size() * share))
+		"grandval":
+			var way: Array = []
+			var stops := [[1, 2], [2, 2], [2, 3], [3, 3], [4, 3], [4, 2], [4, 1], [4, 0], [3, 0], [2, 0], [1, 0], [1, 1], [0, 1], [0, 2]]
+			for k in stops.size():
+				var a := "g%d%d" % stops[k]
+				var b := "g%d%d" % stops[(k + 1) % stops.size()]
+				way.append([a + b, true] if traffic.edges.has(a + b) else [b + a, false])
+				used.append(way[-1][0])
+			path = traffic.circuit(way)
+			road = 7.6
+			start_line = _closest(path, Vector3(486, 4, 202))
+			world.city.life.clear_streets(true)
 		_:
 			path = PackedVector3Array()
 	if closed:
@@ -326,7 +342,7 @@ func _arch(at_index: int, text: String) -> void:
 	var basis := Basis.looking_at(way.normalized(), Vector3.UP)
 	var half := road * 0.5 + 1.3
 	var mb := MeshBuilder.new()
-	var orange := _paint(Color(0.95, 0.38, 0.02), 0.25)
+	var orange := _paint(Color(0.95, 0.38, 0.02), 0.03)          # à peine : la nuit, l'image est éclaircie
 	for x in [-half, half]:
 		mb.cylinder(orange, Vector3(x, -0.4, 0), 0.34, 5.2, 14)
 	mb.box(orange, Vector3(0, 4.95, 0), Vector3(half * 2.0 + 0.7, 0.95, 0.68))
@@ -531,6 +547,7 @@ func abort() -> void:
 	if _set != null:
 		_set.queue_free()
 		_set = null
+		world.city.life.clear_streets(false)
 	_cans.clear()
 	_cones.clear()
 

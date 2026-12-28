@@ -12,7 +12,8 @@ const DOINGS := {"bricole": "bricole sa voiture", "menu": "regarde un menu", "ca
 	"boulot_fleurs": "arrose les fleurs", "boulot_affiches": "colle des affiches", "boulot_dechets": "ramasse les déchets", "boulot_vitres": "lave les vitrines",
 	"boulot_tonte": "tond la pelouse", "boulot_poubelles": "sort les poubelles", "boulot_marche": "monte le marché", "boulot_demenage": "déménage un canapé",
 	"boulot_bois": "range du bois", "boulot_chantier": "monte un mur", "boulot_pompe": "sert à la pompe", "boulot_lavage": "lave une voiture",
-	"boulot_depannage": "dépanne quelqu'un", "boulot_taxi": "fait le taxi", "boulot_pizza": "livre des pizzas", "boulot_express": "livre des colis urgents"}
+	"boulot_depannage": "dépanne quelqu'un", "boulot_taxi": "fait le taxi", "boulot_pizza": "livre des pizzas", "boulot_express": "livre des colis urgents",
+	"boulot_tour": "lave les vitres d'une tour"}
 
 var id := 0
 var home := -1                           # sa maison dans l'impasse, ou -1

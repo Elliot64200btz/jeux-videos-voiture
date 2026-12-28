@@ -17,6 +17,7 @@ var village: Array = []                    # passants du village : ils se repose
 var camera: Camera3D
 var parked: Array = []                     # places occupées : [position, cap]
 
+var _closed := false                      # rues fermées pour une course : personne ne traverse
 var _here := false
 var _turn := 0
 var _coats := {}                           # matières des silhouettes garées
@@ -65,12 +66,20 @@ func _process(_delta: float) -> void:
 		_bring(n, p)
 
 
+## Pendant une course en ville, les passants restent sur leur trottoir ; ceux qui traversaient disparaissent sous le rideau.
+func clear_streets(on: bool) -> void:
+	_closed = on
+	if on:
+		for n: NPC in people:
+			n.position = Vector3(0, -500, 0)
+
+
 ## Fait apparaître un passant sur un trottoir voisin, hors de la vue.
 func _bring(n: NPC, eye: Vector3) -> void:
 	for attempt in 6:
 		var c := randi() % 4
 		var r := randi() % 4
-		var path := route(c, r, randi() % 3)
+		var path := route(c, r, 0 if _closed else randi() % 3)
 		var i := randi() % path.size()
 		var at := path[i].lerp(path[(i + 1) % path.size()], randf())
 		var d := at.distance_to(eye)
@@ -126,6 +135,8 @@ func _may_cross(from: Vector3, to: Vector3, n: NPC) -> bool:
 	var over_z: bool = absf(m.z - Plan.ZS[k.y]) < 1.0 and absf(from.z - to.z) > 6.0
 	if not (over_x or over_z) or from.distance_to(to) > 20.0 or not Plan.has_lights(k.x, k.y):
 		return true
+	if _closed:
+		return false
 	var need := from.distance_to(to) / n.walk_speed
 	var clock: float = world.city.clock
 	return Plan.light(k.x, k.y, over_x, clock) == 2 and Plan.light(k.x, k.y, over_x, clock + need) == 2

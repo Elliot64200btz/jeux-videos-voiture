@@ -12,6 +12,7 @@ const PumpJob := preload("res://scripts/jobs/pump_job.gd")
 const RideJob := preload("res://scripts/jobs/ride_job.gd")
 const DropJob := preload("res://scripts/jobs/drop_job.gd")
 const FixJob := preload("res://scripts/jobs/fix_job.gd")
+const GlassJob := preload("res://scripts/jobs/glass_job.gd")
 
 const BOARD := Vector3(-62.4, 0.035, 53.2)
 const BOARD_YAW := 1.85
@@ -24,7 +25,7 @@ const POSES := ["porter", "accroupi", "penche", "frotter", "ramasser", "pousser"
 static var kinds := {"garage": GarageJob, "scrap": ScrapJob, "bread": DeliveryJob, "parcels": DeliveryJob,
 	"flowers": ChoreJob, "posters": ChoreJob, "litter": ChoreJob, "windows": ChoreJob, "mow": MowJob, "wash": WashJob, "pump": PumpJob,
 	"bins": HaulJob, "market": HaulJob, "moving": HaulJob, "wood": HaulJob, "site": HaulJob,
-	"pizza": DropJob, "express": DropJob, "taxi": RideJob, "fix": FixJob}
+	"pizza": DropJob, "express": DropJob, "taxi": RideJob, "fix": FixJob, "tower": GlassJob}
 
 const LOOKS := {
 	"paulette": {"gender": 1, "skin": 1, "eyes": 1, "hair": 4, "hair_style": 1, "outfit": 1, "top": 3, "bottom": 0, "brows": 1, "beard": 0, "glasses": 1,
@@ -40,6 +41,7 @@ const HELLO := {
 	"lucien": ["« Un café ? Non ? Du travail, alors. J'en ai plus que de cafés. »", "« Te revoilà ! Assieds-toi. Non, en fait, reste debout, j'ai besoin de toi. »", "« Pour toi, le café est gratuit. Le travail, lui, est toujours payé. »"],
 	"bernard": ["« Tu sais porter ? Alors tu sais tout faire. Enfile des gants. »", "« Encore toi ! Ton dos va bien ? On va arranger ça. »", "« Avec toi, on finira cette maison avant ma retraite. »"],
 	"momo": ["« Bienvenue au Relais. Ici, on sent l'essence, mais on sourit. »", "« Salut, champion ! Il y a du monde aujourd'hui. »", "« Je pensais t'offrir une casquette. Puis j'ai vu le prix des casquettes. »"],
+	"yanis": ["« Tu as le vertige ? Non ? Parfait. Oui ? On n'en parle à personne. »", "« Salut, l'acrobate ! Elles sont déjà sales. »", "« Toi, tu danses sur la nacelle. S'il te plaît, ne danse pas sur la nacelle. »"],
 	"nadia": ["Nadia : « Centrale, j'écoute. Tu as une voiture et le permis ? Tu es pris. »", "Nadia : « Ah, ma voiture numéro sept ! J'ai du monde pour toi. »", "Nadia : « Les clients te demandent par ton prénom. C'est bon signe. »"],
 }
 
@@ -340,7 +342,7 @@ func brief(id: String) -> void:
 # --- Tableau d'annonces et carte ------------------------------------------------------------------------------------
 
 func open_board() -> void:
-	var m := Modal.new("Petits boulots", "Vingt façons de gagner sa vie. Choisis une annonce : la petite carte t'y emmène. Elles sont aussi dans ton téléphone.", 760.0, 520.0)
+	var m := Modal.new("Petits boulots", "Vingt et une façons de gagner sa vie. Choisis une annonce : la petite carte t'y emmène. Elles sont aussi dans ton téléphone.", 760.0, 520.0)
 	game._open_modal(m)
 	for id: String in JobBook.ORDER:
 		var j: Dictionary = JobBook.JOBS[id]

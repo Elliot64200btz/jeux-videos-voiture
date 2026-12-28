@@ -10,6 +10,7 @@ const FAR := [
 	["Marcel, au garage", Vector3(-70.5, 0, 33.0), "« Mes joints ! Depuis mardi que je les attends. »"], ["Gérard, à la casse", Vector3(82.0, 0, 272.0), "« Une pièce neuve ? Ici ? Cache ça, malheureux. »"],
 	["Momo, au Relais", Vector3(321.0, 0, 432.0), "« Les ampoules du totem ! On va enfin lire les prix. »"], ["Firmin, aux Granges", Vector3(-651.2, 0, 66.5), "« T'es venu jusqu'ici pour ça ? Tiens, des œufs. »"],
 	["Solange, à la mairie", Vector3(37.0, 0, 29.6), "« Les médailles ! Chut, c'est une surprise. »"], ["Bernard, au chantier", Vector3(12.6, 0, 2.4), "« Mon niveau laser. Avant, je faisais à l'œil. Ça se voyait. »"],
+	["Yanis, à la tour Horizon", Vector3(484.0, 0, 191.6), "« Mes mousquetons ! Je commençais à regarder le vide d'un drôle d'air. »"], ["Naïma, place de la République", Vector3(470.0, 0, 211.4), "« Des bougies neuves ! Ce soir, ils vont pleurer. »"],
 ]
 const COLD := 210.0                       # secondes pour qu'une pizza devienne froide
 

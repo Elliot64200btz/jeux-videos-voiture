@@ -340,7 +340,7 @@ func _flats(p: Rect2) -> void:
 # --- Tours ----------------------------------------------------------------------------------------------
 
 ## Couronne lumineuse, balises rouges et flèche au sommet d'une tour.
-func _crown(points: PackedVector2Array, y: float, mast: float) -> void:
+func _crown(points: PackedVector2Array, y: float, mast: float, beacons := true) -> void:
 	var box := _bounds(points)
 	for k in points.size():
 		var p := points[k]
@@ -356,7 +356,7 @@ func _crown(points: PackedVector2Array, y: float, mast: float) -> void:
 		_body.tube(m + Vector3(0, mast * 0.55, 0), m + Vector3(0, mast, 0), 0.16, 6)
 		_glow.ball(city.beacon, m + Vector3(0, mast + 0.3, 0), 0.7)
 	for p in points:
-		if points.size() < 9:
+		if points.size() < 9 and beacons:
 			_glow.ball(city.beacon, Vector3(p.x, y + 1.3, p.y), 0.35)
 
 
@@ -372,7 +372,7 @@ func _towers_a(p: Rect2) -> void:
 	_volume(a, 9.6, 9.6 + 3.7 * 30 + 0.9, look, true, false)
 	_volume(b, 9.6 + 3.7 * 30, 9.6 + 3.7 * 43 + 0.9, look, true, false)
 	_volume(d, 9.6 + 3.7 * 43, 9.6 + 3.7 * 48 + 0.9, look, true, false)
-	_crown(b, 9.6 + 3.7 * 43 + 0.35, 0.0)
+	_crown(b, 9.6 + 3.7 * 43 + 0.35, 0.0, false)          # le toit du belvédère (city_tower.gd)
 	_crown(d, 9.6 + 3.7 * 48 + 0.35, 34.0)
 	_crown(a, 9.6 + 3.7 * 30 + 0.35, 0.0)
 	city.tower_sign(self, "HORIZON", Vector3(m.x, 9.6 + 3.7 * 42.0, m.y + 14.56), 0.0, 3.4)

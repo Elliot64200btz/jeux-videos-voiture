@@ -24,7 +24,9 @@ const LIST := {
 	"endurance": ["C'est un métier", "Gagner l'endurance de Bernard.", "endurance", 1],
 	"survie": ["Dernier debout", "Gagner la survie de Karim.", "survie", 1],
 	"arene": ["Un coup de marteau et ça repart", "Gagner le casse-tôle de Momo.", "arene", 1],
-	"six_epreuves": ["Le tour du pays", "Gagner les six épreuves.", "epreuves", 6],
+	"grandval": ["Une ville pour toi tout seul", "Gagner la nuit de Grandval.", "grandval", 1],
+	"horizon": ["La tête dans les nuages", "Monter au sommet de la tour Horizon.", "horizon", 1],
+	"six_epreuves": ["Le tour du pays", "Gagner six épreuves différentes.", "epreuves", 6],
 	"vingt_victoires": ["Plus de place sur l'étagère", "Gagner 20 épreuves.", "victoires", 20],
 	"trois_voitures": ["Petite collection", "Posséder 3 voitures.", "voitures", 3],
 	"huit_voitures": ["Le musée de Marcel", "Posséder 8 voitures.", "voitures", 8],
@@ -168,6 +170,7 @@ func _values() -> Dictionary:
 	if is_instance_valid(game):
 		out["amis"] = int(game.together() and not game.online.players.is_empty())
 		var here: Vector3 = game._player_position()
+		out["horizon"] = int(here.distance_to(game.world.city.tower.TOP) < 30.0)
 		out["belvedere"] = int(here.distance_to(game.world.places.belvedere_point) < 45.0)
 	return out
 

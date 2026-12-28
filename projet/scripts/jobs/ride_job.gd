@@ -8,6 +8,9 @@ const STOPS := [
 	["la mairie", Vector3(49.5, 0.08, 34.0)], ["la boulangerie", Vector3(-13.2, 0.08, 40.0)], ["le garage de Marcel", Vector3(-58.0, 0.05, 48.0)],
 	["la casse de Gérard", Vector3(66.0, 0, 268.0)], ["le Relais 107", Vector3(338.0, 0.55, 409.0)], ["Auto-Pièces 107", Vector3(716.0, 14.0, -392.0)],
 	["la rue Basse", Vector3(-2.8, 0.08, 74.0)], ["le hameau des Granges", Vector3(-637.0, 14.4, 40.0)], ["l'entrée du village", Vector3(100.0, 0.08, 17.0)],
+	["la tour Horizon, à Grandval", Vector3(500.0, 4.08, 194.6)], ["la place de la République, à Grandval", Vector3(500.0, 4.08, 209.4)],
+	["l'hôtel Mistral, à Grandval", Vector3(660.0, 4.08, 264.6)], ["le parc Pasteur, à Grandval", Vector3(580.0, 4.08, 279.4)],
+	["la rue des Forges, à Grandval", Vector3(437.4, 4.08, 100.0)],
 ]
 const WORDS := {
 	"bonjour": ["« Bonjour ! %s, et doucement, je sors de table. »", "« %s, s'il vous plaît. J'ai rendez-vous, mais pas avec la mort. »", "« Ah, enfin ! %s. Vous conduisez depuis longtemps ? »", "« %s. Et si vous pouviez éviter les trous… »"],

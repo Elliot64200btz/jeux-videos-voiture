@@ -81,6 +81,7 @@ const TOGETHER := {
 	"drift": "75 secondes de glisse en même temps sur le parking. Vos voitures ne se touchent pas : que le style compte.",
 	"endurance": "Deux boucles de 4,5 km avec un seul plein : il faudra s'arrêter au Relais 107.",
 	"survie": "À chaque borne, le dernier est éliminé. Essence comptée, pannes au hasard, deux kits de réparation.",
+	"grandval": "Trois tours de Grandval, de nuit, entre les tours. Les rues sont fermées, les voitures garées restent.",
 	"arene": "Tous dans l'arène, la dernière voiture qui roule gagne. Les chocs abîment vraiment vos voitures !",
 }
 

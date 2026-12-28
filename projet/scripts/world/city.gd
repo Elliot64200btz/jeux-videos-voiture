@@ -6,6 +6,7 @@ const Plan := preload("res://scripts/world/city_plan.gd")
 const Block := preload("res://scripts/world/city_block.gd")
 
 const Life := preload("res://scripts/world/city_life.gd")
+const Tower := preload("res://scripts/world/city_tower.gd")
 
 const LAMP_STEP := 27.0
 ## Portes de la ville, côté extérieur du boulevard : le trottoir s'y ouvre.
@@ -19,6 +20,7 @@ var crown: StandardMaterial3D              # couronnes lumineuses des tours
 var beacon: StandardMaterial3D             # balises rouges
 var signs: ShaderMaterial
 var spots: Array = []                      # places de stationnement le long des trottoirs : [position, cap]
+var tower: Tower                           # belvédère de la tour Horizon
 var life: Life                             # passants et voitures garées
 var clock := 0.0                           # horloge des feux
 var shared := Callable()                   # entre amis : l'horloge commune, sinon -1
@@ -62,6 +64,9 @@ func build(w: World) -> void:
 	life.position.y = -Plan.Y                  # elle compte en altitude réelle
 	add_child(life)
 	life.setup(world)
+	tower = Tower.new()
+	tower.position.y = -Plan.Y
+	add_child(tower)
 
 
 func _materials() -> void:

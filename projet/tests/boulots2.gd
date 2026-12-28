@@ -9,9 +9,10 @@ const PumpJob := preload("res://scripts/jobs/pump_job.gd")
 const RideJob := preload("res://scripts/jobs/ride_job.gd")
 const DropJob := preload("res://scripts/jobs/drop_job.gd")
 const FixJob := preload("res://scripts/jobs/fix_job.gd")
+const GlassJob := preload("res://scripts/jobs/glass_job.gd")
 ## Gain attendu quand le travail est bien fait : [au moins, au plus].
 const GAINS := {"flowers": [35, 75], "posters": [30, 75], "litter": [35, 75], "mow": [25, 70], "bins": [25, 65], "windows": [50, 95], "market": [45, 90],
-	"pizza": [35, 100], "moving": [45, 95], "wood": [45, 90], "site": [60, 110], "pump": [35, 90], "wash": [45, 95], "fix": [50, 95], "taxi": [40, 190], "express": [60, 125]}
+	"pizza": [35, 100], "moving": [45, 95], "wood": [45, 90], "site": [60, 110], "pump": [35, 90], "wash": [45, 95], "fix": [50, 95], "tower": [65, 130], "taxi": [40, 190], "express": [60, 125]}
 
 
 func _ready() -> void:
@@ -49,7 +50,9 @@ func one(id: String) -> void:
 	check(label + " : commence", job != null and job.id == id, jobs.refusal(id))
 	if job == null:
 		return
-	if job is HoldJob:
+	if job is GlassJob:
+		await glass(job)
+	elif job is HoldJob:
 		await hold_work(job)
 	elif job is HaulJob:
 		await haul(job)
@@ -112,6 +115,41 @@ func hold_work(job: HoldJob) -> void:
 		await keep(func() -> bool: return job._busy < 0 and job.seconds > 0.0 and job.spots[i]["done"] or (job._swing > 0.0 and absf(job._needle() - 0.5) < 0.05))
 	check("   tout est fait", job.count_done() == job.spots.size(), job.count_done())
 	await go(job.boss_at + Basis(Vector3.UP, JobYard.POSTS[job.boss][1]) * Vector3(0, 0, -1.6), 0.5)
+	await tap("interact")
+
+
+func glass(job: GlassJob) -> void:
+	await wait(2.6)
+	for turn in 40:
+		if job.count_done() == job.spots.size():
+			break
+		var a: PlayerAvatar = main.avatar
+		if a.global_position.distance_to(job._cradle.global_position) > 3.6:
+			check("   sur la nacelle", false, [a.global_position, job._cradle.global_position])
+			return
+		if offered().begins_with("Descendre"):
+			await tap("interact")
+			await wait(3.0)
+			continue
+		if job.left <= 0:
+			await go(job.refill_at, 0.5, a.global_position)
+			check("   raclette", offered() == job.refill, offered())
+			await tap("interact")
+			continue
+		var i := -1
+		for k in job.spots.size():
+			if not job.spots[k]["done"] and job._ready_for(k):
+				i = k
+				break
+		await go(job.spots[i]["at"], 0.4, a.global_position)
+		if not offered().contains("maintiens"):
+			check("   vitre %d" % i, false, [offered(), a.global_position, job.spots[i]["at"]])
+			return
+		await keep(func() -> bool: return job._busy < 0 and job.spots[i]["done"])
+	check("   tout est propre", job.count_done() == job.spots.size(), job.count_done())
+	await wait(2.4)
+	check("   revenu en bas", main.avatar.global_position.distance_to(job.boss_at) < 4.0, main.avatar.global_position)
+	await go(job.boss_at + Vector3(0, 0, 1.6), 0.5, main.avatar.global_position)
 	await tap("interact")
 
 

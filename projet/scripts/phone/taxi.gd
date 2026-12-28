@@ -12,6 +12,9 @@ const STOPS := [
 	["Casse de Gérard", Vector3(84.0, 0, 274.0), PI],
 	["Relais 107", Vector3(320.0, 0, 431.0), PI],
 	["Auto-Pièces 107", Vector3(738.0, 0, -380.0), 0.0],
+	["Grandval, place de la République", Vector3(462.0, 0, 211.5), PI],
+	["Grandval, tour Horizon", Vector3(476.0, 0, 193.5), 0.0],
+	["Grandval, parc Pasteur", Vector3(560.0, 0, 280.5), PI],
 ]
 
 var game: Node
@@ -60,6 +63,17 @@ func refusal() -> String:
 	return ""
 
 
+## Le noir entre deux endroits ; l'ascenseur de la tour Horizon s'en sert aussi.
+func darken() -> void:
+	_veil.visible = true
+	await create_tween().tween_property(_veil, "color:a", 1.0, 0.5).finished
+
+
+func lighten() -> void:
+	await create_tween().tween_property(_veil, "color:a", 0.0, 0.6).finished
+	_veil.visible = false
+
+
 func ride(stop: Array) -> void:
 	var price := fare(stop[1])
 	if riding or refusal() != "" or State.money < price:
@@ -68,8 +82,7 @@ func ride(stop: Array) -> void:
 	var km := _km(stop[1])
 	State.add_money(-price, "Taxi")
 	game.hands_off()
-	_veil.visible = true
-	await create_tween().tween_property(_veil, "color:a", 1.0, 0.5).finished
+	await darken()
 	Son.play("porte_ferme", -8.0)
 	var at: Vector3 = stop[1]
 	game.avatar.global_position = Vector3(at.x, game.world.ground_at(at.x, at.z) + 0.1, at.z)
@@ -78,8 +91,7 @@ func ride(stop: Array) -> void:
 	if not game.online.guest():              # l'heure d'une partie commune appartient à celui qui l'a ouverte
 		game.world.weather.set_hour(game.world.weather.hour + km / PACE)
 	await get_tree().create_timer(0.7).timeout
-	await create_tween().tween_property(_veil, "color:a", 0.0, 0.6).finished
-	_veil.visible = false
+	await lighten()
 	riding = false
 	if game.modal == null:
 		game.hands_on()

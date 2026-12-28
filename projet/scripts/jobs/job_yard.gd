@@ -11,6 +11,7 @@ const POSTS := {
 	"lucien": [Vector3(-18.3, 0.08, 21.4), -PI / 2, "Lucien, du café"],
 	"momo": [Vector3(321.6, 0.55, 434.0), 0.0, "Momo, du Relais"],
 	"bernard": [Vector3(12.6, 0.02, 2.4), 0.6 + PI, "Bernard, à tout faire"],
+	"yanis": [Vector3(484.0, 4.08, 191.6), PI, "Yanis, laveur de vitres"],
 	"nadia": [Vector3(-17.4, 0.08, 14.9), 0.0, "Nadia"],
 }
 const LOOKS := {
@@ -20,6 +21,8 @@ const LOOKS := {
 		"shapes": {"age": 0.6, "corpulence": 0.6, "ventre": 0.7, "joues": 0.4, "taille": -0.2}},
 	"momo": {"gender": 0, "skin": 3, "eyes": 1, "hair": 0, "hair_style": 2, "outfit": 1, "top": 2, "bottom": 0, "brows": 2, "beard": 1, "glasses": 0,
 		"shapes": {"age": 0.25, "corpulence": 0.1, "muscles": 0.3, "taille": 0.3}},
+	"yanis": {"gender": 0, "skin": 2, "eyes": 1, "hair": 1, "hair_style": 6, "outfit": 2, "top": 3, "bottom": 1, "brows": 2, "beard": 1, "glasses": 0,
+		"shapes": {"age": 0.2, "corpulence": -0.3, "muscles": 0.5, "epaules": 0.4, "visage_long": 0.3, "taille": 0.4}},
 	"bernard": {"gender": 0, "skin": 2, "eyes": 3, "hair": 4, "hair_style": 1, "outfit": 1, "top": 4, "bottom": 2, "brows": 2, "beard": 2, "glasses": 0,
 		"shapes": {"age": 0.65, "corpulence": 0.45, "muscles": 0.6, "epaules": 0.6, "taille": 0.4}},
 }

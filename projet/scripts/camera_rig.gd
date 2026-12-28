@@ -15,6 +15,7 @@ var menu_center := Vector3.ZERO
 var _glide := 0.0                       # passage d'une vue à l'autre : secondes restantes
 var _glide_time := 1.0
 var _glide_from := Transform3D.IDENTITY
+var zoom := 1.0                           # longue-vue
 var _glide_fov := 70.0
 var _plain := Transform3D.IDENTITY
 var _look := Vector2.ZERO
@@ -56,8 +57,8 @@ func next_view() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		if mode == "foot":
-			yaw -= event.relative.x * 0.0032
-			pitch = clampf(pitch - event.relative.y * 0.0028, -1.1, 0.7)
+			yaw -= event.relative.x * 0.0032 / zoom
+			pitch = clampf(pitch - event.relative.y * 0.0028 / zoom, -1.1, 0.7)
 		elif mode == "car":
 			_look.x = clampf(_look.x - event.relative.x * 0.003, -PI, PI)
 			_look.y = clampf(_look.y - event.relative.y * 0.0022, -0.6, 0.5)
@@ -67,8 +68,8 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Tourne la tête, ou la vue autour de la voiture, comme le ferait la souris.
 func look_by(move: Vector2) -> void:
 	if mode == "foot":
-		yaw -= move.x * 0.0046
-		pitch = clampf(pitch - move.y * 0.0036, -1.1, 0.7)
+		yaw -= move.x * 0.0046 / zoom
+		pitch = clampf(pitch - move.y * 0.0036 / zoom, -1.1, 0.7)
 	elif mode == "car":
 		_look.x = clampf(_look.x - move.x * 0.005, -PI, PI)
 		_look.y = clampf(_look.y - move.y * 0.003, -0.6, 0.5)
@@ -235,7 +236,8 @@ func _update_foot() -> void:
 		return
 	person.camera_yaw = yaw
 	var rot := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch)
-	cam.fov = 72.0
+	cam.fov = 72.0 / zoom
+	cam.near = 3.0 if zoom > 1.0 else 0.08     # la longue-vue passe par-dessus le garde-corps
 	person.body.visible = foot_view == 0
 	if foot_view == 1:
 		cam.global_transform = Transform3D(rot, person.global_position + Vector3(0, person.body.eye_height(), 0))
