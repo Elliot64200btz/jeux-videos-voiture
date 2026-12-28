@@ -60,6 +60,13 @@ func _ready() -> void:
 	post.unread = {"ABCDEFGH": 1}
 	var shots := {"accueil": ["", null], "amis": ["amis", null], "ami": ["amis", "ABCDEFGH"], "messages": ["messages", null], "fil": ["messages", "ABCDEFGH"], "boulots": ["boulots", null], "boulot": ["boulots", "bread"],
 		"annonces": ["annonces", null], "annonce": ["annonces", PhoneBook.ads()[0]], "carte": ["carte", null], "compte": ["compte", null], "meteo": ["meteo", null], "photo": ["photo", null], "marcel": ["marcel", null]}
+	print("prêt ", Time.get_ticks_msec())
+	if not "decor" in args:
+		main.world.visible = false
+		var sky := main.get_viewport().get_camera_3d()
+		sky.environment = Environment.new()
+		sky.environment.background_mode = Environment.BG_COLOR
+		sky.environment.background_color = Color(0.45, 0.52, 0.58)
 	main.open_phone()
 	await _wait(12)
 	for n: String in shots:

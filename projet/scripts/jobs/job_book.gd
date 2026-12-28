@@ -9,8 +9,13 @@ const BOSSES := {
 	"gerard": {"name": "Gérard", "place": "à la casse", "open": 7.5, "close": 19.5, "cut": 0.12},
 	"paulette": {"name": "Paulette", "place": "à la boulangerie", "open": 6.5, "close": 19.0, "cut": 0.0},
 	"josiane": {"name": "Josiane", "place": "colis à la boulangerie", "open": 13.0, "close": 19.0, "cut": 0.08},
+	"solange": {"name": "Solange", "place": "devant la mairie", "open": 8.0, "close": 18.0, "cut": 0.0},
+	"lucien": {"name": "Lucien", "place": "devant le café", "open": 7.0, "close": 22.5, "cut": 0.0},
+	"bernard": {"name": "Bernard", "place": "au chantier, au nord du carrefour", "open": 7.0, "close": 18.5, "cut": 0.0},
+	"momo": {"name": "Momo", "place": "au Relais 107", "open": 7.0, "close": 21.5, "cut": 0.0},
+	"nadia": {"name": "Nadia", "place": "par téléphone", "open": 6.0, "close": 23.5, "cut": 0.0},
 }
-## Les boulots. patron, places par jour, gain habituel (pour le tableau), métier appris.
+## Les boulots. patron, places par jour, gain habituel (pour le tableau), métier appris ; car : il faut sa voiture.
 const JOBS := {
 	"garage": {"title": "Coup de main au garage", "boss": "marcel", "day": 3, "gain": "50 à 120 €",
 		"about": "La voiture d'un client est au garage : une roue, des plaquettes, une vidange ou une batterie, avec les vrais gestes."},
@@ -20,8 +25,41 @@ const JOBS := {
 		"about": "Le pain chaud et le journal aux bonnes portes du village, avant l'heure du café."},
 	"parcels": {"title": "Colis de Josiane", "boss": "josiane", "day": 1, "gain": "45 à 100 €",
 		"about": "Les pièces commandées à la zone arrivent à la boulangerie. À toi de les porter chez les gens."},
+	"flowers": {"title": "Arroser les jardinières", "boss": "solange", "day": 1, "gain": "35 à 60 €",
+		"about": "Huit jardinières ont soif sur la place. L'eau est à la fontaine."},
+	"posters": {"title": "Coller les affiches", "boss": "solange", "day": 1, "gain": "30 à 60 €",
+		"about": "Sept affiches pour la fête mécanique, bien droites si possible."},
+	"litter": {"title": "Ramasser les déchets", "boss": "solange", "day": 1, "gain": "35 à 65 €",
+		"about": "Le vent a semé des papiers dans tout le village."},
+	"mow": {"title": "Tondre la pelouse", "boss": "solange", "day": 1, "gain": "30 à 55 €",
+		"about": "L'herbe de la mairie arrive aux genoux. La tondeuse t'attend."},
+	"bins": {"title": "Sortir les poubelles", "boss": "solange", "day": 1, "gain": "30 à 50 €",
+		"about": "Six bacs à rouler au bord de la rue avant le passage du camion."},
+	"windows": {"title": "Laver les vitrines", "boss": "lucien", "day": 1, "gain": "50 à 85 €",
+		"about": "Le café et la boulangerie : une raclette, un seau, de l'huile de coude."},
+	"market": {"title": "Monter le marché", "boss": "lucien", "day": 1, "gain": "50 à 80 €",
+		"about": "Neuf caisses de fruits et légumes à porter sur le bon étal."},
+	"pizza": {"title": "Livrer les pizzas", "boss": "lucien", "day": 2, "gain": "40 à 90 €", "car": true,
+		"about": "Quatre adresses, et tout doit arriver chaud. Avec ta voiture."},
+	"moving": {"title": "Déménagement", "boss": "bernard", "day": 1, "gain": "50 à 85 €",
+		"about": "Du canapé à la vaisselle de mamie, tout doit entrer dans la maison sans casse."},
+	"wood": {"title": "Ranger le bois", "boss": "bernard", "day": 1, "gain": "50 à 80 €",
+		"about": "Neuf brassées de bûches à empiler contre un mur, au sec."},
+	"site": {"title": "Maçonnerie au chantier", "boss": "bernard", "day": 2, "gain": "65 à 100 €",
+		"about": "Des parpaings et du ciment. Le mur que tu montes reste là et grandit de jour en jour."},
+	"pump": {"title": "Pompiste au Relais", "boss": "momo", "day": 2, "gain": "40 à 80 €",
+		"about": "Servir le bon carburant, au bon montant, et soigner les pare-brise."},
+	"wash": {"title": "Laver une voiture", "boss": "momo", "day": 2, "gain": "55 à 85 €",
+		"about": "Jet, éponge, peau de chamois : de la boue au brillant."},
+	"fix": {"title": "Dépannage au bord de la route", "boss": "momo", "day": 2, "gain": "60 à 85 €", "car": true,
+		"about": "Deux automobilistes en panne. Écoute-les, et sors le bon matériel. Avec ta voiture."},
+	"taxi": {"title": "Taxi", "boss": "nadia", "day": 3, "gain": "60 à 160 €", "car": true,
+		"about": "Trois clients à conduire en douceur, payés au kilomètre. Avec ta voiture."},
+	"express": {"title": "Colis urgents", "boss": "nadia", "day": 2, "gain": "70 à 110 €", "car": true,
+		"about": "Trois colis fragiles à porter dans tout le pays, à l'heure. Avec ta voiture."},
 }
-const ORDER := ["garage", "scrap", "bread", "parcels"]
+const ORDER := ["garage", "scrap", "bread", "parcels", "flowers", "posters", "litter", "mow", "bins", "windows", "market", "pizza",
+	"moving", "wood", "site", "pump", "wash", "fix", "taxi", "express"]
 const FULL := 100.0                      # réputation la plus haute : cinq étoiles
 
 
@@ -73,6 +111,11 @@ static func discount(boss: String) -> float:
 
 static func price(boss: String, full: int) -> int:
 	return maxi(1, int(round(full * (1.0 - discount(boss)))))
+
+
+## Ce travail se fait-il avec sa voiture ?
+static func by_car(job: String) -> bool:
+	return JOBS[job].get("car", false)
 
 
 # --- Travail fait ------------------------------------------------------------------------------------

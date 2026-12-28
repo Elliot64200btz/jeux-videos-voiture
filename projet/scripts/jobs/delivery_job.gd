@@ -8,6 +8,7 @@ const GOODS := {
 	"journal": ["journal", "journaux"], "colis_petit": ["petit colis", "petits colis"], "colis_moyen": ["gros colis", "gros colis"], "colis_long": ["colis long", "colis longs"]}
 const WRONG := ["« Ah non, je n'ai rien demandé. Regardez le numéro ! »", "« Ce n'est pas ici. Mais ça sent bon. »", "« Vous vous trompez de porte, jeune gens. »"]
 const Village := preload("res://scripts/jobs/village.gd")
+const DoorScene := preload("res://scripts/jobs/door_scene.gd")
 const START := Jobs.PAULETTE
 
 var _doors: Array = []                   # toutes les portes : {at, yaw, number, street, who, sill}
@@ -261,42 +262,15 @@ func _answer() -> void:
 		_open = {"door": d, "time": 0.0, "note": true}
 		_said = "Un mot sur la porte : « Parti au jardin. Laissez tout sur le seuil, merci ! »"
 		return
-	var face := Basis(Vector3.UP, d["yaw"])
-	var dark := MeshInstance3D.new()
-	var quad := QuadMesh.new()
-	quad.size = Vector2(1.03, 2.22)
-	dark.mesh = quad
-	dark.material_override = JobProps.paint(Color(0.012, 0.010, 0.009), 1.0)
-	dark.layers = 2
-	add_child(dark)
-	dark.global_transform = Transform3D(face, d["sill"] + face * Vector3(0, 1.13, 0.028))
-	var leaf := JobProps.put(self, "battant", d["sill"] + face * Vector3(-0.52, 0.02, 0.03), float(d["yaw"]))
-	leaf.create_tween().tween_property(leaf, "rotation:y", float(d["yaw"]) - 1.75, 0.5).set_trans(Tween.TRANS_SINE)
-	Son.play_at("porte_ouvre", d["at"], -4.0, 0.8)
-	var n := person(who[0], _face_of(who), d["sill"] + face * Vector3(0.05, 0.10, 0.22), float(d["yaw"]) + PI)
-	n.converse(3.0)
-	_open = {"door": d, "leaf": leaf, "dark": dark, "npc": n, "time": 0.0}
+	var scene := DoorScene.new()
+	scene.open(self, d, who[0], Village.face_of(who))
+	_open = {"door": d, "scene": scene, "time": 0.0}
 	if s.is_empty():
 		_wrong += 1
 		_said = "%s : %s" % [who[0], WRONG[_wrong % WRONG.size()]]
 		_open["closing"] = 3.2
 	else:
 		_said = "%s : %s" % [who[0], who[4 if id == "bread" else 5]]
-
-
-## Toujours le même visage pour le même habitant.
-func _face_of(who: Array) -> Dictionary:
-	seed(hash(who[0]))
-	var look := Humanoid.random_look()
-	for i in 30:
-		if look["gender"] == who[1]:
-			break
-		look = Humanoid.random_look()
-	look["shapes"]["age"] = who[2]
-	if float(who[2]) > 0.7:
-		look["hair"] = 4
-	randomize()
-	return look
 
 
 ## La fenêtre où l'on choisit ce qu'on donne.
@@ -378,8 +352,8 @@ func _given(pile: Dictionary) -> void:
 		for g in pile:
 			for i in int(pile[g]):
 				JobProps.put(self, g, d["sill"] + Basis(Vector3.UP, d["yaw"]) * Vector3(0.35 - 0.22 * i, 0.16, 0.24), float(d["yaw"]) + 0.4 * i)
-	elif is_instance_valid(_open.get("npc")):
-		(_open["npc"] as NPC).converse(2.0)
+	elif _open.has("scene"):
+		(_open["scene"] as DoorScene).npc.converse(2.0)
 	Son.play("ui_succes" if wrong == 0 else "ui_refus", -10.0, 1.0, "Interface")
 	_open["time"] = 0.0
 	_open["closing"] = 4.5 if who[3] == "bavard" else 1.8
@@ -398,15 +372,8 @@ func _given(pile: Dictionary) -> void:
 func _shut() -> void:
 	var o := _open
 	_open = {}
-	if not o.has("leaf"):
-		return
-	var leaf: Node3D = o["leaf"]
-	var t := leaf.create_tween()
-	t.tween_property(leaf, "rotation:y", float(o["door"]["yaw"]), 0.45)
-	t.tween_callback(leaf.queue_free)
-	(o["npc"] as Node).queue_free()
-	(o["dark"] as Node).get_tree().create_timer(0.45).timeout.connect((o["dark"] as Node).queue_free)
-	Son.play_at("porte_ferme", o["door"]["at"], -6.0, 0.8)
+	if o.has("scene"):
+		(o["scene"] as DoorScene).shut()
 
 
 # --- Feuille, carte et paie ----------------------------------------------------------------------------------------------------

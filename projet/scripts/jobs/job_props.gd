@@ -1,18 +1,19 @@
 class_name JobProps
 extends RefCounted
-## Les objets des petits boulots (outils/objets_boulots.py) : chacun est copié d'un seul fichier, chargé une fois.
+## Les objets des petits boulots (outils/objets_boulots.py et objets_boulots2.py), chargés une seule fois.
 
-const FILE := "res://assets/boulots/objets.glb"
+const FILES := ["res://assets/boulots/objets.glb", "res://assets/boulots/objets2.glb"]
 
 static var _shelf := {}                  # nom -> maillage
 static var _tinted := {}
 
 
 static func _load() -> void:
-	var root: Node = (load(FILE) as PackedScene).instantiate()
-	for m: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
-		_shelf[str(m.name)] = m.mesh
-	root.free()
+	for file: String in FILES:
+		var root: Node = (load(file) as PackedScene).instantiate()
+		for m: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+			_shelf[str(m.name)] = m.mesh
+		root.free()
 
 
 static func mesh(id: String) -> Mesh:

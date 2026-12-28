@@ -46,3 +46,18 @@ static func doors(world: World) -> Array:
 
 static func address(door: Dictionary) -> String:
 	return "%d %s" % [door["number"], door["street"]]
+
+
+## Toujours le même visage pour le même habitant.
+static func face_of(who: Array) -> Dictionary:
+	seed(hash(who[0]))
+	var look := Humanoid.random_look()
+	for i in 30:
+		if look["gender"] == who[1]:
+			break
+		look = Humanoid.random_look()
+	look["shapes"]["age"] = who[2]
+	if float(who[2]) > 0.7:
+		look["hair"] = 4
+	randomize()
+	return look

@@ -8,7 +8,11 @@ const COLORS := [Color(0.42, 0.78, 1.0), Color(1.0, 0.45, 0.42), Color(0.56, 0.9
 	Color(0.74, 0.64, 1.0), Color(0.36, 0.92, 0.85), Color(0.84, 0.72, 0.60), Color(0.88, 0.96, 0.45)]
 const BEHIND := 130.0                    # à pied, on le montre un peu dans le passé : son pas reste régulier
 const DOINGS := {"bricole": "bricole sa voiture", "menu": "regarde un menu", "carte": "regarde la carte", "personnage": "se change", "absent": "s'est absenté", "telephone": "regarde son téléphone", "epreuve": "en pleine épreuve",
-	"boulot_garage": "aide Marcel au garage", "boulot_tri": "trie les métaux", "boulot_livraison": "livre dans le village"}
+	"boulot_garage": "aide Marcel au garage", "boulot_tri": "trie les métaux", "boulot_livraison": "livre dans le village",
+	"boulot_fleurs": "arrose les fleurs", "boulot_affiches": "colle des affiches", "boulot_dechets": "ramasse les déchets", "boulot_vitres": "lave les vitrines",
+	"boulot_tonte": "tond la pelouse", "boulot_poubelles": "sort les poubelles", "boulot_marche": "monte le marché", "boulot_demenage": "déménage un canapé",
+	"boulot_bois": "range du bois", "boulot_chantier": "monte un mur", "boulot_pompe": "sert à la pompe", "boulot_lavage": "lave une voiture",
+	"boulot_depannage": "dépanne quelqu'un", "boulot_taxi": "fait le taxi", "boulot_pizza": "livre des pizzas", "boulot_express": "livre des colis urgents"}
 
 var id := 0
 var home := -1                           # sa maison dans l'impasse, ou -1

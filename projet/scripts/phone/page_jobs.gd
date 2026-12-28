@@ -43,7 +43,7 @@ func _one(page: VBoxContainer, id: String) -> void:
 	if j.get("car", false):
 		page.add_child(Kit.action("Je suis partant", _take.bind(id), why == "" and game.jobs.current == null, Kit.GREEN))
 	else:
-		var p: Vector3 = Jobs.PLACES[id]
+		var p: Vector3 = Jobs.place_of(id)
 		page.add_child(Kit.action("M'y emmener (%s)" % far(Vector2(p.x, p.z)), guide_to.bind(j["title"], Vector2(p.x, p.z))))
 
 

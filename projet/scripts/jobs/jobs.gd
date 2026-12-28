@@ -1,16 +1,30 @@
 class_name Jobs
 extends Node3D
-## Les petits boulots : gagner de l'argent à pied. Tableau d'annonces devant le garage, patrons à leur poste,
-## un boulot à la fois, arrêt propre quand on s'éloigne, qu'on monte en voiture ou qu'une épreuve commence.
+## Les petits boulots : gagner de l'argent à pied ou avec sa voiture. Tableau d'annonces devant le garage, patrons à leur
+## poste, un boulot à la fois, arrêt propre quand on s'éloigne ou qu'une épreuve commence.
+
+const JobYard := preload("res://scripts/jobs/job_yard.gd")
+const ChoreJob := preload("res://scripts/jobs/chore_job.gd")
+const HaulJob := preload("res://scripts/jobs/haul_job.gd")
+const MowJob := preload("res://scripts/jobs/mow_job.gd")
+const WashJob := preload("res://scripts/jobs/wash_job.gd")
+const PumpJob := preload("res://scripts/jobs/pump_job.gd")
+const RideJob := preload("res://scripts/jobs/ride_job.gd")
+const DropJob := preload("res://scripts/jobs/drop_job.gd")
+const FixJob := preload("res://scripts/jobs/fix_job.gd")
 
 const BOARD := Vector3(-62.4, 0.035, 53.2)
 const BOARD_YAW := 1.85
 const PAULETTE := Vector3(-18.3, 0.08, 41.6)
 const LIFT := Vector3(-72.9, 0.045, 38.0)         # entre les deux colonnes du pont
+## Où aller voir le patron quand ce n'est pas un de ceux de JobYard.POSTS.
 const PLACES := {"garage": Vector3(-70.5, 0, 33.0), "scrap": Scrapyard.GERARD, "bread": PAULETTE, "parcels": PAULETTE}
 const POSES := ["porter", "accroupi", "penche", "frotter", "ramasser", "pousser", "arroser"]
 
-static var kinds := {"garage": GarageJob, "scrap": ScrapJob, "bread": DeliveryJob, "parcels": DeliveryJob}
+static var kinds := {"garage": GarageJob, "scrap": ScrapJob, "bread": DeliveryJob, "parcels": DeliveryJob,
+	"flowers": ChoreJob, "posters": ChoreJob, "litter": ChoreJob, "windows": ChoreJob, "mow": MowJob, "wash": WashJob, "pump": PumpJob,
+	"bins": HaulJob, "market": HaulJob, "moving": HaulJob, "wood": HaulJob, "site": HaulJob,
+	"pizza": DropJob, "express": DropJob, "taxi": RideJob, "fix": FixJob}
 
 const LOOKS := {
 	"paulette": {"gender": 1, "skin": 1, "eyes": 1, "hair": 4, "hair_style": 1, "outfit": 1, "top": 3, "bottom": 0, "brows": 1, "beard": 0, "glasses": 1,
@@ -22,11 +36,17 @@ const HELLO := {
 	"gerard": ["« Le métal, ça se trie. Mélangé, ça vaut rien. »", "« Tiens, mon trieur. Fais gaffe aux doigts. »", "« Toi, je te laisserais les clés de la casse. Enfin… presque. »"],
 	"paulette": ["« Mon livreur s'est fait une entorse. Tu as de bonnes jambes, toi ? »", "« Bonjour mon petit ! Le pain sort du four. »", "« Tout le village demande si c'est bien toi qui livres ! »"],
 	"josiane": ["Paulette : « Josiane m'a laissé des colis pour le village. Elle te paie à la fin. »", "Paulette : « Les colis de Josiane sont là. Elle dit que tu es sérieux. »", "Paulette : « Josiane ne veut plus que toi pour ses colis ! »"],
+	"solange": ["« Tu cherches du travail ? La commune en a plus que d'argent, mais on s'arrangera. »", "« Ah, mon employé municipal préféré ! C'est vrai, je n'en ai pas d'autre. »", "« Si tu te présentes aux élections, préviens-moi. J'aurai peur. »"],
+	"lucien": ["« Un café ? Non ? Du travail, alors. J'en ai plus que de cafés. »", "« Te revoilà ! Assieds-toi. Non, en fait, reste debout, j'ai besoin de toi. »", "« Pour toi, le café est gratuit. Le travail, lui, est toujours payé. »"],
+	"bernard": ["« Tu sais porter ? Alors tu sais tout faire. Enfile des gants. »", "« Encore toi ! Ton dos va bien ? On va arranger ça. »", "« Avec toi, on finira cette maison avant ma retraite. »"],
+	"momo": ["« Bienvenue au Relais. Ici, on sent l'essence, mais on sourit. »", "« Salut, champion ! Il y a du monde aujourd'hui. »", "« Je pensais t'offrir une casquette. Puis j'ai vu le prix des casquettes. »"],
+	"nadia": ["Nadia : « Centrale, j'écoute. Tu as une voiture et le permis ? Tu es pris. »", "Nadia : « Ah, ma voiture numéro sept ! J'ai du monde pour toi. »", "Nadia : « Les clients te demandent par ton prénom. C'est bon signe. »"],
 }
 
 var game: Node
 var current: Job
 var screen: JobScreen
+var yard: JobYard
 var _paulette: NPC
 var _panel: JobPanel
 var _check := 0.0
@@ -44,6 +64,9 @@ func setup(owner_: Node) -> void:
 	JobProps.solid(self, BOARD + Vector3(0, 1.0, 0), Vector3(1.75, 2.0, 0.18), BOARD_YAW)
 	_paulette = _boss_at("Paulette", LOOKS["paulette"], PAULETTE, -PI / 2)
 	ScrapJob.dress(self)
+	yard = JobYard.new()
+	add_child(yard)
+	yard.setup(game)
 	_day_check()
 
 
@@ -78,7 +101,7 @@ func _process(delta: float) -> void:
 		return
 	if game.events.active():
 		stop("epreuve")
-	elif game.driving:
+	elif game.driving and not current.wheels:
 		stop("voiture")
 	elif current.reach > 0.0 and game.avatar.global_position.distance_to(current.center) > current.reach:
 		stop("loin")
@@ -124,7 +147,7 @@ func refusal(id: String) -> String:
 
 
 func start(id: String) -> void:
-	if current != null or game.driving or game.events.active() or refusal(id) != "":
+	if current != null or (game.driving and not JobBook.by_car(id)) or game.events.active() or refusal(id) != "":
 		return
 	if game.modal != null:
 		game.modal.close()
@@ -246,7 +269,22 @@ func offer(at: Vector3) -> Array:
 		return ["Parler à Paulette, la boulangère", talk]
 	if at.distance_to(BOARD) < 2.5:
 		return ["Lire le tableau d'annonces", open_board]
+	var who := yard.boss_near(at)
+	if who != "":
+		return ["Parler à %s" % JobYard.POSTS[who][2], talk_to.bind(who)]
 	return []
+
+
+func talk_to(who: String) -> void:
+	yard.greet(who)
+	var m := Modal.new(JobYard.POSTS[who][2], "", 640.0, 330.0)
+	game._open_modal(m)
+	work_menu(m, who)
+
+
+## L'endroit où l'on prend ce travail ; pour la centrale, le téléphone suffit.
+static func place_of(id: String) -> Vector3:
+	return PLACES[id] if PLACES.has(id) else JobYard.POSTS[JobBook.JOBS[id]["boss"]][0]
 
 
 func talk() -> void:
@@ -278,10 +316,10 @@ func work_menu(m: Modal, boss: String) -> void:
 		if j["boss"] != boss:
 			continue
 		var why := refusal(id)
-		m.add_button("%s : %s" % [j["title"], j["gain"]] if why == "" else j["title"], brief.bind(id), why == "" and not game.driving)
+		m.add_button("%s : %s" % [j["title"], j["gain"]] if why == "" else j["title"], brief.bind(id), why == "" and (not game.driving or JobBook.by_car(id)))
 		if why != "":
 			m.add_text(why)
-	if game.driving:
+	if game.driving and not JobBook.ORDER.any(func(id: String) -> bool: return JobBook.JOBS[id]["boss"] == boss and JobBook.by_car(id)):
 		m.add_text("Descends d'abord de voiture : ici, on travaille à pied.", UIKit.ORANGE)
 	if HELLO.has(boss):
 		m.add_text("Confiance : %s" % JobBook.stars_text(boss))
@@ -302,7 +340,7 @@ func brief(id: String) -> void:
 # --- Tableau d'annonces et carte ------------------------------------------------------------------------------------
 
 func open_board() -> void:
-	var m := Modal.new("Petits boulots", "De quoi gagner sa vie sans prendre le volant. Choisis une annonce : la petite carte t'y emmène.", 760.0, 520.0)
+	var m := Modal.new("Petits boulots", "Vingt façons de gagner sa vie. Choisis une annonce : la petite carte t'y emmène. Elles sont aussi dans ton téléphone.", 760.0, 520.0)
 	game._open_modal(m)
 	for id: String in JobBook.ORDER:
 		var j: Dictionary = JobBook.JOBS[id]
@@ -318,7 +356,10 @@ func open_board() -> void:
 
 func _go_to(m: Modal, id: String) -> void:
 	m.close()
-	var p: Vector3 = PLACES[id]
+	if JobBook.JOBS[id]["boss"] == "nadia":
+		brief(id)
+		return
+	var p := place_of(id)
 	game._on_place_chosen([JobBook.JOBS[id]["title"], Vector2(p.x, p.z)])
 
 
@@ -326,7 +367,9 @@ func markers() -> Array:
 	if current != null:
 		return current.goals().map(func(g: Array) -> Array: return [g[0], Color(0.52, 0.92, 0.80), g[1], "•", true])
 	return [[Vector2(BOARD.x, BOARD.z), Color(0.52, 0.92, 0.80), "Petits boulots", "B"],
-		[Vector2(PAULETTE.x, PAULETTE.z), Color(0.98, 0.80, 0.52), "Boulangerie", "L"]]
+		[Vector2(PAULETTE.x, PAULETTE.z), Color(0.98, 0.80, 0.52), "Boulangerie", "L"],
+		[Vector2(JobYard.POSTS["solange"][0].x, JobYard.POSTS["solange"][0].z), Color(0.98, 0.80, 0.52), "Mairie", "S"],
+		[Vector2(JobYard.SITE.x, JobYard.SITE.z), Color(0.98, 0.80, 0.52), "Chantier", "H"]]
 
 
 ## Ce que voient les amis au-dessus de ma tête.
@@ -358,3 +401,6 @@ static func show_on(body: Humanoid, text: String) -> void:
 		m.name = "Porte"
 		body.add_child(m)
 		m.position = Job.HANDS - Vector3(0, m.mesh.get_aabb().position.y + 0.10, 0)
+		if words[0] == "pousser":                # au sol, devant lui
+			m.position = Vector3(0, 0.02, -0.82 if words[1] == "poubelle" else -1.2)
+			m.rotation.y = PI if words[1] == "poubelle" else 0.0
