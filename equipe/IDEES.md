@@ -9,7 +9,7 @@ L'équipe y puise chaque semaine, en ajoute et raye ce qui est fait. Les plus ut
 - Plus de voitures calquées sur de vrais modèles des années 80 et 90.
 
 ## Grandval
-- Entrer dans une boutique ou un café ; un concessionnaire de voitures neuves (prévu pour la 1.0).
+- Entrer dans une boutique ou un café.
 - Des bus qui roulent et où l'on monte ; livraisons à vélo.
 
 ## Images

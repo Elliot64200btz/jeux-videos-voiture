@@ -58,6 +58,8 @@ func _process(delta: float) -> void:
 			_motor = null
 	elif d < NEAR:
 		_stock()
+	if _motor != null:
+		_motor.visible = d < 45.0                  # invisible de la rue
 
 
 ## Une chose à la fois, préparée en arrière-plan : la voiture qui arrive ne doit pas saccader.
@@ -79,6 +81,13 @@ func _stock() -> void:
 		(_motor.groups["banc"] as Node3D).visible = false
 		_motor.position = Showroom.MOTOR + Vector3(0, 0.88, 0)
 		_motor.rotation.y = -2.2
+		_no_shadow(_motor)
+
+
+## Sous un toit, l'ombre du soleil ne se voit pas, et elle fait dessiner chaque pièce une deuxième fois.
+func _no_shadow(what: Node3D) -> void:
+	for g: Node in what.find_children("*", "GeometryInstance3D", true, false):
+		(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _put(id: String) -> void:
@@ -89,6 +98,7 @@ func _put(id: String) -> void:
 	c.setup(id, e["slots"], State.entry_look(e))
 	c.position = SHOW[id][0]
 	c.rotation.y = SHOW[id][1]
+	_no_shadow(c)
 	cars[id] = c
 	var tag := JobProps.text(self, "%s\n%d ch      à partir de %s €" % [Data.CARS[id]["name"], int(Data.CARS[id]["power"]), Shops.spaced(int(Data.CARS[id]["price"]))],
 		c.position + Vector3(0, float(c.info["height"]) + 0.42, 0), 0.0, 0.10, Color(0.96, 0.95, 0.92), 14.0, "large")

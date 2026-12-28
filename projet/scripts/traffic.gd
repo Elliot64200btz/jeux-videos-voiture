@@ -11,7 +11,7 @@ const COUNT := 11
 const NEAR := 210.0
 const FAR := 340.0
 const MODELS := {"citadine": 4.0, "berline": 4.0, "kompakt": 3.0, "fourgon": 3.0, "sechs": 1.5, "griffe": 1.2, "tsubame": 0.7, "rallye": 0.4, "coupe": 0.5,
-	"moineau": 1.0, "levant": 0.3, "tempesta": 0.25}
+	"moineau": 1.0, "levant": 0.3, "tempesta": 0.25, "pivert": 1.8, "levant2": 0.3, "raiju": 0.25}
 const COLORS := [Color(0.80, 0.80, 0.78), Color(0.62, 0.63, 0.65), Color(0.25, 0.27, 0.29), Color(0.012, 0.012, 0.014), Color(0.02, 0.05, 0.18),
 	Color(0.45, 0.02, 0.02), Color(0.01, 0.12, 0.07), Color(0.50, 0.42, 0.30), Color(0.16, 0.26, 0.42), Color(0.35, 0.12, 0.05)]
 

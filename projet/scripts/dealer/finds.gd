@@ -109,7 +109,7 @@ static func entry(i: int) -> Dictionary:
 	if e["slots"].get("engine") != null:
 		e["slots"]["engine"]["cond"] = maxf(0.3, float(e["slots"]["engine"]["cond"]))
 	e.merge({"rust": 0.72, "dirt": 1.0, "age": 0.9, "growth": 0.9, "leaves": 1.0, "torn": 0.8, "stickers": [], "lost_caps": [i % 4], "fuel": 0.0, "burst": [0, 1, 2, 3],
-		"impacts": State.wreck_impacts(row[1]), "paint": (Data.CARS[row[1]]["paint"] as Color).lerp(Color(0.5, 0.5, 0.48), 0.25).to_html()}, true)
+		"impacts": State.wreck_impacts(row[1]), "paint": (Color(0.03, 0.15, 0.08) if row[1] == "zenith" else Data.CARS[row[1]]["paint"] as Color).lerp(Color(0.5, 0.5, 0.48), 0.25).to_html()}, true)
 	randomize()
 	return e
 

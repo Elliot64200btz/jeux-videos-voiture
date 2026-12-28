@@ -3,6 +3,20 @@
 La plus récente en haut. Une entrée par passage : la date, le domaine, ce que le joueur verra, les chiffres de fluidité, ce qui n'est pas vérifié,
 et ce que le passage suivant doit savoir.
 
+## 29 décembre 2026 : 1.0.0, trouver d'autres voitures (demande du joueur, hors passage)
+- Domaine : `voitures`, `decor` et `boulots`.
+- Pour le joueur : trois voitures récentes à la concession de Grandval (configurateur, essai, reprise, livraison) ; voitures d'occasion entre particuliers,
+  avec vérifications, vices cachés et négociation, et vente de la sienne ; six voitures oubliées dans un autodrome, une concession fermée et un château ;
+  boîte de vitesses qui s'use et casse derrière un moteur trop fort, avec deux montages plus solides.
+- Fluidité (`poids3.sh`) : devant la concession 997 appels et 1,13 M de triangles, comme le reste de la ville ; dans le hall, les trois voitures sous les yeux, environ 1 060 à pied ;
+  autodrome 1 081 appels et 0,85 M, château 665, ancienne concession 586. Mémoire vidéo : 1 281 Mo, au lieu de 1 222.
+- Essais : `tout.sh` et `tout_pack.sh`, 0 échec ; `amis.sh` avec 60 ms de délai et 2 % de pertes. Les 35 moteurs donnent leur vraie puissance à 6 % près.
+- Pas vérifié : le son à l'oreille, la fluidité et la chauffe sur un vrai Mac et un vrai iPhone.
+- À savoir : `ONLINE` passe à 1.0.0. Le moteur n'accepte que huit zones de reflets dans tout le jeu : une neuvième le fait planter (`ruines.tscn` les compte).
+  Tout l'achat de voitures est dans `scripts/dealer/` : `dealership`, `configurator`, `order`, `trial` (neuf), `private`, `sellers` (occasion), `finds` (ruines).
+  Les lieux abandonnés sont bâtis par `world/ruins.gd`, leur terrain par `outils/monde.py` (`OUBLIES`). La boîte est dans `car/gearbox.gd`, gardée dans `look["box"]`.
+  Photos : `_vente.gd`, `_hall.gd`, `_epaves.gd`, et `_pays.gd` pour tout paysage, sans lancer la partie : quelques secondes par vue.
+
 ## 28 décembre 2026 : 0.9.0, la grande ville (demande du joueur, hors passage)
 - Domaine : `decor`, `boulots` et `courses`.
 - Pour le joueur : Grandval, à l'est du village, sur 25 carrefours. Gratte-ciel jusqu'à 170 m, immeubles anciens, boutiques éclairées, place avec

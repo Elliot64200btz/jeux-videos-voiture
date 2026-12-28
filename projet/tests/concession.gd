@@ -42,7 +42,11 @@ func visit() -> void:
 	main.camera.yaw = PI
 	await wait(0.2)
 	hold("move_forward" if InputMap.has_action("move_forward") else "throttle", true)
+	if Plateforme.touch != null:
+		Plateforme.touch._stick.way = Vector2(0, -1)         # au doigt, une touche simulée serait relâchée aussitôt
 	await wait(3.0)
+	if Plateforme.touch != null:
+		Plateforme.touch._stick.way = Vector2.ZERO
 	release_all()
 	var p: Vector3 = main.avatar.global_position
 	check("on entre par la porte vitrée", p.z > Showroom.ROOM.position.y + 0.6 and absf(p.y - Showroom.FLOOR) < 0.2, p)

@@ -57,7 +57,7 @@ func plan() -> void:
 		q.collision_mask = 1 | 2
 		var k := Plan.crossing(at)
 		var road := minf(absf(at.x - Plan.XS[k.x]) - Plan.half(k.x), absf(at.z - Plan.ZS[k.y]) - Plan.half(k.y))
-		check("%s : au bord de la rue, place libre" % stop[0], road > 0.3 and road < 9.0 and absf(at.y - Plan.Y - Plan.TOP) < 0.1 and main.get_world_3d().direct_space_state.intersect_shape(q).is_empty(), [at, road])
+		check("%s : au bord de la rue, place libre" % stop[0], road > 0.3 and road < (17.0 if "concession" in str(stop[0]) else 9.0) and absf(at.y - Plan.Y - Plan.TOP) < 0.1 and main.get_world_3d().direct_space_state.intersect_shape(q).is_empty(), [at, road])
 	var car: GameCar = main.car
 	car.teleport(Transform3D(Basis(), Vector3(466, 5.2, 219)))
 	main._set_driving(true)

@@ -28,10 +28,22 @@ Au garage de Marcel, approche-toi à pied du moteur posé sur son support et app
 - **Monter** : chaque pièce se pose dans l'ordre, avec le bon jeu et le bon serrage. Une erreur s'entend, fuit ou casse.
 - **Régler** : mélange, allumage, pression du turbo et régime maximal, courbe par courbe.
 - **Essayer** : le banc mesure la puissance et le couple. Un record rapporte une prime, et tu vois ceux de tes amis après une partie ensemble.
-- **Moteurs** : 32 vrais moteurs d'occasion, du petit 1.2 au V12. Gare ta voiture devant le garage pour y monter le tien,
+- **Moteurs** : 35 vrais moteurs d'occasion, du petit 1.2 au V12. Gare ta voiture devant le garage pour y monter le tien,
   s'il tient sous le capot. Celui d'origine sort en pièces, sur le banc.
 
+Chaque boîte de vitesses tient un certain couple : derrière un moteur trop fort, elle chauffe, craque, puis casse, et il ne reste que deux rapports.
+À l'atelier, onglet « Réglages moteur », tu peux en monter une renforcée, ou une de course.
+
 Sur la route, un moteur trop poussé te prévient, puis casse pour de bon. Marcel guide tes trois premiers montages, puis te laisse faire.
+
+## Trouver d'autres voitures
+
+- **Neuve** : à la concession de Grandval, chez Solène. Trois modèles récents. Choisis la couleur, les jantes, l'intérieur et les options,
+  essaie-la, fais reprendre l'ancienne, et repars avec ou fais-la livrer chez toi.
+- **D'occasion** : téléphone (**P**), Annonces, Voitures. Va voir le vendeur et vérifie tout avant de payer : papiers, carrosserie, roues, capot, clé.
+  Certains cachent un défaut. S'il y en a un, négocie. Tu peux aussi vendre la tienne.
+- **Oubliée** : six ruines dorment dans un ancien autodrome, une concession fermée et un château abandonné. On t'en parlera par message, ou tu tomberas dessus.
+  Coupe les ronces, examine la voiture, appelle son propriétaire, puis répare-la sur place avec tes pièces ou fais venir la dépanneuse.
 
 ## Grandval, la grande ville
 
