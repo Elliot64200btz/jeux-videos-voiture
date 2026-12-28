@@ -323,8 +323,9 @@ func launch(id: String) -> void:
 ## La course de Grandval part toujours de nuit. Entre amis, l'heure appartient à celui qui a ouvert la partie.
 func _nightfall(id: String) -> void:
 	var w: Weather = main.world.weather
-	if id == "grandval" and w.hour > 5.5 and w.hour < 21.8 and not main.online.guest():
-		w.set_hour(22.2)
+	if id == "grandval" and w.hour > 5.5 and w.hour < 21.8:
+		w.set_hour(22.2)                    # chez chacun tout de suite, puis l'heure de l'hôte fait foi
+		main.online.sky_now()
 
 
 func _give_tips(id: String) -> void:

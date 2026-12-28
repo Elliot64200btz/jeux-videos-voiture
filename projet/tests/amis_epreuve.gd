@@ -155,7 +155,7 @@ func play() -> void:
 				near = minf(near, a.car.global_position.distance_to(b.car.global_position))
 	check("chacun sa place sur la grille", near > 2.4, "%.1f m" % near)
 	check("au sol", main.car.global_position.y > main.world.ground_at(main.car.global_position.x, main.car.global_position.z) - 0.3, "%.2f" % (main.car.global_position.y - main.world.ground_at(main.car.global_position.x, main.car.global_position.z)))
-	if event in ["course", "montee", "endurance"]:
+	if event in ["course", "montee", "endurance", "grandval"]:
 		race.laps = 1
 		race.goal = short_goal
 	elif event == "survie":
@@ -180,6 +180,10 @@ func play() -> void:
 	print("arbitre : %d ; puissance %.2f ; pilotes ici %d" % [contest.keeper(), race.player.power, race.racers.filter(func(r: Race.Racer) -> bool: return r.ai != null).size()])
 	check("heure du départ fixée", await until(func() -> bool: return contest.go_at < INF, 16.0))
 	say("top", contest.go_at)
+	if event == "grandval":
+		var h: float = main.world.weather.hour
+		check("il fait nuit, rues fermées", (h > 21.0 or h < 5.0) and main.world.city.life._closed, "%.1f h" % h)
+		check("feux à la même heure partout", absf(main.world.city.clock - main.online.clock * 0.001) < 0.1, "%.1f / %.1f s" % [main.world.city.clock, main.online.clock * 0.001])
 	check("départ", await until(func() -> bool: return race.state == "running", 8.0))
 	print("parti à %.0f (prévu %.0f)" % [main.online.clock, contest.go_at])
 	if event != "drift":
