@@ -123,8 +123,13 @@ func rides() -> void:
 		var off := Vector2(at.x - stop[1].x, at.z - stop[1].z).length()
 		check("taxi : %s" % stop[0], off < 0.6 and absf(at.y - main.world.ground_at(at.x, at.z)) < 0.3 and State.money == before - price, "%d €, à %.2f m, hauteur %.2f" % [price, off, at.y])
 		var from := at
+		var touch: Tactile = Plateforme.touch if is_instance_valid(Plateforme.touch) else null
+		if touch != null:
+			touch._stick.way = Vector2(0, -1)              # au doigt, une touche simulée serait relâchée aussitôt
 		hold("move_forward", true)
 		await wait(0.7)
+		if touch != null:
+			touch._stick.way = Vector2.ZERO
 		release_all()
 		check("on peut marcher en descendant", main.avatar.global_position.distance_to(from) > 0.6, main.avatar.global_position.distance_to(from))
 	State.money = 1
