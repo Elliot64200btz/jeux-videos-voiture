@@ -88,14 +88,23 @@ ROADS = {
         (866.5, 202, 5.1), (840, 202, 4.9), (800, 202, 4.5), (760, 202, 4.1), (712, 202, 4.0)]},
     "ville_s": {"label": "Avenue du Sud", "width": 8.4, "surface": "road", "line": 1, "points": [
         (525, 400.4, 0.95), (525, 385, 1.5), (525, 365, 2.9), (525, 350, 3.8), (525, 341, 4.0)]},
+    # chemins des lieux abandonnés (scripts/world/ruins.gd)
+    "autodrome": {"label": "Ancien autodrome", "width": 6.4, "surface": "road", "line": 0, "points": [
+        (-170, 400, 0.88), (-170, 414, 1.3), (-170, 430, 2.6), (-170, 444, 3.9), (-170, 456, 4.4)]},
+    "chateau": {"label": "Allée du château", "width": 4.4, "surface": "dirt", "line": 0, "points": [
+        (-320, -290, 17), (-321, -304, 18), (-316, -322, 20.6), (-303, -338, 23.6), (-286, -349, 26.2), (-272, -358, 28.0), (-264, -368, 28.5)]},
+    "ancienne": {"label": "", "width": 6.8, "surface": "road", "line": 0, "points": [
+        (-812, 160, 12), (-820, 160.5, 12.2), (-830, 161, 12.7), (-842, 161.5, 13.0)]},
 }
 # ordre de priorité aux carrefours : la première route passe au-dessus et garde son marquage
-PRIORITY = ["nationale", "zone", "col", "sud", "piste", "carriere", "belvedere", "hameau", "ville_n", "ville_e", "ville_s"]
+PRIORITY = ["nationale", "zone", "col", "sud", "piste", "carriere", "belvedere", "hameau", "ville_n", "ville_e", "ville_s", "autodrome", "chateau", "ancienne"]
 # Aires planes : centre, demi-tailles (ou rayon), altitude
 PADS = [("zone", 760.0, -440.0, 128.0, 108.0, 14.0), ("station", 320.0, 432.0, 46.0, 24.0, 0.55), ("belvedere", -474.0, -900.0, 27.0, 27.0, 121.0),
         ("carriere", -300.0, 262.0, 62.0, 62.0, 1.6), ("hameau", -640.0, 60.0, 40.0, 34.0, 14.4), ("casse", 158.0, 272.0, 90.0, 72.0, 0.30),
-        ("ville", 527.5, 198.0, 199.5, 158.0, 4.0)]
-TARDIVES = {"casse", "ville", "ville_n", "ville_e", "ville_s"}      # aires et routes ajoutées après coup : elles aplanissent leur terrain sans déplacer les collines d'à côté
+        ("ville", 527.5, 198.0, 199.5, 158.0, 4.0),
+        ("autodrome", -170.0, 512.0, 122.0, 60.0, 4.5), ("chateau", -262.0, -396.0, 44.0, 34.0, 28.6), ("ancienne", -864.0, 162.0, 26.0, 23.0, 13.1)]
+TARDIVES = {"casse", "ville", "ville_n", "ville_e", "ville_s", "autodrome", "chateau", "ancienne"}      # aires et routes ajoutées après coup : elles aplanissent leur terrain sans déplacer les collines d'à côté
+OUBLIES = {"autodrome", "chateau", "ancienne"}                       # lieux abandonnés : talus adoucis, l'herbe repousse
 # Points de relief hors des routes
 RELIEF = [(-480, -780, 128), (-520, -960, 168), (-640, -880, 165), (-700, -700, 135), (-760, -520, 105), (-560, -1130, 185), (-300, -1140, 165), (-100, -1130, 140),
           (150, -1100, 118), (400, -1080, 100), (700, -1100, 95), (1000, -1180, 120), (1000, -800, 75), (980, -500, 45), (1000, -200, 40), (1010, 100, 34), (1000, 400, 34),
@@ -243,7 +252,7 @@ def main():
             d = np.hypot(GX - x, GZ - z) - hx
         else:
             d = np.hypot(np.maximum(np.abs(GX - x) - hx, 0), np.maximum(np.abs(GZ - z) - hz, 0))
-        reach = np.clip(np.abs(H - h) * 1.8, 10, 60)
+        reach = np.clip(np.abs(H - h) * (4.0 if name in OUBLIES else 1.8), 10, 70 if name in OUBLIES else 60)
         t = step(0.0, 1.0, (d - 3.0) / reach)
         H = (h - 0.12) * (1 - t) + H * t
         if name == "carriere":                          # anciens déblais tout autour
@@ -320,7 +329,19 @@ def main():
     for name, x, z, hx, hz, h in PADS:
         d = np.hypot(GX - x, GZ - z) - hx if name in ("belvedere", "carriere") else np.maximum(np.abs(GX - x) - hx, np.abs(GZ - z) - hz)
         pads = np.minimum(pads, step(-1.0, 4.0, d))
-    soil = np.maximum(verge, 1 - pads)
+    # les lieux abandonnés sont retournés à l'herbe
+    wild_pads = np.ones((N, N))
+    tufts = fractal(GX, GZ, 9, 2, 140)
+    for name, x, z, hx, hz, h in PADS:
+        if name in OUBLIES:
+            near_pad = np.maximum(np.abs(GX - x) - hx, np.abs(GZ - z) - hz)
+            wild_pads = np.where(near_pad < 4.0, 0.0, wild_pads)
+            crops = np.where(near_pad < 12.0, 0.0, crops)
+    ring = np.abs(np.hypot(np.maximum(np.abs(GX + 170) - 60, 0), GZ - 518) - 36)          # la piste et les stands
+    paved = (ring < 6) | ((np.abs(GX + 160) < 55) & (GZ > 454) & (GZ < 480)) | ((np.abs(GX + 864) < 26) & (np.abs(GZ - 162) < 23))
+    paved |= (np.abs(GX + 262.5) < 23) & (np.abs(GZ + 417) < 8)
+    wild_pads = np.where(paved & (tufts < 0.22), 1.0, wild_pads)
+    soil = np.maximum(verge, (1 - pads) * wild_pads)
     splat = np.stack([forest, step(0.0, 5.0, border), np.clip(steep, 0, 1), soil], -1)
     splat = (np.clip(splat, 0, 1) * 255 + 0.5).astype(np.uint8)
     parcels = (np.clip(crops, 0, 1) * 255 + 0.5).astype(np.uint8)

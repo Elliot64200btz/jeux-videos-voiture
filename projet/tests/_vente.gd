@@ -29,8 +29,11 @@ func _ready() -> void:
 	main.avatar.global_position = Vector3(647, Showroom.FLOOR + 0.1, 299.5)
 	main.avatar.body.rotation.y = PI
 	main.camera.yaw = PI
-	await wait(3.0)
 	var place: Node = main.dealership
+	for i in 60:
+		if place._motor == null:
+			await wait(0.3)
+	main.hud.visible = false
 	for what in args.slice(1):
 		match what:
 			"dehors":

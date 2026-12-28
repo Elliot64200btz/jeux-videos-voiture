@@ -48,6 +48,7 @@ var barn := 0
 var motor := {}                          # moteurs du joueur, étagère, records du banc (voir motor/motor_yard.gd)
 var jobs := {}                           # petits boulots : réputation, travail du jour (voir jobs/job_book.gd)
 var phone := {}                          # téléphone : messages reçus, comptes, annonces (voir phone/phone_book.gd)
+var finds := {}                          # voitures oubliées : lieux connus et avancement (scripts/dealer/finds.gd)
 var trial := {}                          # essai en cours : {"index": ma voiture dans garage, "at": où elle attend}
 var points := 12                         # permis de conduire
 var growth := 0.0                        # herbe, mousse et lierre des voitures abandonnées (1 : envahie)
@@ -203,6 +204,7 @@ func new_game(id: String, person: Dictionary) -> void:
 	jobs = {}
 	phone = {}
 	motor = {}
+	finds = {}
 	trial = {}
 	points = 12
 	records = {}
@@ -378,7 +380,7 @@ func save_game() -> void:
 		"tools": tools, "wins": wins, "races": races, "tips_seen": tips_seen, "character": character,
 		"car_transform": car_transform, "records": records, "clock": clock, "points": points,
 		"market": market, "market_stamp": market_stamp, "barn": barn, "jobs": jobs, "phone": phone, "motor": motor,
-		"home": home, "story": story, "trial": trial}
+		"home": home, "story": story, "trial": trial, "finds": finds}
 	Plateforme.service.write(save_path, JSON.stringify(data, "\t"))
 
 
@@ -426,6 +428,7 @@ func load_game() -> bool:
 		else:
 			character[key] = int(person[key])
 	car_transform = d.get("car_transform", [])
+	finds = d["finds"] if d.get("finds") is Dictionary else {}
 	trial = d["trial"] if d.get("trial") is Dictionary else {}
 	give_back()
 	changed.emit()

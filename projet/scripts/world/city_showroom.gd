@@ -110,7 +110,7 @@ func _furnish() -> void:
 	var a := ROOM.position
 	var b := ROOM.end
 	var tile := JobProps.paint(Color(0.50, 0.50, 0.49), 0.14)
-	var joint := JobProps.paint(Color(0.38, 0.38, 0.38), 0.5)
+	var joint := JobProps.paint(Color(0.42, 0.42, 0.415), 0.3)
 	var white := JobProps.paint(Color(0.80, 0.80, 0.79), 0.35)
 	var wood := JobProps.paint(Color(0.30, 0.18, 0.095), 0.5)
 	var slate := JobProps.paint(Color(0.085, 0.092, 0.10), 0.6)
@@ -119,9 +119,9 @@ func _furnish() -> void:
 	var red := JobProps.paint(Color(0.50, 0.03, 0.02), 0.4)
 	mb.box(tile, Vector3(ROOM.get_center().x, FLOOR - 0.01, ROOM.get_center().y), Vector3(ROOM.size.x, 0.02, ROOM.size.y))
 	for k in range(1, 16):
-		mb.box(joint, Vector3(a.x + k * 2.0, FLOOR, ROOM.get_center().y), Vector3(0.012, 0.006, ROOM.size.y))
+		mb.box(joint, Vector3(a.x + k * 2.0, FLOOR, ROOM.get_center().y), Vector3(0.03, 0.006, ROOM.size.y))
 	for k in range(1, 13):
-		mb.box(joint, Vector3(ROOM.get_center().x, FLOOR, a.y + k * 2.0), Vector3(ROOM.size.x, 0.006, 0.012))
+		mb.box(joint, Vector3(ROOM.get_center().x, FLOOR, a.y + k * 2.0), Vector3(ROOM.size.x, 0.006, 0.03))
 	# rampes de lumière et poteaux ronds
 	for x: float in [636.0, 644.5, 653.0]:
 		for z: float in [303.0, 309.5, 316.0]:
@@ -139,11 +139,11 @@ func _furnish() -> void:
 	for k in 25:
 		mb.box(slate, Vector3(b.x - 0.13, FLOOR + TALL * 0.5, a.y + 0.3 + k * 0.51), Vector3(0.03, TALL, 0.03))
 	# comptoir, écran, chaises
-	mb.box(white, DESK + Vector3(0, 0.52, 0), Vector3(0.75, 1.04, 3.2))
-	mb.box(wood, DESK + Vector3(-0.05, 1.06, 0), Vector3(0.95, 0.05, 3.4))
-	mb.box(red, DESK + Vector3(-0.39, 0.86, 0), Vector3(0.02, 0.06, 3.2))
-	mb.box(slate, DESK + Vector3(0.10, 1.32, 0.85), Vector3(0.03, 0.34, 0.56), 0.12)
-	mb.box(steel, DESK + Vector3(0.12, 1.12, 0.85), Vector3(0.05, 0.12, 0.05))
+	mb.box(white, DESK + Vector3(0, 0.44, 0), Vector3(0.75, 0.88, 3.2))
+	mb.box(wood, DESK + Vector3(-0.05, 0.90, 0), Vector3(0.95, 0.05, 3.4))
+	mb.box(red, DESK + Vector3(-0.39, 0.72, 0), Vector3(0.02, 0.06, 3.2))
+	mb.box(slate, DESK + Vector3(0.10, 1.13, 1.15), Vector3(0.03, 0.34, 0.56), 0.12)
+	mb.box(steel, DESK + Vector3(0.12, 0.95, 1.15), Vector3(0.05, 0.12, 0.05))
 	JobProps.solid(self, DESK + Vector3(0, 0.55, 0), Vector3(0.95, 1.1, 3.4))
 	# socle du moteur exposé, présentoir de jantes
 	mb.box(slate, MOTOR + Vector3(0, 0.22, 0), Vector3(1.3, 0.44, 1.3))

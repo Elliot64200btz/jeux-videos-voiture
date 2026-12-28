@@ -31,6 +31,8 @@ const LIST := {
 	"trois_voitures": ["Petite collection", "Posséder 3 voitures.", "voitures", 3],
 	"huit_voitures": ["Le musée de Marcel", "Posséder 8 voitures.", "voitures", 8],
 	"granges": ["Sous la bâche", "Racheter la voiture oubliée des Granges.", "granges", 1],
+	"oubliee": ["Belle au bois dormant", "Sauver une voiture oubliée dans un lieu abandonné.", "oubliees", 1],
+	"oubliees": ["Chasseur d'épaves", "Sauver les six voitures oubliées.", "oubliees", 6],
 	"belvedere": ["Quelle vue !", "Monter jusqu'au belvédère du Corbeau.", "belvedere", 1],
 	"cent_km": ["Rodage", "Rouler 100 km.", "km", 100],
 	"cinq_cents_km": ["Avaleur de bitume", "Rouler 500 km.", "km", 500],
@@ -96,6 +98,9 @@ func follow(what: Node) -> void:
 		Plateforme.service.unlock(id)
 
 
+var _was_worse := {}                     # plaque et critère : cette voiture a été vue en moins bon état
+
+
 ## Un regard par seconde suffit : rien n'est calculé à chaque image.
 func _process(delta: float) -> void:
 	_wait -= delta
@@ -145,6 +150,7 @@ func _values() -> Dictionary:
 	out["victoires"] = State.wins
 	out["voitures"] = State.garage.size() + 1
 	out["granges"] = State.barn
+	out["oubliees"] = range(6).filter(func(i: int) -> bool: return int(State.finds.get(str(i), 0)) == 4).size()
 	out["autocollants"] = State.stickers.size()
 	out["propre"] = int(State.dirt < 0.02)
 	out["poncee"] = int(State.rust < 0.02 and State.dirt < 0.9)
@@ -162,6 +168,12 @@ func _values() -> Dictionary:
 	out["herbe"] = int(green == 0 and not State.slots.is_empty())
 	out["complete"] = int(missing == 0 and not State.slots.is_empty())
 	out["neuve"] = int(missing == 0 and tired == 0 and not State.slots.is_empty())
+	for key: String in ["herbe", "propre", "poncee", "complete", "neuve"]:
+		var mark := State.plate + key
+		if int(out[key]) == 0:
+			_was_worse[mark] = true
+		elif not _was_worse.has(mark):
+			out[key] = 0                       # achetée dans cet état : rien n'a été réparé
 	var beaten := 0
 	for id: String in Events.CAST:
 		out[id] = int(State.records.get(id, {}).get("wins", 0))

@@ -595,9 +595,9 @@ func _car_park(p: Rect2) -> void:
 	_lamp_post(at + Vector3(0, 0, -0.3), Vector3.FORWARD)
 
 
-## Reflets du décor sur les carrosseries, au cœur de la ville.
+## Reflets du décor sur les carrosseries, au cœur de la ville. Pas plus de huit zones dans tout le jeu : au-delà, le moteur s'arrête net.
 func _probes() -> void:
-	for spot: Array in [[Vector3(525, 6, 202), Vector3(46, 16, 150)], [Vector3(478, 6, 237), Vector3(72, 16, 52)], [Vector3(682, 6, 302), Vector3(30, 14, 50)]]:
+	for spot: Array in [[Vector3(525, 6, 202), Vector3(46, 16, 150)], [Vector3(478, 6, 237), Vector3(72, 16, 52)]]:
 		var probe := ReflectionProbe.new()
 		probe.position = spot[0]
 		probe.size = spot[1]

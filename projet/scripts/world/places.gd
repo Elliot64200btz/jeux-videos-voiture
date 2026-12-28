@@ -4,6 +4,7 @@ extends Node3D
 ## panneaux routiers, affiches et bottes de paille.
 
 const CityPlan := preload("res://scripts/world/city_plan.gd")
+const Ruins := preload("res://scripts/world/ruins.gd")
 
 var world: World
 var region: Region
@@ -12,6 +13,7 @@ var drift_center := Vector3(790, 14.03, -497)
 var station_point := Vector3(320, 0.6, 426)
 var shop_point := Vector3(706, 14.05, -388)
 var quarry_center := Vector3(-300, 1.65, 262)
+var ruins: Ruins                         # les lieux abandonnés
 var belvedere_point := Vector3(-474, 121.05, -900)
 
 var _mb: MeshBuilder
@@ -37,6 +39,9 @@ func setup(owner_world: World) -> void:
 	_place("Casse", _scrapyard)
 	_place("Bords", _roadside)
 	_bales()
+	ruins = Ruins.new()
+	add_child(ruins)
+	ruins.setup(world, self)
 	world._commit_surface(_flat_faces, "Road")
 	world._commit_surface(_soft_faces, "Dirt")
 
@@ -80,6 +85,8 @@ func _mat(id: String) -> Material:
 				made = world._textured("metal", 0.5, Color(0.70, 0.32, 0.07), 0.6)
 			"straw":
 				made = world._textured("grass", 0.9, Color(1.72, 1.62, 1.36), 1.0)
+			"old_rust":
+				made = world._textured("rust", 0.35, Color(0.40, 0.33, 0.30), 0.95)
 			"light":
 				made = world._glowing(Color(1.0, 0.95, 0.85), 1.2)
 			_:
