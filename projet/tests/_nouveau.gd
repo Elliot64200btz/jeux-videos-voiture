@@ -86,7 +86,7 @@ func livraison() -> void:
 
 func tri() -> void:
 	main.world.weather.set_hour(10.0)
-	on_foot(Vector3(30.0, 0.1, -9.5), PI)
+	on_foot(Vector3(86.0, 0.4, 285.0), PI)
 	await wait(1.0)
 	jobs.start("scrap")
 	await wait(0.8)

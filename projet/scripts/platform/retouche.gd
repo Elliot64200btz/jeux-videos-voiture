@@ -163,11 +163,8 @@ static func strip(tabs: GridContainer, into: Container) -> void:
 	scroll.add_child(tabs)
 
 
-## Liste posée à côté d'une carte : sur un petit écran, elle défile seule et la carte reste en place.
+## Liste posée à côté d'une carte : trop longue, elle défile seule et la carte reste en place.
 static func side_list(list: Control, row: Container, tall: float) -> void:
-	if not Plateforme.tight():
-		row.add_child(list)
-		return
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL

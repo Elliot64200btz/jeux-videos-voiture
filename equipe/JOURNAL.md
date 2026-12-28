@@ -5,9 +5,11 @@ et ce que le passage suivant doit savoir.
 
 ## 28 décembre 2026 : 0.7.0, le début de l'histoire (demande du joueur, hors passage)
 - Domaine : `cinema` et `decor`.
-- Pour le joueur : après la création du personnage, un film (40 s, on peut le passer) : le taxi, le village, la casse. Il choisit une épave parmi
-  cinq, avec 800 €, la répare un peu (batterie, bougies, essence), la fait démarrer et la ramène dans son garage. Chaque joueur a une maison dans
+- Pour le joueur : après la création du personnage, un film (40 s, on peut le passer) : le taxi, le village, la casse. Avec 800 €, il cherche
+  parmi neuf voitures cachées entre les tas, les examine, essaie la clé, en prend une, répare ses trois petites pannes et la ramène dans son garage. Chaque joueur a une maison dans
   l'impasse des Tilleuls : dormir, se changer, prendre une autre voiture. Entre amis, chacun la sienne, avec son nom sur la boîte aux lettres.
+- La casse a déménagé : 180 m sur 144, le long de l'avenue de la Gare (`scrapyard.gd`, plan vérifié par `outils/plan_casse.py`). Montagnes dessinées
+  par paquets (`epave_tas.gdshader`), pièces à fouiller dans six tas. À sa place, au village : un petit stade.
 - Les anciennes parties reçoivent une maison et gardent tout le reste.
 - À savoir : `ONLINE` passe à 0.7.0 (la carte a changé). Histoire : `scripts/story/`, étapes dans `State.story`. `_on_new_game` lance une partie
   sans histoire (essais). Maisons : `scripts/world/homes.gd`. Suite prévue : 0.8 smartphone et petits boulots, 0.9 grande ville, 1.0 voitures à

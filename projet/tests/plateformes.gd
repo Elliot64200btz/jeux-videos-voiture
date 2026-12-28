@@ -348,7 +348,7 @@ func _windows(id: String, t: Tactile) -> void:
 		await wait(0.1)
 		finger(0, main.modal.map.global_position + there, false)
 		await wait(0.3)
-		check("%s : toucher un lieu règle le GPS" % id, main.modal == null and not main._destination.is_empty())
+		check("%s : toucher un lieu règle le GPS" % id, main.modal == null and not main._destination.is_empty(), "%s, joueur en %s, doigt en %s" % [main._destination, main._player_position(), there])
 
 
 ## Garder le doigt sur une vis la dévisse.

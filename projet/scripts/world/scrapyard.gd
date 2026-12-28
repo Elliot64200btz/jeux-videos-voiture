@@ -460,14 +460,14 @@ func _heap(i: int) -> void:
 	var level := 0
 	while y < h - 0.3:
 		var ring := maxf(0.0, _girth(r, h, y) - 0.9)
-		var count := maxi(1, roundi(TAU * ring / 1.75))
+		var count := maxi(1, roundi(TAU * ring / 1.35))
 		for k in count:
 			var a := TAU * (k + _hand.randf_range(-0.2, 0.2)) / count + level * 0.7
 			var out := Vector3(cos(a), 0, sin(a))
 			var tilt := _hand.randf_range(0.0, 0.3) if level == 0 else _hand.randf_range(0.2, 0.7)
 			var place := Transform3D(Basis(out.cross(Vector3.UP).normalized() * -1.0, tilt) * Basis(Vector3.UP, _hand.randf() * TAU), out * ring + Vector3(0, y - 0.15, 0))
 			foot[0][(k + level) % 3].append([place, Color(0, _hand.randf_range(0.5, 1.0), _hand.randf_range(0.0, 0.5), _hand.randf_range(-30.0, 30.0))])
-		y += 0.62
+		y += 0.5
 		level += 1
 	var box := AABB(Vector3(-r - 1.0, -0.5, -r - 1.0), Vector3(r * 2.0 + 2.0, h + 2.0, r * 2.0 + 2.0))
 	var kinds := ["tas_moteurs", "tas_portes", "tas_capots"]
@@ -476,7 +476,7 @@ func _heap(i: int) -> void:
 		var small := _crowd("loin_" + kinds[k], foot[0][k], at, box, 0.6)
 		small.visibility_range_begin = 15.0
 		small.visibility_range_end = SEEN
-	_core(at, r - 0.5, h - 0.2)
+	_core(at, r - 1.1, h - 0.6)
 	_bulk(at, r - 0.2, h)
 	for slot: Array in SLOTS[i]:
 		spots.append(Vector3(slot[0], Y + 0.01, slot[1]))

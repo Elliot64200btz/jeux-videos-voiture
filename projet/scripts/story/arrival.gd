@@ -144,7 +144,7 @@ class Ride extends CineFilm:
 				"says": [[0.3, "Toi", "Oui. Mais il me faut une voiture. J'ai 800 euros."]]},
 			{"act": "route", "at": 18.0, "for": 4.6, "cam": "chauffeur", "fov": 40.0, "shake": 0.22, "name": "chauffeur", "inside": true, "near": 0.03,
 				"says": [[0.3, "Le chauffeur", "800 ? Ha ! Alors je te dépose chez Gérard."]]},
-			{"act": "route", "at": 46.0, "for": 5.0, "cam": "ciel", "pos": [Vector3(7, 4.0, 15), Vector3(6, 7.5, 12)], "look": Vector3(-9, 0.5, -30), "fov": 50.0, "shake": 0.15, "name": "avenue"},
+			{"act": "route", "at": 46.0, "for": 5.0, "cam": "ciel", "pos": [Vector3(-6, 3.6, -15), Vector3(-5, 7.5, -13)], "look": Vector3(9, 0.5, 32), "fov": 50.0, "shake": 0.15, "name": "avenue"},
 			{"act": "route", "at": 52.4, "for": 5.4, "cam": "trepied", "pos": Vector3(42.0, 1.15, 263.0), "look": Vector3(0, 0.7, 0), "fov": [36.0, 50.0], "shake": 0.2, "lead": 0.05, "name": "arrivee"},
 			{"act": "route", "at": 69.6, "for": 8.0, "cam": "rail", "sol": false, "pos": [Vector3(42.6, 1.75, 264.6), Vector3(44.6, 1.65, 265.4)], "look": [Vector3(54.0, 1.2, 268.8), Vector3(60.0, 2.6, 271.0)], "fov": [50.0, 44.0], "shake": 0.2, "name": "trottoir",
 				"says": [[0.5, "Le chauffeur", "Bon courage ! Et vérifie les freins avant de partir."]]},

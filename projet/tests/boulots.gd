@@ -316,7 +316,7 @@ func scrap() -> void:
 			if i == 1:
 				check("ce qu'on porte se voit et pèse", job.arms != null and main.avatar.burden > 0.1 and main.avatar.body.gesture_kind == "porter")
 			for attempt in 3:
-				await go(Vector3(ScrapJob.BIN_X[kind], 0.012, -5.6), 0.35, Vector3(ScrapJob.BIN_X[kind], 0.1, -7.0))
+				await go(Vector3(ScrapJob.BIN_X[kind], Scrapyard.Y, ScrapJob.BIN_Z - 2.1), 0.35, Vector3(ScrapJob.BIN_X[kind], Scrapyard.Y + 0.1, ScrapJob.BIN_Z - 3.5))
 				if job._hand < 0:
 					await tap("interact")
 				await _throw(job, well or attempt > 0)

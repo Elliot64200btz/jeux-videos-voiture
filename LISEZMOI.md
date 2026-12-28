@@ -11,10 +11,12 @@ Ta partie précédente est reprise automatiquement. Pour partir d'une vraie ruin
 
 ## Pour bien commencer
 
-1. Clique sur « Nouvelle partie » et crée ton personnage : le taxi t'emmène à la casse, où tu choisis ton épave.
+1. Clique sur « Nouvelle partie » et crée ton personnage : le taxi t'emmène à la casse. Fouille entre les tas, examine les voitures,
+   essaie la clé, et prends celle qui te plaît.
 2. Marcel t'explique les bases. **F** pour monter et descendre.
 3. À pied, à côté de ta voiture, **E** pour ouvrir l'atelier : clique sur une pièce, puis garde **E** (ou le clic) appuyé sur chaque vis.
-4. La casse de Gérard vend des pièces d'occasion, Josiane des pièces neuves à la boutique, et la zone industrielle des voitures d'occasion.
+4. La casse de Gérard, à la sortie du village, vend des pièces d'occasion : fouille ses gros tas avec **E**.
+   Josiane vend des pièces neuves à la boutique, et la zone industrielle des voitures d'occasion.
 5. Ton épave sort d'un pré : dans l'atelier, onglet Entretien, arrache l'herbe et le lierre à la main (gratuit). Il manque aussi des pièces : cherche-les à la casse.
 6. Au garage de Marcel : peinture, rouille, autocollants, jantes, sièges, vitres, tôlerie, et tu peux te changer.
 7. La carte (**M**) montre les épreuves, les petits boulots, la station-service et le rassemblement du soir.
@@ -111,8 +113,9 @@ sur « Installer » à droite de l'accueil, puis relancer le jeu.
 Pour savoir s'il y a du nouveau, le jeu lit un petit fichier sur GitHub quand tu es à l'accueil. Il n'envoie rien sur toi ni sur ta
 partie. Sans Internet, il marche pareil.
 
-- **0.7.0** : une vraie arrivée. Un taxi te dépose à la casse, tu choisis ton épave, tu la fais démarrer et tu la ramènes chez toi :
-  chaque joueur a maintenant sa maison et son garage. Pour jouer entre amis, tout le monde doit avoir la 0.7.0.
+- **0.7.0** : une vraie arrivée. Un taxi te dépose dans une immense casse, à la sortie du village. Neuf voitures réparables y sont cachées
+  entre des montagnes de carcasses : tu les examines, tu essaies la clé, tu en répares une et tu la ramènes chez toi.
+  Chaque joueur a maintenant sa maison et son garage, et les pièces d'occasion se fouillent dans de gros tas. Pour jouer entre amis, tout le monde doit avoir la 0.7.0.
 - **0.6.0** : construis ton moteur pièce par pièce chez Marcel, règle-le, essaie-le au banc de puissance, puis monte-le dans ta voiture.
 - **0.5.4** : le jeu installe ses mises à jour tout seul, et l'accueil rappelle ce qui est nouveau.
 - **0.5.3** : le garage de Marcel ressemble enfin à un vrai garage : étagères de pièces, pneus, compresseur, fûts, outils au mur,
@@ -150,7 +153,7 @@ partie. Sans Internet, il marche pareil.
 - Des dégâts à l'image des vrais accidents : tôle qui se plie là où ça tape, capot en V, vitres en miettes, tonneaux,
   peinture rabotée jusqu'au métal, radiateur qui fume et se vide, pneus qui éclatent, moteur qui cale,
   pièces arrachées à ramasser
-- Une vraie casse : une centaine d'épaves en rangées et en piles, des voitures passées à la presse, des tas de moteurs et de portières
+- Une immense casse : vingt-deux montagnes de carcasses, des épaves dispersées, des tas de moteurs et de portières à fouiller
 - Le jour, la nuit, la pluie, le brouillard et l'orage
 - Un trafic qui respecte le code de la route, des passants, des voitures garées
 - Radars, contrôles de gendarmerie et permis à points
