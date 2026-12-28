@@ -33,15 +33,29 @@ Au garage de Marcel, approche-toi à pied du moteur posé sur son support et app
 
 Sur la route, un moteur trop poussé te prévient, puis casse pour de bon. Marcel guide tes trois premiers montages, puis te laisse faire.
 
-## Gagner de l'argent sans conduire
+## Ton téléphone
 
-Le tableau d'annonces, près du garage, liste les petits boulots du jour. Bien fait, un travail rapporte plus et la
-réputation monte : remise sur les pièces, meilleurs clients.
+**P** l'ouvre (croix haut à la manette, à pied ; le petit téléphone à l'écran tactile). En voiture, arrête-toi d'abord.
+
+- **Amis** : ton numéro, à donner à qui tu veux. Vous vous ajoutez, vous vous écrivez, et tu vois qui joue. Un bouton rejoint sa partie.
+- **Boulots** : tout ce qui embauche aujourd'hui, avec le coup de feu du jour, payé moitié plus.
+- **Annonces** : des pièces et des voitures à acheter, et tes pièces à vendre.
+- **Carte et taxi**, **Mon compte**, **Météo**, **Photo** et **Dépannage**.
+
+## Gagner de l'argent
+
+Vingt petits boulots, dans ton téléphone et sur le tableau près du garage. Bien fait, un travail rapporte plus et la
+réputation monte : meilleure paie, remises sur les pièces.
 
 - **Coup de main au garage**, chez Marcel, de 8 h à 19 h : roue, plaquettes, vidange ou batterie, avec les vrais gestes.
 - **Tri des métaux**, à la casse de Gérard, de 7 h 30 à 19 h 30 : retrouve l'alu, le cuivre et l'acier, et vise la bonne benne.
 - **Tournée du pain et des journaux**, chez Paulette à la boulangerie, dès 6 h 30.
 - **Colis de Josiane**, à la boulangerie, de 13 h à 19 h : des paquets à porter chez les gens.
+- **Solange, devant la mairie** : arroser les fleurs, coller des affiches, ramasser les déchets, tondre, sortir les poubelles.
+- **Lucien, devant le café** : laver les vitrines, monter le marché, livrer les pizzas en voiture.
+- **Bernard, au chantier** : déménager, ranger du bois, monter un mur qui grandit de jour en jour.
+- **Momo, au Relais 107** : servir à la pompe, laver des voitures, dépanner au bord de la route.
+- **Nadia, par téléphone** : taxi et colis urgents, avec ta voiture.
 
 ## Si ta voiture prend feu
 
@@ -75,6 +89,8 @@ Bon à savoir :
 - Le jeu passe en direct d'un ordinateur à l'autre : tes amis et toi voyez donc vos adresses Internet. Pour se trouver,
   il interroge des services gratuits (Cloudflare ou Google pour connaître ton adresse, ntfy.sh pour l'échanger, chiffrée
   avec le code). Donne donc ton code uniquement à des gens que tu connais.
+- Les demandes d'ami et les messages du téléphone passent aussi par ntfy.sh, chiffrés : seul ton ami peut les lire. Rien ne part tant que
+  tu n'as pas ouvert la page « Amis ».
 
 ## Commandes
 
@@ -86,6 +102,7 @@ Bon à savoir :
 | À pied : sauter, grimper, passer par-dessus un muret | Espace | B |
 | Monter / descendre | F | Y |
 | Interagir, visser | E | A |
+| Téléphone | P | croix haut, à pied |
 | Carte de la région et GPS | M | croix gauche |
 | Radio (station suivante) | N | croix droite |
 | Clignotants | W / X | - |
@@ -112,6 +129,9 @@ sur « Installer » à droite de l'accueil, puis relancer le jeu.
 
 Pour savoir s'il y a du nouveau, le jeu lit un petit fichier sur GitHub quand tu es à l'accueil. Il n'envoie rien sur toi ni sur ta
 partie. Sans Internet, il marche pareil.
+
+- **0.8.0** : un téléphone dans ta poche (amis, messages, boulots, annonces, taxi, photos) et seize nouveaux petits boulots, à pied ou
+  avec ta voiture. Pour jouer entre amis, tout le monde doit avoir la 0.8.0.
 
 - **0.7.0** : une vraie arrivée. Un taxi te dépose dans une immense casse, à la sortie du village. Neuf voitures réparables y sont cachées
   entre des montagnes de carcasses : tu les examines, tu essaies la clé, tu en répares une et tu la ramènes chez toi.

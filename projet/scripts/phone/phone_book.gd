@@ -81,7 +81,7 @@ static func ads() -> Array:
 	var types: Array = Data.PARTS.keys().filter(func(t: String) -> bool: return Data.PARTS[t].has("std"))
 	var out: Array = []
 	for i in ADS:
-		var type: String = types[r.randi() % types.size()]
+		var type: String = types.pop_at(r.randi() % types.size())
 		var sport: bool = Data.PARTS[type].has("sport") and r.randf() < 0.3
 		var cond := snappedf(r.randf_range(0.45, 0.95), 0.01)
 		var tier := "sport" if sport else "std"

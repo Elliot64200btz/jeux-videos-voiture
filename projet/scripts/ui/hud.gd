@@ -15,6 +15,7 @@ var _tip_panel: PanelContainer
 var _tip: Label
 var _tip_who: Label
 var _tip_time := 0.0
+var _tips_wait := false
 var _tip_queue: Array = []
 var tip_covers := false                   # téléphone : le conseil s'affiche à la place de l'argent, les annonces passent dessous
 var _toasts: VBoxContainer
@@ -221,8 +222,16 @@ func toast(text: String) -> void:
 	t.tween_callback(p.queue_free)
 
 
+## Le téléphone passe devant les conseils : ils attendent qu'on le range.
+func hold_tips(on: bool) -> void:
+	_tips_wait = on
+	_tip_panel.visible = not on and _tip_time > 0.0
+
+
 func _process(delta: float) -> void:
-	if _tip_time > 0.0:
+	if _tips_wait:
+		pass
+	elif _tip_time > 0.0:
 		_tip_time -= delta
 		if _tip_time <= 0.0:
 			_tip_panel.visible = false

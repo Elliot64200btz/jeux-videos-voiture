@@ -57,9 +57,9 @@ func label_of(_i: int) -> String:
 func offer(at: Vector3) -> Array:
 	if _busy >= 0:
 		return []
-	if uses > 0 and left < uses and _flat(at, refill_at) < refill_reach:
-		return [refill, _refill]
 	var i := _closest(at)
+	if uses > 0 and left < uses and (i < 0 or left <= 0) and _flat(at, refill_at) < refill_reach:
+		return [refill, _refill]
 	if i >= 0:
 		if uses > 0 and left <= 0:
 			return [empty, Callable()]

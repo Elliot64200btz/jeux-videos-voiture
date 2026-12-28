@@ -50,12 +50,14 @@ func _ready() -> void:
 	State.add_money(-38, "Essence, Relais 107")
 	State.add_money(-120, "Pièces neuves")
 	var post: Node = main.courier
+	post.file = "user://photo_amis.json"
+	post._key = Crypto.new().generate_rsa(1024)
 	post.number = "KDFTPLRA"
 	post._card = PackedByteArray([1])
 	post.set_process(false)
-	post.friends = [{"number": "ABCDEFGH", "name": "Léa", "key": "", "card": "", "shown": {"on": true, "at": post.now(), "code": "QRSTUVWX", "crowd": 3, "version": GameVersion.ONLINE}},
-		{"number": "HJKLMNPQ", "name": "Tom", "key": "", "card": "", "shown": {}}]
-	post.asks = [{"number": "ZYXWVUTS", "name": "Nico", "pub": ""}]
+	post.friends = [{"number": "ABCDEFGH", "name": "Léa", "key": PackedByteArray(), "card": PackedByteArray(), "shown": {"on": true, "at": post.now(), "code": "QRSTUVWX", "crowd": 3, "version": GameVersion.ONLINE}},
+		{"number": "HJKLMNPQ", "name": "Tom", "key": PackedByteArray(), "card": PackedByteArray(), "shown": {}}]
+	post.asks = [{"number": "ZYXWVUTS", "name": "Nico", "pub": PackedByteArray()}]
 	post.threads = {"ABCDEFGH": [{"mine": false, "text": "On roule ce soir ? J'ai enfin fini mon turbo.", "at": post.now() - 400, "id": "a", "got": true}, {"mine": true, "text": "J'arrive ! Je finis la tournée du pain et je te rejoins au relais.", "at": post.now() - 200, "id": "b", "got": true}]}
 	post.unread = {"ABCDEFGH": 1}
 	var shots := {"accueil": ["", null], "amis": ["amis", null], "ami": ["amis", "ABCDEFGH"], "messages": ["messages", null], "fil": ["messages", "ABCDEFGH"], "boulots": ["boulots", null], "boulot": ["boulots", "bread"],

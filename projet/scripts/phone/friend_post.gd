@@ -538,16 +538,15 @@ func _save() -> void:
 		out.key = Marshalls.raw_to_base64(f.key)
 		out.card = Marshalls.raw_to_base64(f.card) if f.card.size() > 0 else ""
 		return out)
-	var book := FileAccess.open(file, FileAccess.WRITE)
-	if book != null:
-		book.store_string(JSON.stringify({"numero": number, "cle": _key.save_to_string(), "carte": Marshalls.raw_to_base64(_card), "depuis": _since,
-			"amis": list, "recues": asks, "envoyees": sent, "fils": threads, "non_lus": unread, "bloques": _blocked}))
+	Plateforme.service.write(file, JSON.stringify({"numero": number, "cle": _key.save_to_string(), "carte": Marshalls.raw_to_base64(_card), "depuis": _since,
+		"amis": list, "recues": asks, "envoyees": sent, "fils": threads, "non_lus": unread, "bloques": _blocked}))
 
 
 func _load() -> void:
 	if not FileAccess.file_exists(file):
 		return
-	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
+	var reader := JSON.new()
+	var d: Variant = reader.data if reader.parse(Plateforme.service.read(file)) == OK else null
 	if not d is Dictionary or Rendezvous.tidy(str(d.get("numero", ""))) == "":
 		return
 	var key := CryptoKey.new()

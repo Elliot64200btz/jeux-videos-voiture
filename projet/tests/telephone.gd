@@ -10,10 +10,12 @@ const Faux := preload("res://tests/faux_courrier.gd")
 
 
 func _ready() -> void:
-	OS.set_environment("RG_RENDEZVOUS", "http://127.0.0.1:8093")
+	OS.set_environment("RG_RENDEZVOUS", "http://127.0.0.1:8094")
 	DirAccess.remove_absolute("user://amis.json")
 	DirAccess.remove_absolute("user://amis_lea.json")
-	add_child(Faux.new())
+	var faux := Faux.new()
+	faux.port = 8094
+	add_child(faux)
 	await begin("user://test_telephone.json")
 	main.story = null
 	await pages()

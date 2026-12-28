@@ -131,6 +131,7 @@ var _idle := "idle"
 var _seated := false
 var _gesture := 0.0
 var gesture_kind := ""                      # geste de travail en cours (voir gesture)
+var _phone: Node3D
 var tall := 1.0                             # taille du personnage (1 = moyenne)
 var fatness := 0.0                          # corpulence (-1 à 1)
 var driving: Driving                        # au volant : posture et gestes de conduite
@@ -670,12 +671,35 @@ func gesture(kind: String, seconds := 0.0) -> void:
 		return
 	gesture_kind = kind
 	gait.gesture(kind, seconds)
+	_show_phone(kind == "telephone")
 
 
 func stop_gesture() -> void:
 	if gesture_kind != "" and gait.kind == gesture_kind:
 		gait.finish(0.35)
 	gesture_kind = ""
+	_show_phone(false)
+
+
+## Le téléphone, dans la main droite, l'écran vers le visage.
+func _show_phone(on: bool) -> void:
+	if _phone == null:
+		if not on:
+			return
+		_phone = Node3D.new()
+		add_child(_phone)
+		_phone.position = Vector3(0.085, 1.245, -0.375) * tall
+		_phone.rotation = Vector3(-0.75, 0.12, 0)
+		for part: Array in [[Vector3(0.074, 0.152, 0.009), Vector3.ZERO, Color(0.03, 0.03, 0.035), 0.0], [Vector3(0.066, 0.138, 0.002), Vector3(0, 0, 0.0052), Color(0.72, 0.84, 1.0), 0.7]]:
+			var m := MeshInstance3D.new()
+			var box := BoxMesh.new()
+			box.size = part[0]
+			m.mesh = box
+			m.position = part[1]
+			m.material_override = JobProps.paint(part[2], 0.3, 0.0, part[3])
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_phone.add_child(m)
+	_phone.visible = on
 
 
 func animate(speed: float, delta: float) -> void:

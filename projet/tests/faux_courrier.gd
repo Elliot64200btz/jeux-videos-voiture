@@ -1,7 +1,7 @@
 extends Node
 ## Faux service de messages pour les essais : mêmes adresses et mêmes réponses que ntfy, dans le même programme.
 
-const PORT := 8093
+var port := 8093                         # un par essai : ils peuvent tourner en même temps
 var rows: Array = []                     # {id, time, event, topic, message}
 var posts := 0
 var down := false                        # ne répond plus que des refus
@@ -13,8 +13,8 @@ var _next := 1
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	OS.set_environment("RG_RENDEZVOUS", "http://127.0.0.1:%d" % PORT)
-	_tcp.listen(PORT, "127.0.0.1")
+	OS.set_environment("RG_RENDEZVOUS", "http://127.0.0.1:%d" % port)
+	_tcp.listen(port, "127.0.0.1")
 
 
 func _process(_delta: float) -> void:

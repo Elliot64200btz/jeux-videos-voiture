@@ -93,6 +93,7 @@ func _build() -> void:
 
 func _ready() -> void:
 	post.watched = true
+	game.hud.hold_tips(true)
 	post.changed.connect(redraw)
 	Plateforme.resized.connect(_place)
 	_place()
@@ -106,6 +107,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	post.watched = false
+	game.hud.hold_tips(false)
 
 
 func _place() -> void:
@@ -156,7 +158,7 @@ func _show() -> void:
 			p.game = game
 			_pages[app] = p
 		_page = _pages[app]
-		_name.text = APPS[app][0]
+		heading(APPS[app][0])
 		_page.build(content, topic)
 	(_name.get_parent() as Control).visible = app != ""
 	_time()
@@ -179,6 +181,7 @@ func _focus_first() -> void:
 
 func heading(words: String) -> void:
 	_name.text = words
+	_name.add_theme_font_size_override("font_size", 24 if words.length() < 20 else (19 if words.length() < 27 else 16))
 
 
 func _time() -> void:
