@@ -5,6 +5,7 @@ extends RefCounted
 ## layout : L en ligne, H à plat, V en V (angle), R à rotors. valves : soupapes par cylindre. cams : arbres à cames par rangée (0 : dans le bloc).
 ## bore, stroke, rod (bielle), pitch (entraxe) en mm. ch, nm : [valeur, régime]. red : rupteur. boost : pression du turbo, en bars.
 ## air : atmo, turbo, biturbo (deux petits en parallèle) ou sequentiel (l'un après l'autre). hold : couple que supporte le bas moteur d'origine, en Nm.
+## recent : arbres à cames déphasables (il respire bien dès le bas) et essence injectée dans le cylindre (elle le refroidit : moins de cliquetis).
 ## lobes : régime où des cames plus pointues prennent le relais (0 : jamais). mass : kilos, moteur habillé. price : d'occasion, complet.
 
 const ENGINES := {
@@ -65,7 +66,20 @@ const ENGINES := {
 		"cr": 8.0, "valves": 4, "cams": 2, "ch": [200.0, 5500.0], "nm": [298.0, 3000.0], "red": 6500.0, "idle": 850.0, "boost": 1.0, "air": "turbo",
 		"hold": 480.0, "ron": 95.0, "mass": 160.0, "block": "fonte", "drive": "courroie", "price": 2400, "ve": 1.077, "rc": 6140.0, "tn": 4320.0, "fade": 0.74,
 		"tale": "Un bloc italien à double arbre, six fois champion du monde des rallyes. Il pousse fort et tôt."},
+	"h5ht": {"code": "H5Ht", "say": "1.3 turbo 16 soupapes", "year": 2018, "layout": "L4", "bore": 72.2, "stroke": 81.4, "rod": 129.0, "pitch": 80.0,
+		"cr": 10.6, "valves": 4, "cams": 2, "ch": [140.0, 5000.0], "nm": [260.0, 1750.0], "red": 6300.0, "idle": 800.0, "boost": 1.5, "air": "turbo",
+		"hold": 380.0, "ron": 95.0, "mass": 105.0, "block": "alu", "recent": true, "drive": "chaine", "price": 2200, "ve": 1.148, "rc": 6100.0, "tn": 2880.0, "fade": 0.93,
+		"tale": "Un petit bloc d'aujourd'hui : injection directe et turbo minuscule. Il pousse dès 1 700 tours comme un deux litres d'autrefois."},
+	# --- Trois cylindres en ligne ---
+	"g16e": {"code": "G16E-GTS", "say": "1.6 turbo, trois cylindres", "year": 2020, "layout": "L3", "bore": 87.5, "stroke": 89.7, "rod": 147.0, "pitch": 97.0,
+		"cr": 10.5, "valves": 4, "cams": 2, "ch": [261.0, 6500.0], "nm": [360.0, 3000.0], "red": 7200.0, "idle": 900.0, "boost": 1.8, "air": "turbo",
+		"hold": 600.0, "ron": 98.0, "mass": 109.0, "block": "alu", "recent": true, "drive": "chaine", "price": 6900, "ve": 1.298, "rc": 9030.0, "tn": 3830.0, "fade": 0.62,
+		"tale": "Trois cylindres et plus de 260 chevaux : à sa sortie, le trois cylindres de série le plus puissant du monde. Né pour les rallyes."},
 	# --- À plat ---
+	"fa24": {"code": "FA24D", "say": "2.4 atmosphérique, quatre cylindres à plat", "year": 2021, "layout": "H4", "bore": 94.0, "stroke": 86.0, "rod": 129.0, "pitch": 113.0,
+		"cr": 12.5, "valves": 4, "cams": 2, "ch": [234.0, 7000.0], "nm": [250.0, 3700.0], "red": 7500.0, "idle": 750.0, "hold": 400.0, "ron": 98.0,
+		"mass": 155.0, "block": "alu", "recent": true, "drive": "chaine", "price": 4200, "ve": 0.954, "rc": 9120.0, "tn": 7090.0,
+		"tale": "Le quatre à plat d'aujourd'hui, sans turbo : très bas dans la voiture, il répond au doigt et à l'œil et grimpe jusqu'à 7 500 tours."},
 	"ej20": {"code": "EJ20G", "say": "2.0 turbo, quatre cylindres à plat", "year": 1992, "layout": "H4", "bore": 92.0, "stroke": 75.0, "rod": 130.5, "pitch": 113.0,
 		"cr": 8.0, "valves": 4, "cams": 2, "ch": [218.0, 5600.0], "nm": [290.0, 4000.0], "red": 7000.0, "idle": 850.0, "boost": 0.8, "air": "turbo",
 		"hold": 430.0, "ron": 95.0, "mass": 158.0, "block": "alu", "drive": "courroie", "price": 1900, "ve": 1.071, "rc": 5920.0, "tn": 5270.0,
@@ -146,12 +160,13 @@ const ENGINES := {
 
 ## Moteur d'origine de chaque voiture du jeu.
 const OF_CAR := {"citadine": "e7f", "berline": "xu9j2", "coupe": "ca18det", "griffe": "xu9ja", "kompakt": "ea827", "sechs": "m20b25", "tsubame": "bp",
-	"rallye": "ej20", "kaze": "2jz", "levant": "4age", "moineau": "c1j", "tempesta": "831", "zenith": "rb26", "fourgon": "xud7"}
+	"rallye": "ej20", "kaze": "2jz", "levant": "4age", "moineau": "c1j", "tempesta": "831", "zenith": "rb26", "fourgon": "xud7",
+	"pivert": "h5ht", "raiju": "g16e", "levant2": "fa24"}
 
 ## Ordre d'allumage, cylindres numérés depuis 1.
-const ORDER := {"L4": [1, 3, 4, 2], "H4": [1, 3, 2, 4], "L6": [1, 5, 3, 6, 2, 4], "V6": [1, 2, 3, 4, 5, 6], "V8": [1, 8, 4, 3, 6, 5, 7, 2],
+const ORDER := {"L3": [1, 2, 3], "L4": [1, 3, 4, 2], "H4": [1, 3, 2, 4], "L6": [1, 5, 3, 6, 2, 4], "V6": [1, 2, 3, 4, 5, 6], "V8": [1, 8, 4, 3, 6, 5, 7, 2],
 	"V10": [1, 6, 5, 10, 2, 7, 3, 8, 4, 9], "V12": [1, 4, 9, 8, 5, 2, 11, 10, 3, 6, 7, 12], "R2": [1, 2], "R3": [1, 2, 3]}
-const FAMILY := {"L4": "4 cylindres en ligne", "H4": "4 cylindres à plat", "L6": "6 cylindres en ligne", "V6": "V6", "V8": "V8", "V10": "V10", "V12": "V12",
+const FAMILY := {"L3": "3 cylindres en ligne", "L4": "4 cylindres en ligne", "H4": "4 cylindres à plat", "L6": "6 cylindres en ligne", "V6": "V6", "V8": "V8", "V10": "V10", "V12": "V12",
 	"R2": "2 rotors", "R3": "3 rotors"}
 
 

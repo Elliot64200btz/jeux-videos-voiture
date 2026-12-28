@@ -71,7 +71,10 @@ def carve(b, grid=None):
     front_wrap = c["nose"] - k.get("wrap_f", 0.215)
     sh.claim("headlight", lambda p: smax(lamp(X(p), Z(p)), front_wrap - Y(p), 0.03), nose, gap=0.005, mat="lens",
              fine=0.017)
-    if not k.get("round"):
+    if k.get("modern"):                              # le clignotant n'est plus qu'un filet au bord de l'aile
+        low = min(q[1] for q in k["headlight"][-2:]) + 0.030
+        sh.paint([lambda p: k["indicator"] - X(p), lambda p: Z(p) - low - 0.10 * (X(p) - k["indicator"])], "indicator", ["headlight"])
+    elif not k.get("round"):
         sh.paint(lambda p: k["indicator"] - X(p), "indicator", ["headlight"])
         sh.paint(band(lambda p: X(p) - k["indicator"], 0.003), "trim", ["headlight"])
     if k.get("grille"):
@@ -87,7 +90,8 @@ def carve(b, grid=None):
 
     if k.get("blinker"):
         flash = outline(k["blinker"], 0.012)       # clignotants logés dans le bouclier
-        sh.claim("blinker", lambda p: flash(X(p), Z(p)), nose, gap=0, mat="indicator", rim=("trim", 0.006), fine=0.016)
+        sh.claim("blinker", lambda p: flash(X(p), Z(p)), nose, gap=0, mat="trim" if k.get("modern") else "indicator",
+                 rim=("trim", 0.006), fine=0.016)
 
     # Arrière : feux
     tail = lambda p: Y(p) < ra - 0.18
@@ -150,7 +154,7 @@ def carve(b, grid=None):
         if k.get(key):
             yh, dz = k[key]
             pull = outline(rect(yh, float(b.belt(yh)) + dz, 0.165, 0.052), 0.020)
-            sh.claim(key, lambda p: pull(Y(p), Z(p)), flank, gap=0, mat="trim", fine=0.016)
+            sh.claim(key, lambda p: pull(Y(p), Z(p)), flank, gap=0, mat="paint" if k.get("modern") else "trim", fine=0.016)
     if k.get("fuel"):
         yf, zf = k["fuel"]
         flap = outline(rect(yf, zf, 0.165, 0.165), 0.030)
@@ -195,6 +199,13 @@ def carve(b, grid=None):
     if k.get("two_tone"):
         # bas de caisse noir, façon « panda »
         sh.paint([lambda p: Z(p) - k["two_tone"]], "trim", ["door_f", "door_r", "fender", "fuel", ""], lambda p: (X(p) > 0.4) & (np.abs(Z(p) - k["two_tone"]) < 0.4))
+    if k.get("skirt"):
+        # bas de caisse, lèvre avant et diffuseur en plastique noir
+        side_z, front_z, rear_z = k["skirt"]
+        sh.paint([lambda p: Z(p) - side_z], "trim", ["door_f", "door_r", "fender", ""], lambda p: (X(p) > 0.4) & (Z(p) < side_z + 0.12) & (Y(p) < fa) & (Y(p) > ra))
+        sh.paint([lambda p: Z(p) - front_z], "trim", ["bumper_f"], lambda p: Z(p) < front_z + 0.08)
+        diffuser = lambda p: smax(Z(p) - rear_z, X(p) - 0.62 + 0.55 * (Z(p) - 0.25), 0.03)
+        sh.paint([diffuser], "trim", ["bumper_r"], lambda p: Z(p) < rear_z + 0.08)
     if k.get("tail_band"):
         z0, z1, mat = k["tail_band"]
         sh.paint([lambda p: z0 - Z(p), lambda p: Z(p) - z1], mat, ["trunk"], lambda p: tail(p) & (np.abs(Z(p) - (z0 + z1) / 2) < 0.2))

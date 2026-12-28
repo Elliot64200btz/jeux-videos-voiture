@@ -225,7 +225,8 @@ def build_shell(car):
         # répétiteur de clignotant
         y = (fa - b.arch_r + hinge_y) / 2
         at, n = car.flank_point(y, 0.655, way, 0.004)
-        oriented_box(fender, at, n, (0.060, 0.024, 0.012), "indicator", bevel=0.005)
+        if not k.get("modern"):
+            oriented_box(fender, at, n, (0.060, 0.024, 0.012), "indicator", bevel=0.005)
 
 
 def emblem(part, at):
@@ -298,10 +299,11 @@ def build_door(car, name, region, window, handle, side, way, origin, front):
     def dish(q, n):
         d = np.clip(-shape(q[:, 1], q[:, 2]) / 0.018, 0.0, 1.0)
         return q - n * (0.016 * (1 - (1 - d) ** 2))[:, None]
-    p.emit(door, cup, "trim", side, push=dish)
+    pull = "paint" if k.get("modern") else "black_plastic"
+    p.emit(door, cup, "paint" if k.get("modern") else "trim", side, push=dish)
     at, n = car.flank_point(yh + 0.004, zh + 0.006, way, 0.0)
-    oriented_box(door, at, n, (0.128, 0.026, 0.016), "black_plastic", bevel=0.006)
-    if front:
+    oriented_box(door, at, n, (0.160, 0.026, 0.020) if k.get("modern") else (0.128, 0.026, 0.016), pull, bevel=0.006)
+    if front and not k.get("modern"):
         at, n = car.flank_point(yh - 0.103, zh - 0.002, way, 0.001)
         rot = Vector((1, 0, 0)).rotation_difference(n).to_matrix()
         door.cylinder(at, 0.0095, 0.006, "chrome", axis="x", segments=18, rot=rot)
@@ -364,6 +366,9 @@ def build_mirror(car, door, way):
         i2 = (j + 1) % nu
         door.quad([rim[j], rim[i2], lip[i2], lip[j]], "black_plastic", toward=(c.x, c.y - 9, c.z))
     door.quad(lip, "mirror", toward=(c.x, c.y - 9, c.z))
+    if k.get("modern"):                              # répétiteur en travers de la coque
+        line = [(c.x + way * rx * math.sin(a) * 1.01, c.y - 0.020 + ry * math.cos(a) * 1.02, c.z - 0.006) for a in np.linspace(0.25, 1.35, 9)]
+        door.tube(line, 0.0050, "indicator", sides=6)
 
 
 def build_wheel_house(car, body, way):
@@ -413,6 +418,8 @@ def build_lights(car):
             front = b.skin_y(xc + r, zc) - 0.007
             front = min(front, b.skin_y(xc, zc + r * 1.06) - 0.010)
             bowl(lamp, Vector((way * xc, front, zc)), r, 0.044)
+        if k.get("modern"):
+            signature(car, lamp, way)
         at = b.skin_y((x0 + x1) / 2, zc)
         car.info.setdefault("headlights", []).append([way * (x0 + x1) / 2, zc, -at])
 
@@ -424,6 +431,21 @@ def build_lights(car):
             ring = [(way * (xc + r * 1.02 * math.cos(a)), z + r * 1.02 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 41)]
             rear.tube([(x, b.skin_y(abs(x), zz, -1) - 0.002, zz) for x, zz in ring], 0.0050, "black_plastic", sides=6)
         p.emit(rear, p.faces("taillight"), "trim", side, push=lambda q, n: q + np.array([0.0, 0.030, 0.0]))
+
+
+def signature(car, lamp, way):
+    """Feu de jour : un trait de lumière qui suit le bas du phare et remonte vers la calandre."""
+    b, k = car.b, car.k
+    outer, inner = k["headlight"][-1], k["headlight"][0]
+    path = [(min(q[0], 0.86 * b.skin_x(car.c["front_axle"], 0.6)), q[1]) for q in ([k["headlight"][-2], outer] if len(k["headlight"]) > 5 else [outer])] + [inner, k["headlight"][1]]
+    mid = np.mean([q for q in k["headlight"]], axis=0)
+    line = []
+    for (xa, za), (xb, zb) in zip(path, path[1:]):
+        for t in np.linspace(0, 1, 9)[:-1]:
+            x, z = xa + (xb - xa) * t, za + (zb - za) * t
+            x, z = x + (mid[0] - x) * 0.07, z + (mid[1] - z) * 0.24
+            line.append((way * x, b.skin_y(x, z) - 0.010, z))
+    lamp.tube(line, 0.0062, "bulb", sides=6)
 
 
 def bowl(part, center, r, depth):
@@ -508,10 +530,28 @@ def build_trimmings(car):
     # antenne
     ya = (c["windshield"]["top"][0] - 0.10) if k.get("antenna", "front") == "front" else k["antenna"]
     foot = Vector((0.0, ya, b.skin_z(0.0, ya)))
+    if k.get("modern"):
+        shark_fin(body, b, c["backlight"]["top"][0] + 0.24)
+        build_spoiler(car)
+        return
     body.cylinder(foot + Vector((0, 0, 0.006)), 0.016, 0.018, "black_plastic", segments=18, radius2=0.010)
     body.segment(foot + Vector((0, 0, 0.012)), foot + Vector((0, -0.30, 0.26)), 0.0026, "black_plastic", sides=6)
 
     build_spoiler(car)
+
+
+def shark_fin(body, b, y0):
+    """Antenne en aileron de requin."""
+    rows = []
+    for t in np.linspace(0, 1, 9):                   # du bord d'attaque à la fuite
+        y = y0 - 0.150 * t
+        z = b.skin_z(0.0, y) - 0.003
+        h = 0.060 * max(0.0, min(1.0, t / 0.72)) ** 1.4 * (1.0 if t < 0.72 else 1.0 - ((t - 0.72) / 0.28) ** 2.2 * 0.85) + 0.004
+        w = 0.026 * math.sin(math.pi * min(1.0, 0.10 + 0.82 * t)) + 0.002
+        rows.append([(w * math.cos(a), y - 0.012 * math.sin(a), z + h * math.sin(a)) for a in np.linspace(0, math.pi, 11)])
+    n = 11
+    faces = [[i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j] for i in range(8) for j in range(n - 1)]
+    body.add([v for r in rows for v in r], faces, "paint", weld=True)
 
 
 def plate(car, name, where, at, tilt, way):

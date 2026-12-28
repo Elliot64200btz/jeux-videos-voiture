@@ -113,7 +113,7 @@ static func point(e: Dictionary, rpm: float, gas := 1.0, puff := -1.0) -> Dictio
 		if not oil and gas < 0.999:                          # papillon : il ne laisse passer qu'un certain débit, quel que soit le régime
 			var through := free * (1.0 + puff) / (float(e["nat"]) * (0.011 + 5.0 * pow(gas, 1.7)))
 			inside /= sqrt(1.0 + through * through)
-		warm += 5.0 - float(f["cool"])
+		warm += 5.0 - float(f["cool"]) - float(e["spray"])
 		dense = inside / AIR
 		back = AIR + float(e["line"]) * q * q
 		if blown:

@@ -51,6 +51,9 @@ STYLES = {
     "levant": style(BRUN, BRUN, sol=(0.055, 0.036, 0.024), motif=4, a=(0.12, 0.066, 0.034), b=(0.26, 0.19, 0.12), volant="trois", radio="a", lueur=VERT),
     "zenith": style(BRUN, BEIGE, sol=(0.12, 0.085, 0.052), motif=6, decor="bois", volant="quatre", radio="b", manivelle=False, montre=True, lueur=VERT),
     "moineau": style(GRIS, GRIS, motif=0, a=(0.055, 0.075, 0.12), b=(0.22, 0.24, 0.28), volant="deux", radio="c", clim="curseurs"),
+    "pivert": style(NOIR, ANTHRACITE, motif=0, a=(0.034, 0.036, 0.040), b=(0.30, 0.22, 0.04), volant="trois", radio="ecran", manivelle=False, lueur=BLANC),
+    "raiju": style(NOIR, NOIR, motif=1, a=(0.018, 0.018, 0.020), b=(0.42, 0.030, 0.026), decor="alu_fin", volant="sport", radio="ecran", manivelle=False, lueur=BLANC),
+    "levant2": style(NOIR, NOIR, motif=6, decor="alu_fin", volant="sport", radio="ecran", manivelle=False, lueur=BLANC),
     "tempesta": style(NOIR, BORDEAUX, motif=6, decor="alu_fin", volant="sport", radio="b", manivelle=False, lueur=AMBRE),
 }
 
@@ -306,6 +309,32 @@ def column(I, C):
         I.lathe(d, [(0.0082, -0.002), (0.0082, 0.004), (0.0065, 0.0060), (0.0, 0.0060)], "plastique_gris", seg=18, rot=lean @ RY(side * math.pi / 2))
 
 
+def radio(I, put, here, lean, kind):
+    """Autoradio à cassette."""
+    normal, up = lean @ Vector((0, -1, 0)), lean @ Vector((0, 0, 1))
+    I.slab(rounded(0.186, 0.057, 0.005), 0.0088, 0.0122, "plastique_lisse", lambda a, b, h: put(a, b + 0.0265, h), bevel=0.0012)
+    I.label(put(0, 0.0265, 0.0118), normal, up, 0.180, "radio_" + kind, "cadran")
+    if kind != "b":
+        for sx in (-1, 1):
+            knob(I, here(sx * 0.0745, 0.0290, 0.0120), lean, 0.0104, 0.0150, ribs=18)
+            I.lathe(put(sx * 0.0745, 0.0290, 0.0118), [(0.0132, 0.0), (0.0132, 0.0022), (0.0122, 0.0030), (0.0112, 0.0030)], "chrome", seg=30, rot=lean @ RX(math.pi / 2))
+    for i in range(6):
+        I.box(put((132 + i * 51 + 22.5 - 282) / 564 * 0.180, 0.0265 + (84 - 138) / 564 * 0.180, 0.0124), (0.0137, 0.0034, 0.0066), "plastique_gris", bevel=0.0009, rot=lean, segments=1)
+    I.box(put(0, 0.0265 + (84 - 92) / 564 * 0.180, 0.0130), (0.094, 0.0030, 0.0022), "plastique_int", bevel=0.0008, rot=lean, segments=1)
+
+
+def touch_screen(I, put, here, lean):
+    """Écran tactile posé en avant de la planche, aérateurs fins au-dessus, molette de volume."""
+    normal, up = lean @ Vector((0, -1, 0)), lean @ Vector((0, 0, 1))
+    for sx in (-1, 1):
+        vent(I, here(sx * 0.0525, 0.1010, 0.0095), lean, 0.100, 0.024, columns=3, blades=2)
+    at = lambda a, b, h: put(a, b + 0.0400, h)
+    I.slab(rounded(0.216, 0.0965, 0.007), 0.0060, 0.0215, "plastique_lisse", at, bevel=0.0030, seg=3)
+    I.slab(rounded(0.206, 0.0880, 0.004), 0.0210, 0.0218, "ombre", at)
+    I.label(at(0, 0.0015, 0.0222), normal, up, 0.1870, "ecran", "cadran")
+    knob(I, here(0.0, -0.0128, 0.0150), lean, 0.0062, 0.0090, ribs=14, mark=False)
+
+
 def console(I, C):
     st = C.st
     lean = RX(math.radians(-8))
@@ -316,18 +345,12 @@ def console(I, C):
     rings(I, [(rounded(0.249, 0.302, 0.020), -0.095), (rounded(0.249, 0.302, 0.020), 0.0070), (rounded(0.246, 0.299, 0.019), 0.0098), (rounded(0.238, 0.291, 0.016), 0.0110),
               (rounded(0.222, 0.276, 0.010), 0.0106), (rounded(0.219, 0.273, 0.009), 0.0082)], mid, "planche", cap=True)
     I.slab(rounded(0.217, 0.271, 0.008), 0.0082, 0.0090, "plastique_int", mid)
-    for sx in (-1, 1):
-        vent(I, here(sx * 0.0525, 0.088, 0.0095), lean, 0.100, 0.052)
-    # autoradio
-    I.slab(rounded(0.186, 0.057, 0.005), 0.0088, 0.0122, "plastique_lisse", lambda a, b, h: put(a, b + 0.0265, h), bevel=0.0012)
-    I.label(put(0, 0.0265, 0.0118), normal, up, 0.180, "radio_" + st["radio"], "cadran")
-    if st["radio"] != "b":
+    if st["radio"] == "ecran":
+        touch_screen(I, put, here, lean)
+    else:
         for sx in (-1, 1):
-            knob(I, here(sx * 0.0745, 0.0290, 0.0120), lean, 0.0104, 0.0150, ribs=18)
-            I.lathe(put(sx * 0.0745, 0.0290, 0.0118), [(0.0132, 0.0), (0.0132, 0.0022), (0.0122, 0.0030), (0.0112, 0.0030)], "chrome", seg=30, rot=lean @ RX(math.pi / 2))
-    for i in range(6):
-        I.box(put((132 + i * 51 + 22.5 - 282) / 564 * 0.180, 0.0265 + (84 - 138) / 564 * 0.180, 0.0124), (0.0137, 0.0034, 0.0066), "plastique_gris", bevel=0.0009, rot=lean, segments=1)
-    I.box(put(0, 0.0265 + (84 - 92) / 564 * 0.180, 0.0130), (0.094, 0.0030, 0.0022), "plastique_int", bevel=0.0008, rot=lean, segments=1)
+            vent(I, here(sx * 0.0525, 0.088, 0.0095), lean, 0.100, 0.052)
+        radio(I, put, here, lean, st["radio"])
     # chauffage
     if st["clim"] == "ronds":
         for i, name in enumerate(("clim_temp", "clim_vent", "clim_dir")):
@@ -349,6 +372,7 @@ def console(I, C):
         frame(I, here(a, -0.0755, 0.0086), 0.0365, 0.0215, 0.0016, "plastique_lisse", r=0.003, front=0.0022, back=-0.001, deep=-0.001)
         I.box(put(a, -0.0755, 0.0092), (0.0326, 0.0066, 0.0176), "plastique_int", bevel=0.0012, rot=tilt)
         I.label(put(a, -0.0755, 0.0092) + tilt @ Vector((0, -0.0034, 0)), tilt @ Vector((0, -1, 0)), tilt @ Vector((0, 0, 1)), 0.0270, "t_" + name, "cadran")
+    recent = st["radio"] == "ecran"
     ash = lambda a, b, h: put(a - 0.030, b - 0.1140, h)
     I.slab(rounded(0.132, 0.0440, 0.005), 0.0086, 0.0094, "ombre", ash)
     I.slab(rounded(0.129, 0.0410, 0.005), 0.0086, 0.0128, "plastique_int", ash, bevel=0.0016)
@@ -356,7 +380,7 @@ def console(I, C):
     at = put(0.0720, -0.1140, 0.0090)
     I.lathe(at, [(0.0165, 0.0), (0.0165, 0.0022), (0.0150, 0.0034), (0.0128, 0.0030), (0.0128, -0.004)], "chrome", seg=30, rot=lean @ RX(math.pi / 2), caps=False)
     I.lathe(at, [(0.0118, -0.004), (0.0118, 0.0075), (0.0105, 0.0092), (0.0, 0.0092)], "plastique_lisse", seg=26, rot=lean @ RX(math.pi / 2))
-    I.label(at + normal * 0.0090, normal, up, 0.0130, "allume", "cadran")
+    I.label(at + normal * 0.0090, normal, up, 0.0130, "usb" if recent else "allume", "cadran")
     if st["montre"]:
         x, z = 0.40, C.top - 0.062
         rot = RX(math.radians(-10))
@@ -387,7 +411,7 @@ def levers(I, C):
     I.lathe(at, [(0.0085, -0.034), (0.0120, -0.030), (0.0165, -0.016), (0.0212, 0.000), (0.0228, 0.009), (0.0222, 0.016), (0.0190, 0.0225), (0.0145, 0.0250), (0.0, 0.0250)],
             "cuir_volant" if C.st["motif"] == 6 or C.st["volant"] == "sport" else "plastique_lisse", seg=32, rot=lean)
     I.lathe(at, [(0.0128, -0.0302), (0.0140, -0.0285), (0.0128, -0.0265)], "chrome", seg=24, rot=lean, caps=False)
-    I.label(at + lean @ Vector((0, 0, 0.0246)), lean @ Vector((0, 0, 1)), (0, 1, 0), 0.0235, "grille", "cadran")
+    I.label(at + lean @ Vector((0, 0, 0.0246)), lean @ Vector((0, 0, 1)), (0, 1, 0), 0.0235, "grille6" if C.st["radio"] == "ecran" else "grille", "cadran")
     # frein à main
     hb = Vector((0.015, seat_y - 0.03, floor + 0.165))
     rot = RX(math.radians(14))
@@ -397,7 +421,7 @@ def levers(I, C):
     I.sweep([hb + rot @ Vector((0, 0.050, 0.0)), hb + rot @ Vector((0, 0.10, 0.0)), hb + rot @ Vector((0, 0.150, 0.0))], [0.0125, 0.0160, 0.0150, 0.0165, 0.0155, 0.0170, 0.0150], "cuir_volant", sides=18, n=8)
     I.lathe(hb + rot @ Vector((0, 0.150, 0.0)), [(0.0072, 0.0), (0.0072, 0.0100), (0.0055, 0.0120), (0.0, 0.0120)], "chrome", seg=18, rot=rot @ RX(-math.pi / 2))
     # deux cassettes derrière le frein à main
-    for i, name in enumerate(("cassette_a", "cassette_b")):
+    for i, name in enumerate(("cassette_a", "cassette_b") if C.st["radio"] != "ecran" else ()):
         at = Vector((-0.022 + 0.010 * i, seat_y - 0.265 - 0.012 * i, floor + 0.128 + 0.0170 * i))
         spin = RZ(math.radians(20 - 34 * i))
         I.box(at, (0.109, 0.069, 0.0155), "plastique_lisse", bevel=0.0012, rot=spin, segments=1)

@@ -225,6 +225,10 @@ static func make_stock(s: Dictionary, code := "") -> Dictionary:
 		"rev_rods": red * 1.14, "rev_crank": red * 1.20, "rev_oil": red * 1.12, "float": red * 1.08, "egt_max": 1030.0 if rot else (800.0 if oil else 945.0),
 		"dust": 0.0, "quick": 0.0, "gate": 0.0, "flutter": 0.0, "adjust": 0.0, "brain": 0.0, "muffle": 1.0, "spool": 1.0, "pinch": 1.0,
 		"inertia": float(s.get("spin", 0.05 + 0.045 * liters)), "limit": red, "idle": float(s["idle"]), "launch": 0.0, "turbo": {}, "boost": []}
+	e["spray"] = 0.0
+	if s.get("recent", false):           # arbres à cames déphasables, essence injectée dans le cylindre
+		e["low"] *= 0.35
+		e["spray"] = 26.0
 	for key: String in s.get("weak", {}):
 		e[key] *= float(s["weak"][key])
 	var top: float = s["ch"][1]

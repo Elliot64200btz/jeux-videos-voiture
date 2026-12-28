@@ -217,10 +217,9 @@ func _clear(at_x: float, pitch: float, heel: float, yaw: float) -> Transform3D:
 	var back := 0.0
 	for i in 7:
 		var along := lerpf(0.02, rig.heel + ball + 0.070, i / 6.0) * _k
-		for side: float in [-0.042, 0.0, 0.042]:
+		for side: float in [-0.058, -0.046, -0.034, -0.022, -0.011, 0.0, 0.011, 0.022, 0.034, 0.046]:      # le bras d'une pédale ne fait qu'un centimètre
 			var p := Vector3(heel_x, cockpit.floor_y, heel) + tilt * Vector3(side * _k, 0.004, -along)
-			if p.y < cockpit.floor_y + 0.012:
-				continue
+			p.y = maxf(p.y, cockpit.floor_y + 0.032)       # à plat, c'est le flanc de la chaussure qui touche
 			var h := cockpit.hit(p + Vector3(0, 0, 0.30), p + Vector3(0, 0, -0.25))
 			if h != Vector3.INF:
 				back = maxf(back, h.z + 0.020 - p.z)

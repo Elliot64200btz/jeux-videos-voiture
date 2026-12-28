@@ -51,7 +51,7 @@ func refresh_market() -> void:
 	if State.market.is_empty() or State.market_stamp != stamp:
 		State.market_stamp = stamp
 		State.market = []
-		var ids: Array = Data.CARS.keys().filter(func(id): return not Data.CARS[id].get("start", false))
+		var ids: Array = Data.CARS.keys().filter(func(id): return not Data.CARS[id].get("start", false) and not Data.CARS[id].get("new", false))
 		ids.shuffle()
 		ids = ids.slice(0, SPOTS.size() - 1)
 		ids.append(["citadine", "berline", "coupe"].pick_random())

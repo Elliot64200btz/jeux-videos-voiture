@@ -20,6 +20,7 @@ from mathutils import Matrix, Vector
 
 import detail
 from detail import RX, RY, RZ, Gabarit, Mec, hull, rounded, smooth
+from habitacle import bay_front
 
 # kind : famille de moteur ; cover : cache-culbuteurs ; feed : alimentation ; colors : couleurs propres (palette)
 STYLES = {
@@ -36,6 +37,9 @@ STYLES = {
     "sechs": dict(kind="six", cover="fonte", feed="injection", text="HARTMANN", colors={"cache": (0.30, 0.30, 0.31)}, block="fonte"),
     "kaze": dict(kind="six", cover="double", feed="injection", text="TWIN TURBO", colors={"cache": (0.13, 0.13, 0.14)}, block="fonte_peinte"),
     "zenith": dict(kind="six", cover="double", feed="injection", text="24 SOUPAPES", colors={"cache": (0.26, 0.012, 0.010)}, block="fonte_peinte"),
+    "pivert": dict(kind="travers", cover="double", feed="injection", text="", colors={"cache": (0.030, 0.031, 0.033)}, block="alu", count=4, lid="1.3 TURBO", small=True, factory=True),
+    "raiju": dict(kind="travers", cover="double", feed="injection", text="", colors={"cache": (0.33, 0.33, 0.335)}, block="alu", count=3, lid="1.6 TURBO", factory=True),
+    "levant2": dict(kind="plat", cover="plat", feed="injection", text="MIZORA", colors={"cache": (0.055, 0.056, 0.060)}, block="alu"),
     "rallye": dict(kind="plat", cover="plat", feed="injection", text="KITA", colors={"cache": (0.20, 0.20, 0.205)}, block="alu"),
 }
 
@@ -95,8 +99,8 @@ class Bay:
         c, k, b = car.c, car.k, car.b
         self.car, self.c, self.k, self.b, self.s = car, c, k, b, style
         self.yc = c["windshield"]["base"][0] + 0.060
-        self.yf = b.skin_y(0.0, 0.62) - 0.115
         self.half = c["track"] / 2 - c["tire_w"] / 2 - 0.052
+        self.yf = bay_front(car, self.half)
         self.floor = 0.235
         self.mid = (self.yc + self.yf) / 2
         self.ay = b.axles[0]
@@ -456,7 +460,10 @@ def inline_engine(g, count):
     intake = {"carbu": carburettor, "injection": injection, "mecanique": injection, "diesel": diesel}[s["feed"]]
     throat = intake(g, f, s, us, L, pitch, top, plugs)
     exhaust(g, f, s, us, L, pitch, lengthwise)
-    if s["feed"] != "diesel":
+    if s.get("lid"):
+        coils(f.on(plugs), us, L)
+        lid(f, s, L, top)
+    elif s["feed"] != "diesel":
         ignition(g, f.on(plugs), s, us, L, top)
     parts["spark_plugs"] = plugs
     parts["alternator"] = alternator(g, f, s, L)
@@ -826,8 +833,8 @@ def injection_plain(f, us, L):
 def exhaust(g, f, s, us, L, pitch, lengthwise):
     """Collecteur d'échappement bleui, brides, écran embouti."""
     e, count = f.part, len(us)
-    turbo = "TURBO" in s["text"] or g.car.name in ("tempesta", "zenith", "kaze", "coupe", "moineau")
-    groups = [us] if count == 4 else [us[:3], us[3:]]
+    turbo = s.get("factory") or "TURBO" in s["text"] or g.car.name in ("tempesta", "zenith", "kaze", "coupe", "moineau")
+    groups = [us] if count <= 4 else [us[:3], us[3:]]
     for group in groups:
         mid = sum(group) / len(group)
         for u in group:
@@ -906,6 +913,37 @@ def ignition(g, h, s, us, L, top):
     for u in (-L * 0.36, -L * 0.05):
         h.box(u, 0.0 if twin else 0.132, 0.002 if twin else -0.022, 0.008, 0.030, 0.020, "plastique_lisse", bevel=0.002, segments=1)
     q.sweep(h.pts([(du - 0.020, dv + 0.030, dw), (du - 0.03, dv + 0.05, dw + 0.02), (du - 0.02, dv - 0.02, dw + 0.07), (-L * 0.40, -0.17, 0.02)]), 0.0032, "durite", sides=7)
+
+
+def coils(h, us, L):
+    """Moteurs récents : une bobine posée sur chaque bougie, un seul faisceau."""
+    q = h.part
+    for u in us:
+        h.box(u, 0.0, -0.030, 0.034, 0.046, 0.020, "plastique_lisse", bevel=0.004)
+        h.lathe(u, 0.0, -0.060, [(0.0120, 0.0), (0.0120, 0.022), (0.0100, 0.024)], "durite", seg=14)
+        h.bolt(u + 0.012, 0.026, -0.030, (0, 0, 1), 0.0048, "zinc_jaune", 0.005)
+        q.plug(h.at(u, -0.032, -0.028), h.way(0, -1, 0.2), (0.016, 0.012, 0.018), "plastique_gris")
+    q.loom(h.pts([(us[-1], -0.046, -0.026), (0.0, -0.048, -0.024), (us[0], -0.046, -0.026), (-L * 0.56, -0.090, -0.020), (-L * 0.60, -0.16, -0.05)]), 0.0060, clips=4)
+
+
+def lid(f, s, L, top):
+    """Cache en plastique des moteurs récents : coque bombée, nervures, inscription, clips."""
+    n, m, rows = 27, 17, []
+    for i in range(n):
+        a = -1 + 2 * i / (n - 1)
+        row = []
+        for j in range(m):
+            b = -1 + 2 * j / (m - 1)
+            edge = max(1 - abs(a) ** 12, 0.0) ** 0.4 * max(1 - abs(b) ** 8, 0.0) ** 0.4
+            step = 0.007 * (0.30 < abs(b) < 0.86) * (abs(a) < 0.90)
+            row.append(f.at(a * L * 0.440, 0.010 + b * 0.088 * (1.0 - 0.07 * a * a), top - 0.030 + 0.052 * edge - step))
+        rows.append(row)
+    f.part.grid(rows, "plastique", flip=f.side < 0)
+    f.box(0.0, 0.010, top + 0.0225, L * 0.52, 0.034, 0.003, "plastique_lisse", bevel=0.0012, segments=1)
+    f.part.text(s["lid"], f.at(0, 0.010, top + 0.0243), 0.022, *facing(f), space=1.06)
+    for u in (-L * 0.38, L * 0.38):
+        for v in (-0.052, 0.072):
+            f.lathe(u, v, top + 0.012, [(0.0085, 0.0), (0.0085, 0.008), (0.0060, 0.010), (0.0, 0.010)], "plastique_lisse", seg=16)
 
 
 def alternator(g, f, s, L):
@@ -1411,10 +1449,10 @@ def build(name, out_dir, quick=False):
     style = STYLES[name]
     g = Bay(car, style)
     bay, towers = build_bay(g)
-    e = flat_engine(g) if style["kind"] == "plat" else inline_engine(g, 6 if style["kind"] == "six" else 4)
+    e = flat_engine(g) if style["kind"] == "plat" else inline_engine(g, style.get("count", 6 if style["kind"] == "six" else 4))
     turbo = build_turbo(g, e)
     mouth = e.pop("turbo_mouth")
-    factory = name in ("coupe", "rallye", "kaze", "moineau", "tempesta", "zenith")
+    factory = style.get("factory", False) or name in ("coupe", "rallye", "kaze", "moineau", "tempesta", "zenith")
     if factory:
         e["turbo_mouth"] = mouth
     parts = [bay, e["engine"], e["spark_plugs"], build_battery(g, e), build_radiator(g, e), build_air_filter(g, e), e["alternator"], turbo]

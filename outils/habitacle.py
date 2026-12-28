@@ -345,11 +345,20 @@ def smooth_line(points, n=7):
     return out
 
 
+def bay_front(car, half):
+    """Où s'arrête le compartiment moteur, derrière le bouclier."""
+    b = car.b
+    yf = b.skin_y(0.0, 0.62) - 0.115
+    if car.k.get("modern"):                        # nez très bombé : la traverse recule derrière les coins du bouclier
+        yf = min([yf] + [b.skin_y(half, z) - 0.085 for z in (0.24, 0.34, 0.45, 0.60)])
+    return yf
+
+
 def build_engine_bay(car):
     c, k, b = car.c, car.k, car.b
     yc = c["windshield"]["base"][0] + 0.060
-    yf = b.skin_y(0.0, 0.62) - 0.115
     half = c["track"] / 2 - c["tire_w"] / 2 - 0.052
+    yf = bay_front(car, half)
     floor = 0.235
     lengthwise = c["brand"] in ("VEXA",) or k.get("lengthwise", False)
     roof = lambda y: b.skin_z(0.0, y) - 0.045      # sous le capot

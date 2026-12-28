@@ -28,6 +28,9 @@ def render_preview(car, folder, views=None, size=(840, 474), samples=10):
                 scene.collection.objects.link(o)
     for o in (tire, cal, rim, bpy.data.objects["turbo"], bpy.data.objects["far"]):
         o.hide_render = True
+    for o in bpy.data.objects:
+        if o.name.startswith("sous_"):               # ne se voit que pièce démontée
+            o.hide_render = True
     if not k.get("spoiler"):
         bpy.data.objects["spoiler"].hide_render = True
     bpy.ops.mesh.primitive_plane_add(size=60)

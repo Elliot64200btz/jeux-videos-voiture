@@ -94,7 +94,7 @@ def lamp(c, x, y, r, what, color):
         c.text(x, y, what, r * 1.2, ink)
 
 
-def cluster(name, ground, face, ink, accent, red, font, top=220, rpm=8, zone=6.5, thin=1.0, light=0):
+def cluster(name, ground, face, ink, accent, red, font, top=220, rpm=8, zone=6.5, thin=1.0, light=0, km=(61000, 248000)):
     mm = 2.9
     with Case("combine_%s_%d" % (name, top), 972, 342, ground) as c:
         for speed, x in ((True, 93.5), (False, 241.5)):
@@ -123,7 +123,7 @@ def cluster(name, ground, face, ink, accent, red, font, top=220, rpm=8, zone=6.5
                 c.text(x, y + 22 * mm, "tr/min", 4.0 * mm, accent, 200, "large")
             else:
                 c.draw("rounded_rectangle", [(x - 17 * mm, y + 18 * mm), (x + 17 * mm, y + 26 * mm)], (6, 6, 6), 0, radius=1.0 * mm)
-                km = "%06d" % random.randint(61000, 248000)
+                km = "%06d" % random.randint(*km)
                 for i, ch in enumerate(km):
                     c.text(x + (i - 2.5) * 5.4 * mm, y + 22 * mm, ch, 5.6 * mm, (232, 232, 226) if i < 5 else (230, 90, 60), 120)
                 c.draw("rounded_rectangle", [(x - 10 * mm, y + 30 * mm), (x + 10 * mm, y + 36 * mm)], (6, 6, 6), 0, radius=0.8 * mm)
@@ -154,6 +154,7 @@ LOOKS = {
 }
 CARS = {"citadine": "france", "berline": "france", "coupe": "sport", "sechs": "vdo", "rallye": "sport", "fourgon": "france", "griffe": "veglia", "kompakt": "vdo",
         "kaze": "denso", "tsubame": "denso", "levant": "denso", "zenith": "prestige", "moineau": "france", "tempesta": "veglia"}
+RECENT = ("pivert", "raiju", "levant2")          # même combiné pour les trois, dessiné en dernier : les autres cases ne bougent pas
 
 
 def top_speed(car):
@@ -313,10 +314,48 @@ for name, title, tone in (("cassette_a", "été 92", (214, 208, 190)), ("cassett
             c.disc(x, 63, 11, (226, 226, 222))
             c.disc(x, 63, 6, (20, 20, 20))
 
+cluster("recent", (7, 8, 10), (4, 5, 7), (236, 242, 248), (96, 196, 255), (240, 44, 40), "large", top=260, zone=6.75, thin=0.8, km=(9, 60))
+# écran tactile : la carte à gauche, la musique à droite
+with Case("ecran", 460, 204, (8, 10, 14)) as c:
+    c.draw("rounded_rectangle", [(8, 30), (268, 196)], (22, 32, 40), 190, radius=8)
+    random.seed(4)
+    for x0, y0, x1, y1, w in ((8, 150, 268, 118, 9), (70, 30, 96, 196, 6), (196, 30, 170, 196, 6), (8, 74, 268, 58, 4), (122, 66, 140, 134, 3), (226, 60, 268, 172, 4)):
+        c.line([(x0, y0), (x1, y1)], (74, 88, 100), w, 200)
+    c.line([(88, 194), (80, 142), (180, 130), (194, 40)], (60, 160, 255), 6, 255)
+    c.draw("polygon", [(80, 132), (89, 152), (80, 147), (71, 152)], (255, 255, 255), 255)
+    c.text(38, 16, "12:40", 17, (236, 240, 244), 255)
+    c.text(430, 16, "19°", 17, (236, 240, 244), 255)
+    c.draw("rounded_rectangle", [(276, 30), (452, 130)], (24, 26, 34), 170, radius=8)
+    c.draw("rounded_rectangle", [(286, 40), (340, 94)], (190, 84, 56), 230, radius=5)
+    c.disc(313, 67, 17, (30, 22, 24), 120)
+    c.disc(313, 67, 5, (230, 220, 200), 230)
+    c.text(396, 54, "104.6", 22, (240, 244, 248), 255)
+    c.text(396, 78, "Radio Vallon", 11, (150, 170, 190), 220)
+    c.line([(288, 106), (440, 106)], (70, 78, 90), 3, 180)
+    c.line([(288, 106), (372, 106)], (60, 160, 255), 3, 255)
+    for i, color in enumerate(((52, 120, 220), (60, 160, 90), (200, 120, 50), (120, 90, 200))):
+        x = 276 + i * 45
+        c.draw("rounded_rectangle", [(x, 140), (x + 40, 196)], color, 200, radius=9)
+        c.draw([ "ellipse", "rectangle", "polygon", "ellipse"][i], [[(x + 12, 160), (x + 28, 176)], [(x + 12, 160), (x + 28, 176)], [(x + 20, 158), (x + 30, 177), (x + 10, 177)],
+                                                                    [(x + 14, 158), (x + 26, 178)]][i], (244, 246, 248), 240)
+with Case("grille6", 128, 128, (13, 13, 13)) as c:
+    for x in (26, 52, 78, 104):
+        c.line([(x, 38), (x, 90 if x < 100 else 64)], WHITE, 4, 0)
+    c.line([(26, 64), (104, 64)], WHITE, 4, 0)
+    for x, a, b in ((26, "1", "2"), (52, "3", "4"), (78, "5", "6"), (104, "R", "")):
+        c.text(x, 22, a, 22, WHITE if a != "R" else (226, 60, 44), 0)
+        c.text(x, 106, b, 22, WHITE, 0)
+with Case("usb", 64, 64, (15, 15, 15)) as c:
+    c.line([(12, 32), (50, 32)], WHITE, 3, 200)
+    c.draw("polygon", [(48, 26), (58, 32), (48, 38)], WHITE, 200)
+    c.disc(12, 32, 5, WHITE, 200)
+    c.line([(22, 32), (30, 20), (38, 20)], WHITE, 3, 200)
+    c.line([(28, 32), (36, 44), (44, 44)], WHITE, 3, 200)
+
 if __name__ == "__main__":
     out = os.path.join(sys.argv[1], "assets", "cars", "cabine")
     os.makedirs(out, exist_ok=True)
     sheet.save(os.path.join(out, "cadrans.png"), optimize=True)
-    cells["@voitures"] = {car: "combine_%s_%d" % pair for car, pair in wanted.items()}
+    cells["@voitures"] = {car: "combine_%s_%d" % pair for car, pair in wanted.items()} | {car: "combine_recent_260" for car in RECENT}
     json.dump(cells, open(os.path.join(HERE, "cadrans.json"), "w"), indent=0, sort_keys=True)
     print(len(cells), "cases, bas de la planche :", cursor[1] + cursor[2])

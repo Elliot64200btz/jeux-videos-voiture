@@ -202,6 +202,18 @@ def fan(r, t):
     return -hole, x
 
 
+@style("lames")
+def blades(r, t):
+    """Cinq paires de lames fines jusqu'au bord : la jante des voitures d'aujourd'hui."""
+    d = spokes(t, 5)
+    split = np.clip((r - 0.24) / 0.70, 0, 1)
+    f = r * np.abs(np.abs(d) - (0.300 - 0.120 * split)) - (0.036 + 0.010 * split)
+    f = smin(f, r - 0.27, 0.07)
+    f = smin(f, 0.915 - r, 0.04)
+    x = 0.445 - 0.17 * (1 - np.clip((r - 0.20) / 0.72, 0, 1)) ** 2
+    return f, x
+
+
 def face(part, shape, nr=24, nt=140, r0=0.0, r1=0.945, thick=0.12, soft=0.022, round_=0.026, mat="rim"):
     """Voile de jante : grille polaire, découpe le long du dessin, arêtes arrondies, épaisseur."""
     rs = np.concatenate([np.linspace(r0, 0.24, 6)[:-1], np.linspace(0.24, r1, nr - 5)])
