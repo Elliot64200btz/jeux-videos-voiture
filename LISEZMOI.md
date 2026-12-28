@@ -39,7 +39,7 @@ Sur la route, un moteur trop poussé te prévient, puis casse pour de bon. Marce
 
 - **Amis** : ton numéro, à donner à qui tu veux. Vous vous ajoutez, vous vous écrivez, et tu vois qui joue. Un bouton rejoint sa partie.
 - **Boulots** : tout ce qui embauche aujourd'hui, avec le coup de feu du jour, payé moitié plus.
-- **Annonces** : des pièces et des voitures à acheter, et tes pièces à vendre.
+- **Annonces** : des pièces à acheter à des habitants, et les tiennes à vendre.
 - **Carte et taxi**, **Mon compte**, **Météo**, **Photo** et **Dépannage**.
 
 ## Gagner de l'argent

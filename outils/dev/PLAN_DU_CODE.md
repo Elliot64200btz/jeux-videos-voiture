@@ -43,10 +43,10 @@ Monter en voiture et en descendre. Les gestes sont posés sur les mesures du mod
 Écran d'attente, affiché avant que le monde se construise : pendant ce temps, le jeu ne répond pas.
 - 5 `func _ready() -> void` : Écran d'attente, affiché avant que le monde se construise : pendant ce temps, le jeu ne répond pas.
 
-## scripts/controls.gd (77 lignes)
+## scripts/controls.gd (78 lignes)
 Actions clavier et manette. Les touches sont définies par leur position physique : sur un clavier AZERTY, les touches de déplacement sont donc Z Q S D.
-- 28 `func _ready() -> void`
-- 54 `func label(action: String) -> String` : Nom de la touche tel qu'il est écrit sur le clavier du joueur ; à la manette ou au doigt, le dessin du bouton.
+- 29 `func _ready() -> void`
+- 55 `func label(action: String) -> String` : Nom de la touche tel qu'il est écrit sur le clavier du joueur ; à la manette ou au doigt, le dessin du bouton.
 
 ## scripts/depart.gd (151 lignes)
 Ouvre les fichiers de données avant tout le reste du jeu : jeu.pck                  le code et ce qui a changé depuis la dernière grosse livraison (lancé par l'icône) ; donnees.pck              à côté du programme : les images et les modèles déjà installés, qui passent après ; correctif-<version>.pck  facultatif, à côté de donnees.pck : une retouche, pour les essais et la vidéo de présentation ; user://maj/maj-….pck     les mises à jour que le jeu a téléchargées (updater.gd), dans l'ordre, devant tout le monde. Sans ces fichiers (dossier du projet), rien ne change. Ce script est lu avant les mises à jour, qui ne peuvent donc pas le changer. Il ne doit citer aucun autre script du jeu : c'est l'ancienne version de ce script-là qui resterait en mémoire.
@@ -126,7 +126,7 @@ Données fixes du jeu : voitures, pièces et outils. Les marques sont inventées
 - 234 `func condition_word(cond: float) -> String`
 
 ## scripts/game_version.gd (10 lignes)
-Les numéros de version. Ils sont dans un script parce qu'une mise à jour légère ne peut pas changer project.godot : le moteur l'a déjà lu quand elle s'ouvre. La version affichée à l'accueil. À augmenter à chaque mise à jour. Deux joueurs ne se rejoignent que s'ils ont le même. À changer seulement si ce que les ordinateurs s'envoient change, ou si la carte, les voitures ou les pièces ne sont plus les mêmes. 0.7.0 : l'impasse des Tilleuls et ses maisons.
+Les numéros de version. Ils sont dans un script parce qu'une mise à jour légère ne peut pas changer project.godot : le moteur l'a déjà lu quand elle s'ouvre. La version affichée à l'accueil. À augmenter à chaque mise à jour. Deux joueurs ne se rejoignent que s'ils ont le même. À changer seulement si ce que les ordinateurs s'envoient change, ou si la carte, les voitures ou les pièces ne sont plus les mêmes. 0.8.0 : les boulots du village et le chantier.
 
 ## scripts/graphics.gd (228 lignes)
 Réglages d'image, du plus beau au plus léger. « Équilibrée » est pensé pour un MacBook Air ; « Ultra » pour un gros PC, une PS5, une Xbox Series et les vidéos ; « Mobile » pour un téléphone, une tablette ou une Switch. Niveau en cours, lisible de partout. Pour être prévenu d'un changement : entrer dans le groupe « qualite » et avoir une méthode set_quality(level).
@@ -148,141 +148,144 @@ GPS : le chemin le plus court par les routes, d'un point à un autre de la carte
 - 80 `func way(from: Vector2, to: Vector2) -> PackedVector2Array`
 - 94 `static func length(path: PackedVector2Array) -> float`
 
-## scripts/main.gd (2044 lignes)
+## scripts/main.gd (2103 lignes)
 Chef d'orchestre : accueil, partie, à pied ou au volant, PNJ, boutiques, course, conseils.
-- 86 `func _ready() -> void`
-- 126 `func _watch_film() -> void` : Le film d'ouverture, puis l'accueil.
-- 157 `func _exit_tree() -> void`
-- 164 `func home() -> int` : Ma maison : celle de ma partie, ou la voisine si un ami y habite déjà.
-- 168 `func _notification(what: int) -> void`
-- 179 `func _step_back(away: bool) -> void` : Une autre application passe devant : pause et ralenti, pour ne pas chauffer l'ordinateur pour rien.
-- 194 `func _on_update_changed() -> void` : Le téléchargement s'est terminé pendant la partie.
-- 199 `func _open_menu() -> void`
-- 224 `func _show_preview(id: String, look: Dictionary) -> void` : La voiture et le personnage de l'accueil. id vide : ma voiture, comme je l'ai laissée ; sinon une épave à choisir.
-- 246 `func _edit_in_menu(look: Dictionary) -> void` : Éditeur de personnage depuis l'accueil.
-- 257 `func _edit_person() -> void` : Se changer en cours de partie : dehors ou devant le miroir du garage, à pied.
-- 282 `func _begin_story(look: Dictionary, after := Callable()) -> void` : Nouvelle partie : je crée mon personnage, puis le taxi me dépose à la casse.
-- 293 `func _on_new_game(id: String, look: Dictionary) -> void` : Commence tout de suite, au volant d'une épave déjà en marche, sans histoire (essais).
-- 298 `func _on_resume() -> void`
-- 304 `func _on_with_friends(look: Dictionary) -> void` : « Jouer avec des amis » depuis l'accueil : ma partie s'ouvre (ou commence), puis l'écran des amis.
-- 314 `func _appearance() -> Dictionary`
-- 318 `func _saved_transform() -> Transform3D`
-- 326 `func _make_car(id: String, slots: Dictionary, look: Dictionary, where: Transform3D, dents := []) -> GameCar`
-- 337 `func _on_part_lost(_slot: String, part: Dictionary, body: RigidBody3D) -> void` : Une pièce arrachée reste sur la route : on peut descendre la ramasser.
-- 349 `func _pick_up(entry: Dictionary) -> void`
-- 360 `func _add_driver(target: GameCar, look: Dictionary) -> Humanoid`
-- 370 `func _start_game(after := Callable()) -> void` : « after » est appelé quand le joueur a la main (après le film de l'arrivée s'il y en a un).
-- 465 `func _put_player_car(where: Transform3D) -> void` : Met la voiture courante du joueur sur la carte, à la place de la précédente.
-- 490 `func list_cars(rivals: Array = []) -> void` : Voitures dont les passants se méfient : la mienne, celles des amis, et mes adversaires pendant une épreuve.
-- 501 `func change_car(index: int, where: Transform3D) -> void` : Prend une autre voiture du garage ; celle qu'on laisse y retourne.
-- 512 `func _npc(title: String, look: Dictionary, pos: Vector3, angle: float) -> NPC`
-- 521 `func _spawn_people() -> void`
-- 539 `func _spawn_traffic() -> void`
-- 551 `func _on_bumped(_other: TrafficCar, strength: float) -> void` : Accrochage avec un automobiliste : il descend la vitre, et le constat coûte cher.
-- 566 `func _on_street_car(_who: Node3D, strength: float) -> void` : Une voiture garée vient d'être emboutie : un voisin a forcément tout vu.
-- 579 `func _spawn_junk() -> void`
-- 616 `func _unearth(entry: Dictionary) -> void`
-- 624 `func _heap_near(pos: Vector3, reach: float) -> int` : Le tas de pièces à portée de main, -1 sinon.
-- 632 `func _dig(heap: int) -> void`
-- 655 `func _donor_mesh(part_name: String) -> MeshInstance3D`
-- 669 `func _part_visual(part: Dictionary, price: int, room := 9.0) -> Node3D` : Une pièce à vendre et son étiquette. « room » : place disponible, en mètres (au-delà, la pièce est réduite).
-- 717 `func _process(delta: float) -> void`
-- 774 `func _physics_process(_delta: float) -> void`
-- 779 `func _on_radio(text: String) -> void`
-- 785 `func _update_lights() -> void` : Conducteurs prudents : feux allumés la nuit, sous la pluie et dans le brouillard.
-- 796 `func _update_sound(delta: float) -> void`
-- 803 `func _player_position() -> Vector3`
-- 807 `func _car_in_garage() -> bool`
-- 811 `func _find_interaction() -> Array`
-- 898 `func _unhandled_input(event: InputEvent) -> void`
-- 932 `func _capture_mouse() -> void`
-- 939 `func _toggle_vehicle() -> void`
-- 956 `func _hurry() -> void` : Nouvel appui pendant qu'il monte ou descend : il se dépêche.
-- 964 `func _door_side() -> Vector3` : Côté conducteur, à hauteur de poignée.
-- 969 `func _board() -> void` : Il va à la portière, l'ouvre, s'installe, referme et met le contact. Se rappelle depuis un script : await main._board().
-- 997 `func _jump_in() -> void` : Au volant tout de suite, sans gestes.
-- 1004 `func _alight(fast := false) -> void` : Il ouvre, sort une jambe puis l'autre, se redresse et referme.
-- 1024 `func leave_fast(away := 7.0) -> void` : Sortir en vitesse d'une voiture en flammes : portière laissée ouverte, puis il court se mettre à l'abri.
-- 1039 `func _follow_entry(delta: float) -> void` : Fait avancer la montée ou la descente en cours.
-- 1065 `func _step_out() -> void` : Debout dehors : le personnage à pied reprend exactement la pose du conducteur.
-- 1078 `func _drop_entry() -> void` : La montée ou la descente s'arrête net : une épreuve commence, la voiture change.
-- 1086 `func _free_side() -> int` : Côté par lequel on peut passer : -1 celui du conducteur, 1 l'autre, 0 aucun.
-- 1102 `func _ground_beside(at: Vector3) -> float` : Hauteur du sol à côté de la voiture (repère de la voiture) : trottoir, bas-côté.
-- 1109 `func _way_to(at: Vector3) -> Array[Vector3]` : Chemin à pied jusqu'à la portière, en contournant la voiture par le bout le plus proche.
-- 1124 `func _exit_spot() -> Vector3`
-- 1141 `func _set_driving(on: bool) -> void` : Tout de suite au volant ou à pied, sans gestes.
-- 1146 `func _switch(on: bool, spot: Vector3) -> void`
-- 1174 `func make_room(other: GameCar) -> void` : Deux voitures au même endroit quand un ami arrive : la mienne se range à côté.
-- 1186 `func _free_spot(from: Transform3D) -> Transform3D` : La place libre la plus proche : d'abord à côté, puis devant et derrière.
-- 1208 `func _taken(at: Vector3) -> bool` : Une autre voiture occupe-t-elle déjà cet endroit ?
-- 1216 `func _reset_car(near := Vector3.INF) -> void` : Repose la voiture sur la route la plus proche ("near" : ailleurs que là où elle est, pour rejoindre un ami).
-- 1278 `func hands_off() -> void` : Lâche les commandes sans s'arrêter : la voiture continue sur son élan.
-- 1289 `func hands_on() -> void`
-- 1296 `func _open_modal(m: Modal) -> void`
-- 1311 `func _on_modal_closed(m: Modal) -> void`
-- 1326 `func _open_bench() -> void` : L'établi des moteurs, chez Marcel.
-- 1338 `func _open_workshop(first := "Moteur") -> void` : Atelier autour de la voiture : dehors avec ses outils, ou chez Marcel avec tout le matériel.
-- 1349 `func _talk(walker: NPC) -> void`
-- 1354 `func _buy_junk(entry: Dictionary) -> void`
-- 1374 `func _open_garage() -> void`
-- 1381 `func _garage_home(m: Modal) -> void`
-- 1405 `func _rest_menu(m: Modal, words: String, back: Callable) -> void` : Le canapé de Marcel ou mon lit : on choisit l'heure du réveil.
-- 1413 `func _rest(m: Modal, hour: float) -> void`
-- 1421 `func _garage_shop(m: Modal) -> void`
-- 1432 `func _settle_home() -> void` : Mon nom sur la boîte aux lettres, et celui des amis sur la leur.
-- 1438 `func _mind_gates() -> void` : Les portes de garage se lèvent quand leur propriétaire arrive, et jamais ne se referment sur une voiture.
-- 1449 `func _open_home() -> void`
-- 1455 `func _home_page(m: Modal) -> void`
-- 1469 `func _garage_cars(m: Modal, back: Callable, where: Transform3D) -> void` : Les autres voitures du joueur, rangées chez Marcel ou chez lui. « where » : où elle attend.
-- 1482 `func _take_car(m: Modal, index: int, where: Transform3D) -> void`
-- 1488 `func _sell_car(m: Modal, index: int, value: int) -> void`
-- 1497 `func _tow(free := false) -> void` : Dépannage : Marcel ramène la voiture au garage, avec un fond d'essence.
-- 1508 `func _garage_tools(m: Modal) -> void`
-- 1520 `func _buy_tool(m: Modal, id: String) -> void`
-- 1530 `func _sell_menu(m: Modal, rate: float, back: Callable) -> void`
-- 1543 `func _sell(m: Modal, index: int, price: int, rate: float, back: Callable) -> void`
-- 1552 `func _open_junk_dealer() -> void`
-- 1559 `func _junk_home(m: Modal) -> void`
-- 1578 `func _open_pause() -> void`
-- 1585 `func _pause_home(m: Modal) -> void`
-- 1609 `func _pause_action(m: Modal, action: Callable) -> void`
-- 1614 `func _pause_controls(m: Modal) -> void`
-- 1635 `func _toggle_fps(m: Modal) -> void`
-- 1642 `func _next_quality(m: Modal) -> void`
-- 1654 `func _next_aid(m: Modal) -> void`
-- 1661 `func _next_volume(m: Modal) -> void`
-- 1669 `func _toggle_alone(m: Modal) -> void`
-- 1678 `func _apply_volume() -> void`
-- 1684 `func _watch_fluidity(delta: float) -> void` : Si l'ordinateur peine pendant plusieurs secondes, on calcule une image un peu plus petite.
-- 1707 `func _save_settings() -> void`
-- 1720 `func _back_to_menu() -> void`
-- 1728 `func _quit() -> void`
-- 1736 `func _say_goodbye() -> void` : Avant de partir : les amis sont prévenus tout de suite, et mon code ne vaut plus rien.
-- 1745 `func together() -> bool`
-- 1749 `func _open_online() -> void`
-- 1755 `func open_contest(id := "", like := {}) -> void` : Proposer une épreuve à ses amis ("like" : les réglages d'une revanche).
-- 1762 `func set_player_name(text: String) -> void` : Nom choisi dans l'écran des amis ; le numéro de cet ordinateur est tiré à ce moment-là.
-- 1773 `func on_online(on: bool, text: String) -> void` : La partie commune commence ou s'arrête.
-- 1785 `func doing() -> String` : Ce que mes amis peuvent lire au-dessus de moi quand je ne conduis pas.
-- 1801 `func _on_struck(at: Vector3, push: Vector3, strength: float, lost: Array) -> void`
-- 1806 `func _greet() -> void`
-- 1812 `func go_to_friend(id: int) -> void` : Me poser sur la route, tout près d'un ami.
-- 1825 `func _update_dash() -> void`
-- 1851 `func _markers() -> Array`
-- 1874 `func _friends_on_map(ids: Array) -> Array`
-- 1882 `func _update_minimap() -> void`
-- 1912 `func _target() -> Array` : Où mène le GPS : le lieu choisi sur la carte, sinon l'objectif du moment.
-- 1936 `func _open_map() -> void`
-- 1949 `func _on_place_chosen(place: Array) -> void`
-- 1955 `func _tip_once(id: String, text: String) -> void`
-- 1962 `func _welcome() -> void`
-- 1967 `func _context_tips() -> void`
-- 1985 `func _on_part_installed(slot: String) -> void`
-- 1992 `func _on_tire_burst(wheel: int) -> void`
-- 1997 `func _on_impact(_kind: String, strength: float) -> void`
-- 2003 `func _update_objective() -> void`
-- 2029 `func _pack() -> void` : Reporte l'état de la voiture conduite dans la sauvegarde.
-- 2035 `func _save() -> void`
+- 94 `func _ready() -> void`
+- 134 `func _watch_film() -> void` : Le film d'ouverture, puis l'accueil.
+- 165 `func _exit_tree() -> void`
+- 172 `func home() -> int` : Ma maison : celle de ma partie, ou la voisine si un ami y habite déjà.
+- 176 `func _notification(what: int) -> void`
+- 187 `func _step_back(away: bool) -> void` : Une autre application passe devant : pause et ralenti, pour ne pas chauffer l'ordinateur pour rien.
+- 202 `func _on_update_changed() -> void` : Le téléchargement s'est terminé pendant la partie.
+- 207 `func _open_menu() -> void`
+- 232 `func _show_preview(id: String, look: Dictionary) -> void` : La voiture et le personnage de l'accueil. id vide : ma voiture, comme je l'ai laissée ; sinon une épave à choisir.
+- 254 `func _edit_in_menu(look: Dictionary) -> void` : Éditeur de personnage depuis l'accueil.
+- 265 `func _edit_person() -> void` : Se changer en cours de partie : dehors ou devant le miroir du garage, à pied.
+- 290 `func _begin_story(look: Dictionary, after := Callable()) -> void` : Nouvelle partie : je crée mon personnage, puis le taxi me dépose à la casse.
+- 301 `func _on_new_game(id: String, look: Dictionary) -> void` : Commence tout de suite, au volant d'une épave déjà en marche, sans histoire (essais).
+- 306 `func _on_resume() -> void`
+- 312 `func _on_with_friends(look: Dictionary) -> void` : « Jouer avec des amis » depuis l'accueil : ma partie s'ouvre (ou commence), puis l'écran des amis.
+- 322 `func _appearance() -> Dictionary`
+- 326 `func _saved_transform() -> Transform3D`
+- 334 `func _make_car(id: String, slots: Dictionary, look: Dictionary, where: Transform3D, dents := []) -> GameCar`
+- 345 `func _on_part_lost(_slot: String, part: Dictionary, body: RigidBody3D) -> void` : Une pièce arrachée reste sur la route : on peut descendre la ramasser.
+- 357 `func _pick_up(entry: Dictionary) -> void`
+- 368 `func _add_driver(target: GameCar, look: Dictionary) -> Humanoid`
+- 378 `func _start_game(after := Callable()) -> void` : « after » est appelé quand le joueur a la main (après le film de l'arrivée s'il y en a un).
+- 483 `func _put_player_car(where: Transform3D) -> void` : Met la voiture courante du joueur sur la carte, à la place de la précédente.
+- 508 `func list_cars(rivals: Array = []) -> void` : Voitures dont les passants se méfient : la mienne, celles des amis, et mes adversaires pendant une épreuve.
+- 519 `func change_car(index: int, where: Transform3D) -> void` : Prend une autre voiture du garage ; celle qu'on laisse y retourne.
+- 530 `func _npc(title: String, look: Dictionary, pos: Vector3, angle: float) -> NPC`
+- 539 `func _spawn_people() -> void`
+- 557 `func _spawn_traffic() -> void`
+- 569 `func _on_bumped(_other: TrafficCar, strength: float) -> void` : Accrochage avec un automobiliste : il descend la vitre, et le constat coûte cher.
+- 584 `func _on_street_car(_who: Node3D, strength: float) -> void` : Une voiture garée vient d'être emboutie : un voisin a forcément tout vu.
+- 597 `func _spawn_junk() -> void`
+- 634 `func _unearth(entry: Dictionary) -> void`
+- 642 `func _heap_near(pos: Vector3, reach: float) -> int` : Le tas de pièces à portée de main, -1 sinon.
+- 650 `func _dig(heap: int) -> void`
+- 673 `func _donor_mesh(part_name: String) -> MeshInstance3D`
+- 687 `func _part_visual(part: Dictionary, price: int, room := 9.0) -> Node3D` : Une pièce à vendre et son étiquette. « room » : place disponible, en mètres (au-delà, la pièce est réduite).
+- 735 `func _process(delta: float) -> void`
+- 792 `func _physics_process(_delta: float) -> void`
+- 797 `func _on_radio(text: String) -> void`
+- 803 `func _update_lights() -> void` : Conducteurs prudents : feux allumés la nuit, sous la pluie et dans le brouillard.
+- 814 `func _update_sound(delta: float) -> void`
+- 821 `func _player_position() -> Vector3`
+- 825 `func _car_in_garage() -> bool`
+- 829 `func _find_interaction() -> Array`
+- 918 `func _unhandled_input(event: InputEvent) -> void`
+- 954 `func _capture_mouse() -> void`
+- 961 `func _toggle_vehicle() -> void`
+- 978 `func _hurry() -> void` : Nouvel appui pendant qu'il monte ou descend : il se dépêche.
+- 986 `func _door_side() -> Vector3` : Côté conducteur, à hauteur de poignée.
+- 991 `func _board() -> void` : Il va à la portière, l'ouvre, s'installe, referme et met le contact. Se rappelle depuis un script : await main._board().
+- 1019 `func _jump_in() -> void` : Au volant tout de suite, sans gestes.
+- 1026 `func _alight(fast := false) -> void` : Il ouvre, sort une jambe puis l'autre, se redresse et referme.
+- 1046 `func leave_fast(away := 7.0) -> void` : Sortir en vitesse d'une voiture en flammes : portière laissée ouverte, puis il court se mettre à l'abri.
+- 1061 `func _follow_entry(delta: float) -> void` : Fait avancer la montée ou la descente en cours.
+- 1087 `func _step_out() -> void` : Debout dehors : le personnage à pied reprend exactement la pose du conducteur.
+- 1100 `func _drop_entry() -> void` : La montée ou la descente s'arrête net : une épreuve commence, la voiture change.
+- 1108 `func _free_side() -> int` : Côté par lequel on peut passer : -1 celui du conducteur, 1 l'autre, 0 aucun.
+- 1124 `func _ground_beside(at: Vector3) -> float` : Hauteur du sol à côté de la voiture (repère de la voiture) : trottoir, bas-côté.
+- 1131 `func _way_to(at: Vector3) -> Array[Vector3]` : Chemin à pied jusqu'à la portière, en contournant la voiture par le bout le plus proche.
+- 1146 `func _exit_spot() -> Vector3`
+- 1163 `func _set_driving(on: bool) -> void` : Tout de suite au volant ou à pied, sans gestes.
+- 1168 `func _switch(on: bool, spot: Vector3) -> void`
+- 1196 `func make_room(other: GameCar) -> void` : Deux voitures au même endroit quand un ami arrive : la mienne se range à côté.
+- 1208 `func _free_spot(from: Transform3D) -> Transform3D` : La place libre la plus proche : d'abord à côté, puis devant et derrière.
+- 1230 `func _taken(at: Vector3) -> bool` : Une autre voiture occupe-t-elle déjà cet endroit ?
+- 1238 `func _reset_car(near := Vector3.INF) -> void` : Repose la voiture sur la route la plus proche ("near" : ailleurs que là où elle est, pour rejoindre un ami).
+- 1300 `func hands_off() -> void` : Lâche les commandes sans s'arrêter : la voiture continue sur son élan.
+- 1311 `func hands_on() -> void`
+- 1318 `func _open_modal(m: Modal) -> void`
+- 1333 `func _on_modal_closed(m: Modal) -> void`
+- 1350 `func _open_bench() -> void` : L'établi des moteurs, chez Marcel.
+- 1362 `func _open_workshop(first := "Moteur") -> void` : Atelier autour de la voiture : dehors avec ses outils, ou chez Marcel avec tout le matériel.
+- 1373 `func _talk(walker: NPC) -> void`
+- 1378 `func _buy_junk(entry: Dictionary) -> void`
+- 1398 `func _open_garage() -> void`
+- 1405 `func _garage_home(m: Modal) -> void`
+- 1429 `func _rest_menu(m: Modal, words: String, back: Callable) -> void` : Le canapé de Marcel ou mon lit : on choisit l'heure du réveil.
+- 1437 `func _rest(m: Modal, hour: float) -> void`
+- 1445 `func _garage_shop(m: Modal) -> void`
+- 1456 `func _settle_home() -> void` : Mon nom sur la boîte aux lettres, et celui des amis sur la leur.
+- 1462 `func _mind_gates() -> void` : Les portes de garage se lèvent quand leur propriétaire arrive, et jamais ne se referment sur une voiture.
+- 1473 `func _open_home() -> void`
+- 1479 `func _home_page(m: Modal) -> void`
+- 1493 `func _garage_cars(m: Modal, back: Callable, where: Transform3D) -> void` : Les autres voitures du joueur, rangées chez Marcel ou chez lui. « where » : où elle attend.
+- 1506 `func _take_car(m: Modal, index: int, where: Transform3D) -> void`
+- 1512 `func _sell_car(m: Modal, index: int, value: int) -> void`
+- 1521 `func _tow(free := false) -> void` : Dépannage : Marcel ramène la voiture au garage, avec un fond d'essence.
+- 1532 `func _garage_tools(m: Modal) -> void`
+- 1544 `func _buy_tool(m: Modal, id: String) -> void`
+- 1554 `func _sell_menu(m: Modal, rate: float, back: Callable) -> void`
+- 1567 `func _sell(m: Modal, index: int, price: int, rate: float, back: Callable) -> void`
+- 1576 `func _open_junk_dealer() -> void`
+- 1583 `func _junk_home(m: Modal) -> void`
+- 1602 `func _open_pause() -> void`
+- 1609 `func _pause_home(m: Modal) -> void`
+- 1634 `func _pause_action(m: Modal, action: Callable) -> void`
+- 1639 `func _pause_controls(m: Modal) -> void`
+- 1660 `func _toggle_fps(m: Modal) -> void`
+- 1667 `func _next_quality(m: Modal) -> void`
+- 1679 `func _next_aid(m: Modal) -> void`
+- 1686 `func _next_volume(m: Modal) -> void`
+- 1694 `func _toggle_alone(m: Modal) -> void`
+- 1703 `func _apply_volume() -> void`
+- 1709 `func _watch_fluidity(delta: float) -> void` : Si l'ordinateur peine pendant plusieurs secondes, on calcule une image un peu plus petite.
+- 1732 `func _save_settings() -> void`
+- 1745 `func _back_to_menu() -> void`
+- 1753 `func _quit() -> void`
+- 1761 `func _say_goodbye() -> void` : Avant de partir : les amis sont prévenus tout de suite, et mon code ne vaut plus rien.
+- 1771 `func open_phone(first := "") -> void` : Le téléphone du joueur. first : l'appli à ouvrir.
+- 1785 `func text_from(who: String, text: String) -> void` : Un message d'un habitant : il sonne, et reste dans le téléphone.
+- 1790 `func _on_phone_news(title: String, text: String) -> void`
+- 1797 `func together() -> bool`
+- 1801 `func _open_online() -> void`
+- 1807 `func open_contest(id := "", like := {}) -> void` : Proposer une épreuve à ses amis ("like" : les réglages d'une revanche).
+- 1814 `func set_player_name(text: String) -> void` : Nom choisi dans l'écran des amis ; le numéro de cet ordinateur est tiré à ce moment-là.
+- 1826 `func on_online(on: bool, text: String) -> void` : La partie commune commence ou s'arrête.
+- 1838 `func doing() -> String` : Ce que mes amis peuvent lire au-dessus de moi quand je ne conduis pas.
+- 1856 `func _on_struck(at: Vector3, push: Vector3, strength: float, lost: Array) -> void`
+- 1861 `func _greet() -> void`
+- 1867 `func go_to_friend(id: int) -> void` : Me poser sur la route, tout près d'un ami.
+- 1880 `func _update_dash() -> void`
+- 1909 `func _markers() -> Array`
+- 1932 `func _friends_on_map(ids: Array) -> Array`
+- 1940 `func _update_minimap() -> void`
+- 1970 `func _target() -> Array` : Où mène le GPS : le lieu choisi sur la carte, sinon l'objectif du moment.
+- 1994 `func _open_map() -> void`
+- 2007 `func _on_place_chosen(place: Array) -> void`
+- 2013 `func _tip_once(id: String, text: String) -> void`
+- 2021 `func _welcome() -> void`
+- 2026 `func _context_tips() -> void`
+- 2044 `func _on_part_installed(slot: String) -> void`
+- 2051 `func _on_tire_burst(wheel: int) -> void`
+- 2056 `func _on_impact(_kind: String, strength: float) -> void`
+- 2062 `func _update_objective() -> void`
+- 2088 `func _pack() -> void` : Reporte l'état de la voiture conduite dans la sauvegarde.
+- 2094 `func _save() -> void`
 
 ## scripts/meet.gd (513 lignes)
 Rassemblement du soir au Relais 107 : belles autos et passionnés, garage ouvert à tous, bourse aux pièces et concours de la plus belle voiture. Places : position et cap (degrés). L'allée passe au milieu.
@@ -440,35 +443,35 @@ Sons du jeu : bruitages, ambiance selon l'heure et la pluie, boutons, autoradio.
 - 231 `func open_music_folder() -> void`
 - 237 `func place_radio(driving: bool, distance: float, powered: bool, delta: float) -> void` : driving : on est dans la voiture ; sinon la musique s'entend étouffée, de près seulement.
 
-## scripts/state.gd (460 lignes)
+## scripts/state.gd (467 lignes)
 Progression du joueur : argent, pièces, état de la voiture. Sauvegardée dans user://save.json. slot -> {"type", "tier", "cond"} ou null
-- 93 `func make_part(type: String, tier: String, cond: float) -> Dictionary`
-- 98 `func stock_slots(id: String, cond: float, spread := 0.0) -> Dictionary` : Pièces d'une voiture entière, état moyen "cond".
-- 110 `func wreck_slots(id := "citadine") -> Dictionary` : L'épave de départ : pièces disparues, panneaux dépareillés, tout le reste fatigué et envahi par les herbes.
-- 140 `func wreck_look(id: String) -> Dictionary`
-- 158 `func wreck_impacts(id: String) -> Array` : Coups déjà reçus par l'épave (repère de la voiture : x à droite, z vers l'arrière) : coin avant, flancs, arrière, et le toit enfoncé par une branche.
-- 167 `func look() -> Dictionary`
-- 174 `func set_look(values: Dictionary) -> void`
-- 180 `func new_game(id: String, person: Dictionary) -> void`
-- 215 `func take_wreck(id: String) -> void` : L'épave choisie à la casse devient ma voiture ; le reste de la partie ne bouge pas.
-- 225 `func pack_car() -> Dictionary` : Range la voiture courante sous forme de données simples, et inversement.
-- 233 `func unpack_car(d: Dictionary) -> void`
-- 252 `func _leftovers() -> Array` : Souvenirs de l'ancien propriétaire, collés à l'arrière.
-- 263 `func used_car(id: String, cond: float) -> Dictionary` : Une voiture d'occasion, sous la même forme que celles du garage, avec son prix.
-- 286 `func car_value(entry: Dictionary) -> float` : Valeur d'une voiture : la cote du modèle, selon l'état des pièces et de la tôle.
-- 304 `func entry_look(entry: Dictionary) -> Dictionary` : Apparence (avec de vraies couleurs) d'une voiture rangée ou à vendre.
-- 315 `func switch_car(index: int) -> void` : Change de voiture : l'actuelle va au garage, l'autre en sort.
-- 324 `func has_save() -> bool`
-- 330 `func _aside(name_: String) -> String`
-- 335 `func other_game() -> Dictionary` : Ce qu'il faut pour reconnaître la partie mise de côté ; vide s'il n'y en a pas.
-- 346 `func set_aside() -> void` : Garde la partie enregistrée de côté avant d'en commencer une autre.
-- 352 `func swap_games() -> bool` : Échange la partie en cours et celle mise de côté. Une copie de secours reste au cas où l'ordinateur s'éteindrait au milieu.
-- 364 `func save_game() -> void`
-- 373 `func load_game() -> bool`
-- 421 `func _upgrade_v1(d: Dictionary) -> Dictionary` : Partie de la version 0.1 : une seule voiture, pas de tôlerie détachable.
-- 446 `func add_money(amount: int) -> void`
-- 451 `func take_part(index: int) -> Dictionary`
-- 457 `func add_to_inventory(part: Dictionary) -> void`
+- 96 `func make_part(type: String, tier: String, cond: float) -> Dictionary`
+- 101 `func stock_slots(id: String, cond: float, spread := 0.0) -> Dictionary` : Pièces d'une voiture entière, état moyen "cond".
+- 113 `func wreck_slots(id := "citadine") -> Dictionary` : L'épave de départ : pièces disparues, panneaux dépareillés, tout le reste fatigué et envahi par les herbes.
+- 143 `func wreck_look(id: String) -> Dictionary`
+- 161 `func wreck_impacts(id: String) -> Array` : Coups déjà reçus par l'épave (repère de la voiture : x à droite, z vers l'arrière) : coin avant, flancs, arrière, et le toit enfoncé par une branche.
+- 170 `func look() -> Dictionary`
+- 177 `func set_look(values: Dictionary) -> void`
+- 183 `func new_game(id: String, person: Dictionary) -> void`
+- 219 `func take_wreck(id: String) -> void` : L'épave choisie à la casse devient ma voiture ; le reste de la partie ne bouge pas.
+- 229 `func pack_car() -> Dictionary` : Range la voiture courante sous forme de données simples, et inversement.
+- 237 `func unpack_car(d: Dictionary) -> void`
+- 256 `func _leftovers() -> Array` : Souvenirs de l'ancien propriétaire, collés à l'arrière.
+- 267 `func used_car(id: String, cond: float) -> Dictionary` : Une voiture d'occasion, sous la même forme que celles du garage, avec son prix.
+- 290 `func car_value(entry: Dictionary) -> float` : Valeur d'une voiture : la cote du modèle, selon l'état des pièces et de la tôle.
+- 308 `func entry_look(entry: Dictionary) -> Dictionary` : Apparence (avec de vraies couleurs) d'une voiture rangée ou à vendre.
+- 319 `func switch_car(index: int) -> void` : Change de voiture : l'actuelle va au garage, l'autre en sort.
+- 328 `func has_save() -> bool`
+- 334 `func _aside(name_: String) -> String`
+- 339 `func other_game() -> Dictionary` : Ce qu'il faut pour reconnaître la partie mise de côté ; vide s'il n'y en a pas.
+- 350 `func set_aside() -> void` : Garde la partie enregistrée de côté avant d'en commencer une autre.
+- 356 `func swap_games() -> bool` : Échange la partie en cours et celle mise de côté. Une copie de secours reste au cas où l'ordinateur s'éteindrait au milieu.
+- 368 `func save_game() -> void`
+- 377 `func load_game() -> bool`
+- 426 `func _upgrade_v1(d: Dictionary) -> Dictionary` : Partie de la version 0.1 : une seule voiture, pas de tôlerie détachable.
+- 452 `func add_money(amount: int, what := "Divers") -> void` : what : ce que dit le relevé du téléphone.
+- 458 `func take_part(index: int) -> Dictionary`
+- 464 `func add_to_inventory(part: Dictionary) -> void`
 
 ## scripts/street_cars.gd (192 lignes)
 Voitures des habitants, garées dans le village. Immobiles tant qu'on les laisse tranquilles ; bousculées, elles glissent, se cabossent et leur alarme se déclenche. [x, z, cap en degrés, modèle, état]
@@ -651,7 +654,7 @@ Le feu d'une voiture, du premier filet de fumée sous le capot à l'embrasement 
 - 438 `func _char(delta: float) -> void` : Le feu gagne la tôle de l'avant vers l'arrière ; les vitres puis les pneus éclatent l'un après l'autre.
 - 454 `func _pop(what: String, index: int) -> void`
 
-## scripts/car/car_model.gd (1161 lignes)
+## scripts/car/car_model.gd (1169 lignes)
 Apparence complète d'une voiture : panneaux, matières, optiques, ouvrants et chocs visibles. Sert à la fois aux voitures conduites, garées, exposées à l'atelier et aux épaves. Pièces extérieures : elles se froissent, rouillent et se salissent.
 - 81 `func setup(id: String, car_slots: Dictionary, appearance: Dictionary, dents := []) -> void`
 - 111 `func _notification(what: int) -> void`
@@ -719,10 +722,11 @@ Apparence complète d'une voiture : panneaux, matières, optiques, ouvrants et c
 - 1098 `func wheel_positions() -> Array` : Position des quatre roues, dans l'ordre avant gauche, avant droite, arrière gauche, arrière droite.
 - 1106 `func tire_sag() -> float` : Affaissement des vieux pneus sous-gonflés, en mètres.
 - 1111 `func add_static_wheels(steer := 0.0) -> void` : Roues posées au sol, pour une voiture immobile.
-- 1122 `func refresh_wheels(wheels: Array) -> void`
-- 1130 `static func random_plate() -> String` : Numéro inventé, au format actuel.
-- 1137 `func _build_plates(root: Node) -> void`
-- 1151 `func set_plate(text: String) -> void`
+- 1123 `func turn_static_wheels(angle: float, steer: float) -> void` : Fait tourner et braquer ces roues-là, pour une voiture qu'un script déplace.
+- 1130 `func refresh_wheels(wheels: Array) -> void`
+- 1138 `static func random_plate() -> String` : Numéro inventé, au format actuel.
+- 1145 `func _build_plates(root: Node) -> void`
+- 1159 `func set_plate(text: String) -> void`
 
 ## scripts/car/cockpit.gd (282 lignes)
 Repères d'un modèle de voiture pour ceux qui s'y assoient : plancher, pédales, siège, volant, levier de vitesses, toit, portière. Mesurés une fois par modèle, par des rayons tirés dans ses propres maillages : l'habitacle peut être redessiné sans toucher aux personnages. Tout est dans le repère de la voiture (avant = -Z, conducteur à gauche).
@@ -1001,39 +1005,112 @@ Le titre du jeu, en lettres de tôle rouillée, avec une trace de pneu dessous e
 - 72 `func _draw_letters() -> void`
 - 85 `func _draw() -> void`
 
-## scripts/jobs/delivery_job.gd (513 lignes)
-Livraisons à pied dans le village : le pain et les journaux de Paulette (« bread »), les colis de Josiane (« parcels »). Trouver la bonne porte, sonner, donner ce qui a été commandé, sans courir comme un fou : tout tient dans les bras. Les habitants : nom, femme ou non, âge, manie, et ce qu'ils disent en ouvrant (pain, puis colis).
-- 46 `static func lesson(id: String) -> Array`
-- 54 `static func hurdle(_j: Jobs) -> String`
-- 58 `func begin() -> void`
-- 89 `func _angle(p: Vector3) -> float`
-- 96 `func _number_doors() -> void` : Numérote les portes du village, rue par rue, et y pose une plaque bleue. Chaque habitant garde sa maison.
-- 128 `func _address(door: Dictionary) -> String`
-- 132 `func _stop_at(door: Dictionary) -> Dictionary`
-- 141 `func _load_arms() -> void`
-- 179 `func tick(delta: float) -> void`
-- 195 `func _shake(delta: float) -> void` : Courir et tourner sec secoue tout ; marcher droit calme le jeu.
-- 212 `func _left() -> int`
-- 219 `func _drop_one() -> void`
-- 232 `func _pick_up(i: int) -> void`
-- 244 `func offer(at: Vector3) -> Array`
-- 266 `func _ring(d: Dictionary) -> void`
-- 284 `func _answer() -> void`
-- 321 `func _face_of(who: Array) -> Dictionary` : Toujours le même visage pour le même habitant.
-- 336 `func _give() -> void` : La fenêtre où l'on choisit ce qu'on donne.
-- 368 `func _button(m: Modal, text: String) -> Button`
-- 375 `func _list(pile: Dictionary) -> String`
-- 383 `func _given(pile: Dictionary) -> void`
-- 431 `func _shut() -> void`
-- 447 `func tasks() -> Array`
-- 455 `func note() -> String`
-- 459 `func gauge() -> Array`
-- 463 `func goals() -> Array`
-- 473 `func _served() -> int`
-- 477 `func _pay_each() -> float`
-- 481 `func due() -> int`
-- 485 `func doing() -> String`
-- 489 `func _finish() -> void`
+## scripts/jobs/chore_job.gd (290 lignes)
+Entretien du village : arroser les jardinières, coller les affiches de la fête, ramasser les déchets, laver les vitrines. Coins du village où le vent pousse les papiers.
+- 16 `static func lesson(id: String) -> Array`
+- 32 `static func hurdle(j: Jobs) -> String`
+- 36 `func begin() -> void`
+- 47 `func _hold_tool(what: String, weight: float) -> void`
+- 53 `func _flowers() -> void`
+- 75 `func _drops() -> CPUParticles3D`
+- 97 `func _posters() -> void`
+- 116 `func _litter() -> void`
+- 137 `func _windows() -> void`
+- 176 `static func _smears() -> ImageTexture` : Traces de doigts, poussière et coulures : du bruit, plus dense en bas.
+- 194 `func label_of(i: int) -> String`
+- 198 `func _trash(i: int) -> String`
+- 205 `func working(i: int, _delta: float) -> void`
+- 217 `func tick(delta: float) -> void`
+- 223 `func completed(i: int) -> void`
+- 241 `func refilled() -> void`
+- 257 `func tasks() -> Array`
+- 269 `func verdict(q: float) -> String`
+- 278 `func doing() -> String`
+- 282 `func tidy() -> void`
+
+## scripts/jobs/delivery_job.gd (447 lignes)
+Livraisons à pied dans le village : le pain et les journaux de Paulette (« bread »), les colis de Josiane (« parcels »). Trouver la bonne porte, sonner, donner ce qui a été commandé, sans courir comme un fou : tout tient dans les bras.
+- 29 `static func lesson(id: String) -> Array`
+- 37 `static func hurdle(_j: Jobs) -> String`
+- 41 `func begin() -> void`
+- 72 `func _angle(p: Vector3) -> float`
+- 79 `func _number_doors() -> void` : Pose la plaque bleue à côté de chaque porte (voir Village : chaque habitant garde sa maison).
+- 96 `func _address(door: Dictionary) -> String`
+- 100 `func _stop_at(door: Dictionary) -> Dictionary`
+- 109 `func _load_arms() -> void`
+- 147 `func tick(delta: float) -> void`
+- 163 `func _shake(delta: float) -> void` : Courir et tourner sec secoue tout ; marcher droit calme le jeu.
+- 180 `func _left() -> int`
+- 187 `func _drop_one() -> void`
+- 200 `func _pick_up(i: int) -> void`
+- 212 `func offer(at: Vector3) -> Array`
+- 234 `func _ring(d: Dictionary) -> void`
+- 252 `func _answer() -> void`
+- 277 `func _give() -> void` : La fenêtre où l'on choisit ce qu'on donne.
+- 309 `func _button(m: Modal, text: String) -> Button`
+- 316 `func _list(pile: Dictionary) -> String`
+- 324 `func _given(pile: Dictionary) -> void`
+- 372 `func _shut() -> void`
+- 381 `func tasks() -> Array`
+- 389 `func note() -> String`
+- 393 `func gauge() -> Array`
+- 397 `func goals() -> Array`
+- 407 `func _served() -> int`
+- 411 `func _pay_each() -> float`
+- 415 `func due() -> int`
+- 419 `func doing() -> String`
+- 423 `func _finish() -> void`
+
+## scripts/jobs/door_scene.gd (35 lignes)
+Une porte qui s'ouvre : le couloir sombre, le battant, et l'habitant sur le seuil. door : une porte de Village.doors (place du seuil et orientation).
+- 10 `func open(job: Job, door: Dictionary, look: Dictionary) -> void` : door : une porte de Village.doors (place du seuil et orientation).
+- 29 `func shut() -> void`
+
+## scripts/jobs/drop_job.gd (206 lignes)
+Livraisons en voiture : les pizzas de Lucien, qui refroidissent, et les colis urgents, qui n'aiment pas les chocs. Colis express : [nom, place, phrase]
+- 26 `static func lesson(id: String) -> Array`
+- 36 `static func hurdle(j: Jobs) -> String`
+- 40 `func begin() -> void`
+- 60 `func _pizza_doors() -> void` : Deux portes du village et deux voisins de l'impasse des Tilleuls.
+- 69 `func tick(delta: float) -> void`
+- 90 `func _next_stop(at: Vector3) -> Variant` : L'adresse toute proche où il reste à livrer, ou null.
+- 97 `func offer(at: Vector3) -> Array`
+- 106 `func _load_up() -> void`
+- 116 `func bumped() -> void`
+- 120 `func _deliver(s: Dictionary) -> void`
+- 151 `func tasks() -> Array`
+- 158 `func gauge() -> Array`
+- 166 `func goals() -> Array`
+- 176 `func _each() -> float`
+- 180 `func _count() -> int`
+- 184 `func due() -> int`
+- 188 `func doing() -> String`
+- 192 `func _finish() -> void`
+
+## scripts/jobs/fix_job.gd (244 lignes)
+Dépannage au bord de la route : trouver l'automobiliste en panne, écouter ce qu'il raconte, sortir le bon matériel. panne : [objet, ce qu'il faut faire, durée, geste, ce que dit le conducteur]
+- 28 `static func lesson(_id: String) -> Array`
+- 35 `static func hurdle(j: Jobs) -> String`
+- 39 `func begin() -> void`
+- 52 `func _roadside(from: Vector3, near: float, far: float) -> Transform3D` : Une place sur le bas-côté, à la bonne distance d'ici et sur une route droite et plate.
+- 71 `func _call() -> void`
+- 93 `func _work_place() -> Vector3`
+- 103 `func offer(at: Vector3) -> Array`
+- 120 `func _boot() -> Vector3`
+- 124 `func _listen_to() -> void`
+- 131 `func _open_boot() -> void`
+- 143 `func _wrong() -> void`
+- 151 `func _begin_work() -> void`
+- 160 `func tick(delta: float) -> void`
+- 183 `func _repaired() -> void`
+- 202 `func _go_on() -> void`
+- 212 `func tasks() -> Array`
+- 218 `func gauge() -> Array`
+- 222 `func goals() -> Array`
+- 227 `func due() -> int`
+- 231 `func doing() -> String`
+- 235 `func tidy() -> void`
+- 240 `func _finish() -> void`
 
 ## scripts/jobs/garage_job.gd (122 lignes)
 Coup de main chez Marcel : la voiture d'un client est sur le pont. Roue, plaquettes, vidange ou batterie, avec les vrais gestes et dans le bon ordre. Payé selon la qualité.
@@ -1118,54 +1195,119 @@ L'écran du garage : une suite d'étapes, chacune avec son geste (clé, pont, pi
 - 997 `func _star_rank(i: int) -> int` : Ordre conseillé en étoile : 1, 3, 5, 2, 4 pour cinq vis ; en croix pour quatre.
 - 1001 `func _draw_align(on: Control) -> void`
 
-## scripts/jobs/job.gd (177 lignes)
-Un petit boulot en cours : base commune. Chaque boulot dit ce qu'on peut faire là où l'on est et ce qu'il reste à faire, compte ce qui est déjà gagné, et range le monde quand il s'arrête, quelle qu'en soit la raison.
-- 22 `func setup(owner_: Jobs, job_id: String) -> void`
-- 32 `func begin() -> void`
-- 37 `func offer(_at: Vector3) -> Array` : Ce qu'on peut faire ici : [texte, action] ou [].
-- 41 `func tick(_delta: float) -> void`
-- 46 `func tasks() -> Array` : Liste affichée à droite : [texte, 0 à faire | 1 en cours | 2 fait].
-- 50 `func note() -> String`
-- 55 `func gauge() -> Array` : Une jauge sous la liste : [nom, valeur de 0 à 1, couleur] ou [].
-- 60 `func goals() -> Array` : Points à montrer sur la carte : [place, nom].
-- 65 `func due() -> int` : Ce qui est déjà gagné si l'on s'arrête maintenant.
-- 70 `func doing() -> String` : Le mot envoyé aux amis pour dire ce qu'on fait (voir RemotePlayer.DOINGS).
-- 75 `func tidy() -> void` : Range tout : appelé une seule fois, à la fin ou à l'abandon.
-- 82 `func gesture(kind: String) -> void`
-- 88 `func stop_gesture() -> void`
-- 94 `func carry(what: String, weight: float) -> Node3D` : Prend un objet dans les bras : on le voit, et il ralentit selon son poids (0 : rien, 1 : tout ce qu'on peut porter).
-- 109 `func put_down() -> void`
-- 118 `func ground(x: float, z: float) -> Vector3`
-- 122 `func pick(list: Array) -> Variant`
-- 127 `func draw(list: Array, count: int) -> Array` : Tire "count" valeurs différentes de la liste.
-- 136 `func client_car(at: Vector3, yaw: float, only: Array = []) -> ParkedCar` : La voiture d'un client : propre et entière, d'un modèle et d'une couleur tirés au sort.
-- 159 `func person(title: String, look: Dictionary, at: Vector3, yaw: float) -> NPC` : Quelqu'un, avec son nom au-dessus de la tête.
-- 171 `func random_look() -> Dictionary` : Une apparence tirée du hasard du jour : le même client a toujours la même tête.
+## scripts/jobs/haul_job.gd (366 lignes)
+Porter des choses d'un endroit à un autre : déménagement, bois de chauffage, parpaings du chantier, étals du marché, poubelles à rouler. Ce qui est fragile n'aime ni la course ni les sauts. objet : [article et nom, poids de 0 à 1, fragile, bruit quand on le pose]
+- 27 `static func lesson(id: String) -> Array`
+- 47 `static func hurdle(_j: Jobs) -> String`
+- 51 `func begin() -> void`
+- 64 `func _load(what: String, from: Vector3, yaw: float, to: Vector3, to_yaw: float, inside := false) -> void`
+- 68 `func _mark(at: Vector3) -> MeshInstance3D`
+- 87 `func _moving() -> void`
+- 103 `func _wood() -> void`
+- 117 `func _site() -> void`
+- 132 `func _market() -> void`
+- 147 `func _bins() -> void`
+- 162 `func offer(at: Vector3) -> Array`
+- 181 `func _flat(a: Vector3, b: Vector3) -> float`
+- 186 `func _arm(l: Dictionary) -> float` : Un étal ou un mur empêche d'approcher : la marque reste valable à bout de bras.
+- 191 `func _place_of(l: Dictionary) -> Vector3` : À quel emplacement va cet objet : le premier libre de son espèce, pour monter les rangées dans l'ordre.
+- 195 `func _slot_of(l: Dictionary) -> int`
+- 202 `func _take(i: int) -> void`
+- 220 `func _drop() -> void`
+- 248 `func _rest() -> void`
+- 253 `func _put_here() -> void`
+- 269 `func _show_marks() -> void`
+- 275 `func tick(delta: float) -> void`
+- 284 `func _care(delta: float) -> void` : Courir ou sauter avec un objet fragile : la jauge monte, et au bout il est abîmé.
+- 304 `func _arrived() -> int`
+- 308 `func tasks() -> Array`
+- 320 `func note() -> String`
+- 324 `func gauge() -> Array`
+- 328 `func goals() -> Array`
+- 339 `func due() -> int`
+- 343 `func doing() -> String`
+- 347 `func _finish() -> void`
 
-## scripts/jobs/job_book.gd (143 lignes)
+## scripts/jobs/hold_job.gd (222 lignes)
+Base des travaux d'entretien : des endroits à traiter un par un en maintenant la touche, avec un outil qui s'épuise.
+- 26 `func add_spot(at: Vector3, look: Vector3, more := {}) -> void`
+- 34 `func working(_i: int, _delta: float) -> void`
+- 38 `func completed(_i: int) -> void`
+- 42 `func refilled() -> void`
+- 47 `func verdict(_quality: float) -> String` : Phrase du patron à la fin, selon la qualité.
+- 51 `func label_of(_i: int) -> String`
+- 57 `func offer(at: Vector3) -> Array`
+- 72 `func _flat(a: Vector3, b: Vector3) -> float`
+- 76 `func _closest(at: Vector3) -> int`
+- 89 `func _ready_for(_i: int) -> bool` : Cet endroit se fait-il maintenant ? (le lavage a un ordre)
+- 93 `func _begin_spot(i: int) -> void`
+- 100 `func tick(delta: float) -> void`
+- 131 `func _needle() -> float` : Va-et-vient de 0 à 1 et retour.
+- 135 `func _let_go() -> void`
+- 145 `func _complete() -> void`
+- 156 `func all_done() -> void`
+- 161 `func _refill() -> void`
+- 167 `func count_done() -> int`
+- 173 `func note() -> String`
+- 177 `func gauge() -> Array`
+- 186 `func goals() -> Array`
+- 198 `func due() -> int`
+- 202 `func quality() -> float`
+- 210 `func finish() -> void`
+- 219 `func tidy() -> void`
+
+## scripts/jobs/job.gd (192 lignes)
+Un petit boulot en cours : base commune. Chaque boulot dit ce qu'on peut faire là où l'on est et ce qu'il reste à faire, compte ce qui est déjà gagné, et range le monde quand il s'arrête, quelle qu'en soit la raison.
+- 23 `func setup(owner_: Jobs, job_id: String) -> void`
+- 33 `func begin() -> void`
+- 38 `func offer(_at: Vector3) -> Array` : Ce qu'on peut faire ici : [texte, action] ou [].
+- 42 `func tick(_delta: float) -> void`
+- 47 `func tasks() -> Array` : Liste affichée à droite : [texte, 0 à faire | 1 en cours | 2 fait].
+- 51 `func note() -> String`
+- 56 `func gauge() -> Array` : Une jauge sous la liste : [nom, valeur de 0 à 1, couleur] ou [].
+- 61 `func goals() -> Array` : Points à montrer sur la carte : [place, nom].
+- 66 `func due() -> int` : Ce qui est déjà gagné si l'on s'arrête maintenant.
+- 71 `func doing() -> String` : Le mot envoyé aux amis pour dire ce qu'on fait (voir RemotePlayer.DOINGS).
+- 76 `func tidy() -> void` : Range tout : appelé une seule fois, à la fin ou à l'abandon.
+- 83 `func gesture(kind: String) -> void`
+- 89 `func stop_gesture() -> void`
+- 95 `func carry(what: String, weight: float) -> Node3D` : Prend un objet dans les bras : on le voit, et il ralentit selon son poids (0 : rien, 1 : tout ce qu'on peut porter).
+- 111 `static func grip(m: MeshInstance3D) -> float` : Hauteur d'un objet tenu dans les mains : un carton par le bas, une chaise ou une plante par le milieu.
+- 117 `func roll(at: Vector3, yaw: float) -> void` : Ce qu'on pousse devant soi (poubelle, tondeuse) : posé au sol, les mains sur la poignée.
+- 124 `func put_down() -> void`
+- 133 `func ground(x: float, z: float) -> Vector3`
+- 137 `func pick(list: Array) -> Variant`
+- 142 `func draw(list: Array, count: int) -> Array` : Tire "count" valeurs différentes de la liste.
+- 151 `func client_car(at: Vector3, yaw: float, only: Array = []) -> ParkedCar` : La voiture d'un client : propre et entière, d'un modèle et d'une couleur tirés au sort.
+- 174 `func person(title: String, look: Dictionary, at: Vector3, yaw: float) -> NPC` : Quelqu'un, avec son nom au-dessus de la tête.
+- 186 `func random_look() -> Dictionary` : Une apparence tirée du hasard du jour : le même client a toujours la même tête.
+
+## scripts/jobs/job_book.gd (193 lignes)
 Carnet des petits boulots : réputation chez chaque patron, travail du jour et depuis le début. Tout tient dans State.jobs, enregistré avec la partie ; un champ absent ou abîmé reprend sa valeur de départ. Les patrons. place : où les trouver ; open, close : horaires ; cut : remise la plus forte sur leurs pièces.
-- 28 `static func book() -> Dictionary`
-- 39 `static func _number(group: String, id: String) -> float`
-- 46 `static func rep(boss: String) -> float`
-- 50 `static func add_rep(boss: String, amount: float) -> void`
-- 55 `static func stars(boss: String) -> int` : De 0 à 5 étoiles.
-- 59 `static func stars_text(boss: String) -> String`
-- 65 `static func raise(boss: String) -> float` : Un patron content paie mieux : jusqu'à un quart de plus.
-- 70 `static func discount(boss: String) -> float` : Remise sur les pièces achetées à ce patron, de 0 à une dizaine de pour cent.
-- 74 `static func price(boss: String, full: int) -> int`
-- 80 `static func done(job: String) -> int`
-- 84 `static func today(job: String) -> int`
-- 88 `static func left(job: String) -> int`
-- 93 `static func take(job: String) -> void` : Une place prise pour la journée, qu'on finisse ou non : on ne recommence pas le même client sans fin.
-- 97 `static func note_done(job: String, quality: float, pay: int) -> void`
-- 105 `static func help(job: String) -> int` : Aide donnée : 2 la première fois (tout est expliqué), 1 les deux suivantes (rappels), 0 ensuite.
-- 111 `static func day() -> int`
-- 115 `static func next_day() -> void`
-- 121 `static func is_open(boss: String, hour: float) -> bool`
-- 125 `static func hours_text(boss: String) -> String`
-- 129 `static func clock(hour: float) -> String`
-- 135 `static func dice(job: String, more := 0) -> RandomNumberGenerator` : Le hasard du jour : même journée, même client. On ne retire pas la carte en ressortant.
-- 141 `static func euros(v: float) -> String`
+- 66 `static func book() -> Dictionary`
+- 77 `static func _number(group: String, id: String) -> float`
+- 84 `static func rep(boss: String) -> float`
+- 88 `static func add_rep(boss: String, amount: float) -> void`
+- 93 `static func stars(boss: String) -> int` : De 0 à 5 étoiles.
+- 97 `static func stars_text(boss: String) -> String`
+- 103 `static func raise(boss: String) -> float` : Un patron content paie mieux : jusqu'à un quart de plus.
+- 108 `static func discount(boss: String) -> float` : Remise sur les pièces achetées à ce patron, de 0 à une dizaine de pour cent.
+- 112 `static func price(boss: String, full: int) -> int`
+- 117 `static func by_car(job: String) -> bool` : Ce travail se fait-il avec sa voiture ?
+- 123 `static func done(job: String) -> int`
+- 127 `static func today(job: String) -> int`
+- 131 `static func left(job: String) -> int`
+- 136 `static func take(job: String) -> void` : Une place prise pour la journée, qu'on finisse ou non : on ne recommence pas le même client sans fin.
+- 140 `static func note_done(job: String, quality: float, pay: int) -> void`
+- 148 `static func help(job: String) -> int` : Aide donnée : 2 la première fois (tout est expliqué), 1 les deux suivantes (rappels), 0 ensuite.
+- 154 `static func day() -> int`
+- 158 `static func next_day() -> void`
+- 165 `static func rush() -> String` : Le boulot qui paie moitié plus aujourd'hui.
+- 171 `static func is_open(boss: String, hour: float) -> bool`
+- 175 `static func hours_text(boss: String) -> String`
+- 179 `static func clock(hour: float) -> String`
+- 185 `static func dice(job: String, more := 0) -> RandomNumberGenerator` : Le hasard du jour : même journée, même client. On ne retire pas la carte en ressortant.
+- 191 `static func euros(v: float) -> String`
 
 ## scripts/jobs/job_nut.gd (102 lignes)
 Une vis que l'on tourne vraiment : elle cède d'un coup, se dévisse, se revisse à la main, puis se serre au couple. À gauche on dévisse, à droite on visse. Trop fort, elle casse ; pas assez, elle se desserrera.
@@ -1181,17 +1323,18 @@ Feuille de travail, à droite de l'écran, pendant les boulots où l'on marche :
 - 51 `func show_job(job: Job) -> void`
 - 80 `static func line(text: String, state: int, size := 15) -> Label` : Une ligne de la feuille : à faire, en cours ou faite.
 
-## scripts/jobs/job_props.gd (106 lignes)
-Les objets des petits boulots (outils/objets_boulots.py) : chacun est copié d'un seul fichier, chargé une fois.
+## scripts/jobs/job_props.gd (112 lignes)
+Les objets des petits boulots (outils/objets_boulots.py et objets_boulots2.py), chargés une seule fois.
 - 11 `static func _load() -> void`
-- 18 `static func mesh(id: String) -> Mesh`
-- 24 `static func has(id: String) -> bool`
-- 31 `static func make(id: String, far := 45.0) -> MeshInstance3D` : Un objet prêt à poser. far : au-delà, il n'est plus dessiné.
-- 41 `static func put(parent: Node3D, id: String, at: Vector3, yaw := 0.0, far := 45.0) -> MeshInstance3D`
-- 50 `static func tint(m: MeshInstance3D, material_name: String, color: Color, rough := 0.45, metal := 0.0) -> void` : Change la couleur d'une matière de l'objet (bande d'une benne, peinture d'une trouvaille).
-- 57 `static func paint(color: Color, rough := 0.5, metal := 0.0, glow := 0.0) -> StandardMaterial3D`
-- 73 `static func text(parent: Node3D, words: String, at: Vector3, yaw := 0.0, size := 0.10, color := Color(0.95, 0.94, 0.90), far := 22.0, font := "") -> Label3D` : Écriteau en 3D, lisible de près seulement.
-- 92 `static func solid(parent: Node3D, at: Vector3, size: Vector3, yaw := 0.0) -> StaticBody3D` : Obstacle simple, pour ne pas traverser ce qu'on a posé.
+- 19 `static func mesh(id: String) -> Mesh`
+- 26 `static func title(words: String) -> String` : Majuscule au premier mot seulement (capitalize en met partout : « Caisse De Tomates »).
+- 30 `static func has(id: String) -> bool`
+- 37 `static func make(id: String, far := 45.0) -> MeshInstance3D` : Un objet prêt à poser. far : au-delà, il n'est plus dessiné.
+- 47 `static func put(parent: Node3D, id: String, at: Vector3, yaw := 0.0, far := 45.0) -> MeshInstance3D`
+- 56 `static func tint(m: MeshInstance3D, material_name: String, color: Color, rough := 0.45, metal := 0.0) -> void` : Change la couleur d'une matière de l'objet (bande d'une benne, peinture d'une trouvaille).
+- 63 `static func paint(color: Color, rough := 0.5, metal := 0.0, glow := 0.0) -> StandardMaterial3D`
+- 79 `static func text(parent: Node3D, words: String, at: Vector3, yaw := 0.0, size := 0.10, color := Color(0.95, 0.94, 0.90), far := 22.0, font := "") -> Label3D` : Écriteau en 3D, lisible de près seulement.
+- 98 `static func solid(parent: Node3D, at: Vector3, size: Vector3, yaw := 0.0) -> StaticBody3D` : Obstacle simple, pour ne pas traverser ce qu'on a posé.
 
 ## scripts/jobs/job_screen.gd (356 lignes)
 Travail de près : la caméra tourne autour de l'ouvrage et un repère suit la souris, le doigt ou le stick droit. Maintenir (clic, doigt ou touche d'action) fait travailler l'outil. Tout se fait aussi sans souris.
@@ -1224,40 +1367,150 @@ Travail de près : la caméra tourne autour de l'ouvrage et un repère suit la s
 - 340 `static func words(on: Control, at: Vector2, text: String, px := 17, color := UIKit.TEXT) -> void`
 - 348 `static func bar(on: Control, box: Rect2, value: float, zone := Vector2.ZERO, color := UIKit.ORANGE) -> void` : Barre droite avec sa bonne zone.
 
-## scripts/jobs/jobs.gd (356 lignes)
-Les petits boulots : gagner de l'argent à pied. Tableau d'annonces devant le garage, patrons à leur poste, un boulot à la fois, arrêt propre quand on s'éloigne, qu'on monte en voiture ou qu'une épreuve commence.
-- 36 `func setup(owner_: Node) -> void`
-- 50 `func _boss_at(title: String, look: Dictionary, at: Vector3, yaw: float) -> NPC`
-- 60 `func hour() -> float`
-- 66 `func _process(delta: float) -> void`
-- 95 `func _day_check() -> void` : Minuit passé, ou une nuit sur le canapé de Marcel : une nouvelle journée, de nouveaux clients.
-- 105 `func free_spot(at: Vector3, radius: float) -> bool` : Place libre au sol : ni ma voiture, ni celle d'un ami ou d'un habitant.
-- 115 `func refusal(id: String) -> String` : Pourquoi on ne peut pas commencer ; vide si tout va bien.
-- 124 `func start(id: String) -> void`
-- 136 `func open_screen(s: JobScreen) -> void`
-- 144 `func _on_screen_closed(s: JobScreen) -> void` : L'écran s'est fermé sans que le travail soit fini : on s'arrête là.
-- 152 `func _screen_gone() -> void`
-- 157 `func finish(quality: float, lines: Array, remark: String) -> void` : Fin normale. lines : [ligne de paie, euros] ; remark : l'avis du patron.
-- 177 `func _result(job: Job, quality: float, lines: Array, total: int, remark: String, stars: int) -> Modal`
-- 200 `func stop(reason: String) -> void` : Arrêt en route. Ce qui est déjà gagné est payé, et rien ne reste coincé.
-- 219 `func _end() -> void`
-- 237 `func offer(at: Vector3) -> Array` : À pied : [texte, action] ou [].
-- 247 `func talk() -> void`
-- 256 `func boss_page(m: Modal, boss: String, back: Callable) -> void` : Page « petits boulots » dans la fenêtre d'un patron déjà ouverte (Marcel, Gérard).
-- 263 `static func greeting(boss: String) -> String`
-- 269 `func work_menu(m: Modal, boss: String) -> void` : Les boulots d'un patron, dans sa fenêtre à lui ou dans une fenêtre déjà ouverte (Marcel, Gérard).
-- 286 `func _brief(id: String) -> void` : La première fois, le patron explique tout ; ensuite on y va directement.
-- 299 `func open_board() -> void`
-- 314 `func _go_to(m: Modal, id: String) -> void`
-- 320 `func markers() -> Array`
-- 328 `func doing() -> String` : Ce que voient les amis au-dessus de ma tête.
-- 333 `func pose() -> String` : Mon geste et ce que je porte, pour les amis : « porter:cagette ».
-- 339 `static func show_on(body: Humanoid, text: String) -> void` : Le geste d'un ami au travail. Tout est contrôlé : rien d'inconnu n'est joué ni montré.
+## scripts/jobs/job_yard.gd (185 lignes)
+Le décor permanent des petits boulots du village et du Relais : les patrons à leur poste, les jardinières de la place, les bacs verts, et le chantier de Bernard dont le mur grandit à chaque journée de travail. patron : [place, cap, nom affiché]
+- 44 `func setup(owner_: Node) -> void`
+- 61 `func _process(delta: float) -> void` : Un patron n'est là qu'à ses heures, et seulement si l'on est assez près pour le voir.
+- 85 `func boss_near(at: Vector3) -> String` : Le patron devant lequel on est, ou "".
+- 92 `func greet(id: String) -> void`
+- 98 `func _flower_beds() -> void`
+- 107 `func _batch(what: String, count: int, middle: Vector3, far: float) -> MultiMesh` : Plusieurs fois le même objet, dessinés d'un seul coup.
+- 123 `func water(i: int, fresh: bool) -> void` : Une jardinière fleurie, ou desséchée en attendant qu'on l'arrose.
+- 137 `func _building_site() -> void`
+- 153 `static func brick(k: int) -> Transform3D` : Place du parpaing numéro k : trois côtés de la maison, rang par rang, en quinconce.
+- 161 `func bricks() -> int` : Parpaings déjà posés : ceux de Bernard, puis tous les tiens.
+- 165 `func add_brick() -> void`
+- 170 `func _show_brick(k: int) -> void`
+- 178 `func refresh() -> void` : Une autre partie, un autre mur.
+- 183 `func _wall_body() -> void`
+
+## scripts/jobs/jobs.gd (406 lignes)
+Les petits boulots : gagner de l'argent à pied ou avec sa voiture. Tableau d'annonces devant le garage, patrons à leur poste, un boulot à la fois, arrêt propre quand on s'éloigne ou qu'une épreuve commence.
+- 56 `func setup(owner_: Node) -> void`
+- 73 `func _boss_at(title: String, look: Dictionary, at: Vector3, yaw: float) -> NPC`
+- 83 `func hour() -> float`
+- 89 `func _process(delta: float) -> void`
+- 118 `func _day_check() -> void` : Minuit passé, ou une nuit sur le canapé de Marcel : une nouvelle journée, de nouveaux clients.
+- 130 `func free_spot(at: Vector3, radius: float) -> bool` : Place libre au sol : ni ma voiture, ni celle d'un ami ou d'un habitant.
+- 140 `func refusal(id: String) -> String` : Pourquoi on ne peut pas commencer ; vide si tout va bien.
+- 149 `func start(id: String) -> void`
+- 161 `func open_screen(s: JobScreen) -> void`
+- 169 `func _on_screen_closed(s: JobScreen) -> void` : L'écran s'est fermé sans que le travail soit fini : on s'arrête là.
+- 177 `func _screen_gone() -> void`
+- 182 `func finish(quality: float, lines: Array, remark: String) -> void` : Fin normale. lines : [ligne de paie, euros] ; remark : l'avis du patron.
+- 205 `func _result(job: Job, quality: float, lines: Array, total: int, remark: String, stars: int) -> Modal`
+- 228 `func stop(reason: String) -> void` : Arrêt en route. Ce qui est déjà gagné est payé, et rien ne reste coincé.
+- 247 `func _end() -> void`
+- 265 `func offer(at: Vector3) -> Array` : À pied : [texte, action] ou [].
+- 278 `func talk_to(who: String) -> void`
+- 286 `static func place_of(id: String) -> Vector3` : L'endroit où l'on prend ce travail ; pour la centrale, le téléphone suffit.
+- 290 `func talk() -> void`
+- 299 `func boss_page(m: Modal, boss: String, back: Callable) -> void` : Page « petits boulots » dans la fenêtre d'un patron déjà ouverte (Marcel, Gérard).
+- 306 `static func greeting(boss: String) -> String`
+- 312 `func work_menu(m: Modal, boss: String) -> void` : Les boulots d'un patron, dans sa fenêtre à lui ou dans une fenêtre déjà ouverte (Marcel, Gérard).
+- 329 `func brief(id: String) -> void` : La première fois, le patron explique tout ; ensuite on y va directement.
+- 342 `func open_board() -> void`
+- 357 `func _go_to(m: Modal, id: String) -> void`
+- 366 `func markers() -> Array`
+- 376 `func doing() -> String` : Ce que voient les amis au-dessus de ma tête.
+- 381 `func pose() -> String` : Mon geste et ce que je porte, pour les amis : « porter:cagette ».
+- 387 `static func show_on(body: Humanoid, text: String) -> void` : Le geste d'un ami au travail. Tout est contrôlé : rien d'inconnu n'est joué ni montré.
+
+## scripts/jobs/mow_job.gd (222 lignes)
+Tondre une pelouse : on pousse la tondeuse, l'herbe haute se couche derrière elle. Payé à la surface vraiment tondue.
+- 23 `static func lesson(_id: String) -> Array`
+- 29 `static func hurdle(j: Jobs) -> String`
+- 33 `func begin() -> void`
+- 46 `func _grow() -> void`
+- 72 `static func _tuft(noise: Texture2D) -> ArrayMesh` : Touffe d'herbe haute : trois plans croisés avec la même image que l'herbe du pays.
+- 97 `func offer(at: Vector3) -> Array`
+- 109 `func _grab() -> void`
+- 141 `func _let_go() -> void`
+- 152 `func tick(delta: float) -> void`
+- 162 `func _mow(_delta: float) -> void`
+- 184 `func share() -> float`
+- 188 `func tasks() -> Array`
+- 192 `func note() -> String`
+- 196 `func gauge() -> Array`
+- 200 `func goals() -> Array`
+- 207 `func due() -> int`
+- 211 `func doing() -> String`
+- 215 `func _finish() -> void`
 
 ## scripts/jobs/notice_board.gd (62 lignes)
 Le tableau d'annonces du village : poteaux et planches en vieux bois, liège, petites annonces punaisées. La face regarde -Z.
 - 8 `func _init() -> void`
 - 53 `func _show(mesh: Mesh, shadow: bool) -> MeshInstance3D`
+
+## scripts/jobs/pump_job.gd (349 lignes)
+Pompiste au Relais 107 : les clients arrivent, disent ce qu'ils veulent ; on choisit le bon pistolet, on remplit, on lâche au bon montant. Le pare-brise en plus, c'est le pourboire.
+- 37 `static func lesson(_id: String) -> Array`
+- 44 `static func hurdle(j: Jobs) -> String`
+- 51 `func begin() -> void`
+- 71 `func _next() -> void`
+- 87 `func _leave() -> void`
+- 100 `func _roll(delta: float) -> bool`
+- 118 `func _in_the_way(nose: Vector3) -> bool`
+- 125 `func tick(delta: float) -> void`
+- 149 `func _tail() -> Vector3`
+- 154 `func _nose() -> Vector3`
+- 158 `func offer(at: Vector3) -> Array`
+- 170 `func _flat(a: Vector3, b: Vector3) -> float`
+- 174 `func _start() -> void`
+- 183 `func _wipe() -> void`
+- 190 `func _face(at: Vector3) -> void`
+- 195 `func _serve(delta: float) -> void`
+- 229 `func _free_hands() -> void`
+- 238 `func _show_hose() -> void` : Le tuyau, de la pompe au réservoir, avec le pistolet au bout.
+- 273 `func _ruined() -> void` : Le mauvais carburant : on s'en aperçoit tout de suite à l'odeur, mais le mal est fait.
+- 283 `func _cash() -> void`
+- 296 `func tasks() -> Array`
+- 305 `func note() -> String`
+- 309 `func gauge() -> Array`
+- 318 `func goals() -> Array`
+- 322 `func due() -> int`
+- 329 `func doing() -> String`
+- 333 `func tidy() -> void`
+- 338 `func _finish() -> void`
+
+## scripts/jobs/ride_job.gd (211 lignes)
+Taxi : un client attend, on s'arrête devant lui, il monte à côté. Il paie la course au kilomètre, et il juge la conduite. Où les gens attendent et où ils vont : [nom, place au bord de la route].
+- 34 `static func lesson(_id: String) -> Array`
+- 41 `static func hurdle(j: Jobs) -> String`
+- 45 `func begin() -> void`
+- 62 `func _closest_of(list: Array, at: Vector3) -> int`
+- 70 `func _ride() -> Dictionary`
+- 74 `func _wait_there() -> void`
+- 82 `func _spot(i: int) -> Vector3`
+- 87 `func tick(delta: float) -> void`
+- 107 `func _climb_in() -> void`
+- 128 `func jolted() -> void`
+- 132 `func bumped() -> void`
+- 136 `func _complain(kind: String) -> void`
+- 142 `func _drop_off() -> void`
+- 164 `func _get_out() -> void`
+- 172 `func tasks() -> Array`
+- 182 `func gauge() -> Array`
+- 186 `func goals() -> Array`
+- 192 `func due() -> int`
+- 196 `func doing() -> String`
+- 200 `func tidy() -> void`
+- 207 `func _finish() -> void`
+
+## scripts/jobs/road_job.gd (84 lignes)
+Base des boulots en voiture : trajets, chocs, douceur de conduite et paiement au kilomètre. On travaille avec sa propre voiture : si elle tombe en panne, le boulot attend, l'heure tourne.
+- 16 `func begin() -> void`
+- 22 `func _listen() -> void`
+- 32 `func tick(delta: float) -> void`
+- 45 `func _on_impact(_kind: String, strength: float) -> void`
+- 52 `func jolted() -> void` : Un virage ou un freinage trop fort ; un choc.
+- 56 `func bumped() -> void`
+- 60 `func car_stopped_near(at: Vector3, distance: float) -> bool`
+- 64 `func _flat(a: Vector3, b: Vector3) -> float`
+- 68 `static func road_length(a: Vector3, b: Vector3) -> float`
+- 72 `func guide(title: String, at: Vector3) -> void`
+- 76 `func note() -> String`
+- 80 `func tidy() -> void`
 
 ## scripts/jobs/scrap_job.gd (372 lignes)
 Tri chez Gérard : retrouver l'alu, le cuivre et l'acier dans la casse, les porter jusqu'aux bennes et bien viser. Payé au poids, au cours du jour. L'aimant dit si c'est de l'acier ; le plastique ne vaut rien. objet : nom, matière, poids en kilos, et ce que l'œil peut voir
@@ -1291,6 +1544,30 @@ Tri chez Gérard : retrouver l'alu, le cuivre et l'acier dans la casse, les port
 - 335 `func doing() -> String`
 - 339 `func tidy() -> void`
 - 345 `func _weigh() -> void`
+
+## scripts/jobs/village.gd (64 lignes)
+Les habitants du village et leurs adresses : la même personne ouvre toujours la même porte. Les habitants : nom, femme ou non, âge, manie, et ce qu'ils disent en ouvrant (pain, puis colis).
+- 26 `static func doors(world: World) -> Array` : Toutes les portes, rue par rue : {at : devant, sill : seuil, yaw, number, street, who}.
+- 47 `static func address(door: Dictionary) -> String`
+- 52 `static func face_of(who: Array) -> Dictionary` : Toujours le même visage pour le même habitant.
+
+## scripts/jobs/wash_job.gd (148 lignes)
+Station de lavage du Relais : rincer, savonner, rincer encore, essuyer. La voiture passe vraiment de la boue au brillant. [action, geste, outil, durée, ce que devient la saleté, conseil]
+- 18 `static func lesson(_id: String) -> Array`
+- 24 `static func hurdle(j: Jobs) -> String`
+- 28 `func begin() -> void`
+- 49 `func _ready_for(i: int) -> bool`
+- 53 `func label_of(_i: int) -> String`
+- 57 `func _take_tool() -> void`
+- 70 `func _jet() -> CPUParticles3D`
+- 91 `func working(_i: int, _delta: float) -> void`
+- 104 `func tick(delta: float) -> void`
+- 110 `func completed(_i: int) -> void`
+- 121 `func all_done() -> void`
+- 126 `func tasks() -> Array`
+- 135 `func verdict(q: float) -> String`
+- 139 `func doing() -> String`
+- 143 `func tidy() -> void`
 
 ## scripts/motor/motor_advice.gd (119 lignes)
 Ce que Marcel lit dans un passage au banc : ce qui force, ce qui manque, ce qui est bien. read() renvoie des lignes [gravité, texte, où aller]. Gravité : 2 danger, 1 à régler, 0 bien. Où : une pièce, ou « map:lam », « map:adv »… Pièce trop chargée -> ce qu'on peut y faire.
@@ -1863,70 +2140,68 @@ La partie entre amis : ouvrir ou rejoindre, dire ce que je fais, montrer ce que 
 - 590 `func _on_state(from: int, bytes: PackedByteArray) -> void`
 - 607 `func _on_message(from: int, kind: String, data: Variant) -> void`
 
-## scripts/net/remote_player.gd (340 lignes)
+## scripts/net/remote_player.gd (344 lignes)
 Un ami dans la partie : sa voiture, lui-même au volant ou à pied, et son nom au-dessus de lui. Une couleur par joueur, loin de l'orangé qui veut dire « toi » dans le jeu.
-- 39 `func setup(owner: Online, number: int, card: Dictionary) -> void`
-- 47 `func rename(card: Dictionary) -> void`
-- 52 `func place() -> Vector3` : Où il se trouve, en voiture ou à pied.
-- 58 `func here() -> bool`
-- 62 `func speed() -> float`
-- 69 `func describe(d: Dictionary) -> void` : Sa voiture : modèle, pièces, peinture, bosses. Seules les parties qui ont changé arrivent.
-- 91 `func _build(model: String, d: Dictionary) -> void`
-- 112 `func dress(d: Dictionary) -> void`
-- 127 `func _seat() -> void` : Assoit son personnage au volant de sa voiture.
-- 142 `func _begin_entry(getting_in: bool) -> void` : Il monte ou descend : son conducteur fait les gestes, ses portières suivent les siennes.
-- 154 `func hear_car(bytes: PackedByteArray) -> void`
-- 174 `func _make_room() -> void` : Sa voiture vient d'apparaître, peut-être là où est garée la mienne.
-- 181 `static func write_walk(at: float, where: Vector3, heading: float, pace: float, act := 0) -> PackedByteArray`
-- 194 `func hear_walk(b: PackedByteArray) -> void`
-- 210 `func hit(d: Variant) -> void`
-- 217 `func open_doors(d: Variant) -> void`
-- 225 `func wave() -> void`
-- 232 `func _physics_process(_delta: float) -> void`
-- 250 `func _overlaps(mine: GameCar, margin: float) -> bool`
-- 263 `func _process(delta: float) -> void`
-- 275 `func _walk(delta: float) -> void` : À pied : entre deux positions reçues, un peu en retard pour toujours savoir où il va.
-- 319 `func shown() -> bool`
-- 324 `func top() -> Vector3` : Juste au-dessus de sa tête ou de son toit.
-- 331 `func note() -> String` : Ce qu'il vient de dire, ou ce qu'il fait quand il ne tient ni le volant ni ses jambes.
-- 337 `func say(text: String) -> void`
+- 43 `func setup(owner: Online, number: int, card: Dictionary) -> void`
+- 51 `func rename(card: Dictionary) -> void`
+- 56 `func place() -> Vector3` : Où il se trouve, en voiture ou à pied.
+- 62 `func here() -> bool`
+- 66 `func speed() -> float`
+- 73 `func describe(d: Dictionary) -> void` : Sa voiture : modèle, pièces, peinture, bosses. Seules les parties qui ont changé arrivent.
+- 95 `func _build(model: String, d: Dictionary) -> void`
+- 116 `func dress(d: Dictionary) -> void`
+- 131 `func _seat() -> void` : Assoit son personnage au volant de sa voiture.
+- 146 `func _begin_entry(getting_in: bool) -> void` : Il monte ou descend : son conducteur fait les gestes, ses portières suivent les siennes.
+- 158 `func hear_car(bytes: PackedByteArray) -> void`
+- 178 `func _make_room() -> void` : Sa voiture vient d'apparaître, peut-être là où est garée la mienne.
+- 185 `static func write_walk(at: float, where: Vector3, heading: float, pace: float, act := 0) -> PackedByteArray`
+- 198 `func hear_walk(b: PackedByteArray) -> void`
+- 214 `func hit(d: Variant) -> void`
+- 221 `func open_doors(d: Variant) -> void`
+- 229 `func wave() -> void`
+- 236 `func _physics_process(_delta: float) -> void`
+- 254 `func _overlaps(mine: GameCar, margin: float) -> bool`
+- 267 `func _process(delta: float) -> void`
+- 279 `func _walk(delta: float) -> void` : À pied : entre deux positions reçues, un peu en retard pour toujours savoir où il va.
+- 323 `func shown() -> bool`
+- 328 `func top() -> Vector3` : Juste au-dessus de sa tête ou de son toit.
+- 335 `func note() -> String` : Ce qu'il vient de dire, ou ce qu'il fait quand il ne tient ni le volant ni ses jambes.
+- 341 `func say(text: String) -> void`
 
-## scripts/net/rendezvous.gd (638 lignes)
+## scripts/net/rendezvous.gd (597 lignes)
 Fait se rencontrer deux box Internet grâce au code de la partie. Le jeu, lui, circule ensuite en direct entre joueurs. 1. Chacun demande à un service public (STUN) sous quelle adresse Internet sa box le montre. 2. L'hôte demande aussi à sa box d'ouvrir un port le temps de la partie (UPnP), si elle l'accepte. 3. Les adresses, chiffrées avec le code, sont déposées sur un service de messages gratuit (ntfy.sh) : sans le code, elles sont illisibles, et il les oublie au bout de quelques heures. 4. Les deux côtés s'appellent en même temps : chaque box croit alors que c'est elle qui a téléphoné.
-- 71 `func _init() -> void`
-- 75 `static func new_code() -> String`
-- 83 `static func tidy(text: String) -> String` : Ce que le joueur a tapé, mis au propre ; "" si ça ne peut pas être un code.
-- 91 `static func pretty(text: String) -> String`
-- 95 `static func _sha(bytes: PackedByteArray) -> PackedByteArray`
-- 103 `func _derive() -> void` : Du code naissent l'endroit du rendez-vous, la clé qui chiffre, celle qui signe et le laissez-passer.
-- 114 `func pass_key() -> String` : Laissez-passer demandé par l'hôte à ceux qui se présentent.
-- 118 `func seal_letter(d: Dictionary) -> String`
-- 131 `func open_letter(text: String) -> Dictionary`
-- 152 `func open_room(wanted: int, known_code := "") -> void` : Prépare une partie : le port est sondé, puis rendu au jeu (signal probed) ; le code marche au signal published.
-- 162 `func call_room(room_code: String) -> void`
-- 173 `func second_try() -> bool` : Personne n'a répondu : nouvelle prise, nouvelle annonce, et cette fois on frappe le premier (voir calls_for). Renvoie faux quand tout a été essayé.
-- 182 `func _start_probe(wanted: int) -> void`
-- 213 `static func _has_ipv6() -> bool`
-- 220 `static func _question() -> PackedByteArray`
-- 227 `static func _answer(b: PackedByteArray) -> String` : Réponse d'un service STUN : l'adresse sous laquelle il nous a vus, ou "".
-- 253 `func _probe(delta: float) -> void`
-- 288 `func _probe_over() -> void`
-- 316 `static func local_addresses() -> Array` : Adresses de cet ordinateur sur son réseau, celles d'un réseau privé virtuel comprises.
-- 329 `func _open_box(p: int) -> Dictionary`
-- 344 `func _box_answered() -> void`
-- 360 `static func is_public(ip: String) -> bool`
-- 370 `func _close_box() -> void` : Referme le port de la box. Appelé à la fin de la partie, et au plus tard quand le jeu se ferme.
-- 384 `func _post(d: Dictionary, done: Callable) -> void`
-- 402 `func _publish() -> void`
-- 429 `func _look_up() -> void` : L'invité lit ce que l'hôte a déposé sous ce code.
-- 471 `func _letter(line: String) -> Dictionary` : Une ligne du service : le message déposé, déchiffré ; vide si elle ne nous concerne pas.
-- 479 `static func clean_addresses(list: Variant, most := 4) -> Array`
-- 491 `func calls_for(theirs: Variant) -> Array` : Comment joindre l'hôte : à la maison, par sa box, ou par le passage percé avec le bon port local. Pour ce passage, l'hôte doit frapper le premier : une box qui reçoit un inconnu avant d'avoir appelé elle-même peut changer de port, et celui de l'hôte sert à tout le monde. Au second tour, on inverse.
-- 506 `func _listen() -> void` : L'hôte garde la ligne ouverte : chaque ami qui arrive y dépose ses adresses.
-- 556 `func _hang_up(wait: float) -> void`
-- 565 `func _process(delta: float) -> void`
-- 613 `func close() -> void` : Fin du rendez-vous : l'hôte prévient que le code ne vaut plus rien et referme sa box.
-- 634 `func _exit_tree() -> void`
+- 68 `func _init() -> void`
+- 73 `static func service() -> String` : Adresse du service de messages (les essais le remplacent par un faux).
+- 78 `static func new_code() -> String`
+- 86 `static func tidy(text: String) -> String` : Ce que le joueur a tapé, mis au propre ; "" si ça ne peut pas être un code.
+- 94 `static func pretty(text: String) -> String`
+- 99 `func _derive() -> void` : Du code naissent l'endroit du rendez-vous, la clé qui chiffre, celle qui signe et le laissez-passer.
+- 104 `func pass_key() -> String` : Laissez-passer demandé par l'hôte à ceux qui se présentent ; vide sur le réseau local, où il n'y a pas de code.
+- 111 `func open_room(wanted: int, known_code := "") -> void` : Prépare une partie : le port est sondé, puis rendu au jeu (signal probed) ; le code marche au signal published.
+- 121 `func call_room(room_code: String) -> void`
+- 132 `func second_try() -> bool` : Personne n'a répondu : nouvelle prise, nouvelle annonce, et cette fois on frappe le premier (voir calls_for). Renvoie faux quand tout a été essayé.
+- 141 `func _start_probe(wanted: int) -> void`
+- 172 `static func _has_ipv6() -> bool`
+- 179 `static func _question() -> PackedByteArray`
+- 186 `static func _answer(b: PackedByteArray) -> String` : Réponse d'un service STUN : l'adresse sous laquelle il nous a vus, ou "".
+- 212 `func _probe(delta: float) -> void`
+- 247 `func _probe_over() -> void`
+- 275 `static func local_addresses() -> Array` : Adresses de cet ordinateur sur son réseau, celles d'un réseau privé virtuel comprises.
+- 288 `func _open_box(p: int) -> Dictionary`
+- 303 `func _box_answered() -> void`
+- 319 `static func is_public(ip: String) -> bool`
+- 329 `func _close_box() -> void` : Referme le port de la box. Appelé à la fin de la partie, et au plus tard quand le jeu se ferme.
+- 343 `func _post(d: Dictionary, done: Callable) -> void`
+- 361 `func _publish() -> void`
+- 388 `func _look_up() -> void` : L'invité lit ce que l'hôte a déposé sous ce code.
+- 430 `func _letter(line: String) -> Dictionary` : Une ligne du service : le message déposé, déchiffré ; vide si elle ne nous concerne pas.
+- 438 `static func clean_addresses(list: Variant, most := 4) -> Array`
+- 450 `func calls_for(theirs: Variant) -> Array` : Comment joindre l'hôte : à la maison, par sa box, ou par le passage percé avec le bon port local. Pour ce passage, l'hôte doit frapper le premier : une box qui reçoit un inconnu avant d'avoir appelé elle-même peut changer de port, et celui de l'hôte sert à tout le monde. Au second tour, on inverse.
+- 465 `func _listen() -> void` : L'hôte garde la ligne ouverte : chaque ami qui arrive y dépose ses adresses.
+- 515 `func _hang_up(wait: float) -> void`
+- 524 `func _process(delta: float) -> void`
+- 572 `func close() -> void` : Fin du rendez-vous : l'hôte prévient que le code ne vaut plus rien et referme sa box.
+- 593 `func _exit_tree() -> void`
 
 ## scripts/net/traffic_share.gd (343 lignes)
 La circulation entre amis : chaque voiture est conduite par un seul ordinateur, les autres la voient passer. Celui qui la touche la prend en main (« epoch » compte les changements de main ; à égalité, le plus petit numéro gagne). Celui qui s'éloigne la confie à un ami resté près d'elle.
@@ -2023,46 +2298,47 @@ Mèches de cheveux, barbe, sourcils et cils : de fins rubans plantés dans la pe
 - 61 `static func plant(skeleton: Skeleton3D, gender: String, style: String, brows: int, beard: int, hair: Material, face: Material) -> void` : Plante les mèches sur un personnage. « style » : nom de la coiffure (vide : crâne rasé).
 - 79 `static func set_ranges(skeleton: Skeleton3D, level: int, zoom := 1.0) -> void` : Règle les distances. « zoom » : combien de fois plus loin on garde les détails (gros plans au téléobjectif).
 
-## scripts/people/humanoid.gd (743 lignes)
+## scripts/people/humanoid.gd (767 lignes)
 Personnage réaliste (MakeHuman), animé par des mouvements captés sur de vraies personnes (base Carnegie Mellon). Il regarde vers -Z. Fabriqué par outils/make_people.py.
-- 189 `static func known(who: String) -> Dictionary` : Apparence d'une personne connue, en gros plan possible.
-- 194 `static func random_look() -> Dictionary`
-- 211 `static func random_shapes(spread: float, age := 0.0) -> Dictionary` : Visage et silhouette au hasard : la plupart des gens sont proches de la moyenne.
-- 221 `static func anim_speed(gender: String, clip: String) -> float`
-- 231 `static func _texture(name: String) -> Texture2D`
-- 235 `static func _base(albedo: String, rough: float, tint := Color.WHITE) -> StandardMaterial3D`
-- 245 `static func _cutout(m: StandardMaterial3D, soft: bool) -> void`
-- 254 `static func _shader(name: String, textures: Dictionary, values: Dictionary) -> ShaderMaterial`
-- 266 `static func _density(gender: String, outfit: String, low: bool) -> float` : Mètres de tissu par unité de texture, mesurés à la fabrication.
-- 275 `static func _material(role: String, gender: String, look: Dictionary, outfit: String) -> Material`
-- 389 `static func _leather(colour: Color) -> Color` : Le cuir se teint plus sourd qu'un tissu : noir, brun, bordeaux, camel…
-- 394 `static func racer(look: Dictionary, colour := -1, raised := false) -> Dictionary` : Habille quelqu'un en pilote : combinaison à sa couleur (TOPS), casque intégral, visière fermée ou relevée.
-- 402 `static func age_of(look: Dictionary) -> float`
-- 407 `static func _stubble(gender: String, look: Dictionary) -> String` : Poils dessinés sur la peau : barbe, ou cheveux très courts sous une casquette ou un crâne rasé.
-- 416 `func build(look: Dictionary) -> void`
-- 503 `func reshape(look: Dictionary) -> void` : Applique les curseurs du visage et du corps, sans rien reconstruire.
-- 524 `func _ready() -> void`
-- 529 `func set_quality(level: int) -> void` : Finesse des cheveux, du visage et du corps selon la qualité choisie.
-- 538 `func close_up(zoom := 3.0) -> void` : Gros plan (éditeur de personnage, cinématique) : les détails restent, même vus de loin au téléobjectif.
-- 544 `func expression(nom: String, seconds := 2.5) -> void` : Une expression passe sur le visage : « concentre », « etonne », « content » ou « inquiet » (voir FaceLife.FEELINGS).
-- 552 `func _process(delta: float) -> void` : Clignements, lèvres qui bougent en parlant, sourire. Seulement de près : au-delà on ne le voit pas.
-- 588 `func drive(model: CarModel, car: GameCar = null) -> void` : Assis au volant de cette voiture, dont il est l'enfant : pieds aux pédales, mains sur le volant, tête sous le toit. Avec « car », il suit la conduite image par image ; sinon la pose est calculée une fois et ne coûte plus rien.
-- 608 `func eye_position() -> Vector3` : Position des yeux (repère du personnage).
-- 615 `func posture() -> Posture`
-- 620 `func fit_shoes() -> void` : Mesure la chaussure portée avec les formes de ce corps-là : les pieds se posent exactement dessus.
-- 627 `func skeleton() -> Skeleton3D`
-- 631 `func gender() -> String`
-- 636 `func resize(size: float) -> void` : Échelle du corps, sans toucher au personnage lui-même.
-- 643 `func eye_height() -> float` : Hauteur des yeux debout, selon le sexe et la taille.
-- 647 `func wave() -> void`
-- 656 `func talk(seconds: float) -> void`
-- 667 `func gesture(kind: String, seconds := 0.0) -> void` : Geste de travail, joué jusqu'à stop_gesture() ou pendant « seconds » : « porter » (un objet dans les bras, en marchant aussi), « accroupi » (à genoux devant une roue), « penche » (les mains dans un moteur), « frotter » (éponge ou chiffon), « ramasser » (une fois, au sol), « pousser » (une voiture, un chariot), « arroser » (jet ou extincteur).
-- 675 `func stop_gesture() -> void`
-- 681 `func animate(speed: float, delta: float) -> void`
-- 712 `func leading_foot() -> int` : Pied qui passe devant en ce moment, pour partir du bon pied dans un saut.
-- 719 `func land_on(foot: int) -> void` : Reprend la course juste après la pose de ce pied.
-- 724 `func look_toward(world_point: Vector3, delta: float) -> void`
-- 738 `func stand_still() -> void` : Pose calme et droite, pour l'éditeur de personnage.
+- 190 `static func known(who: String) -> Dictionary` : Apparence d'une personne connue, en gros plan possible.
+- 195 `static func random_look() -> Dictionary`
+- 212 `static func random_shapes(spread: float, age := 0.0) -> Dictionary` : Visage et silhouette au hasard : la plupart des gens sont proches de la moyenne.
+- 222 `static func anim_speed(gender: String, clip: String) -> float`
+- 232 `static func _texture(name: String) -> Texture2D`
+- 236 `static func _base(albedo: String, rough: float, tint := Color.WHITE) -> StandardMaterial3D`
+- 246 `static func _cutout(m: StandardMaterial3D, soft: bool) -> void`
+- 255 `static func _shader(name: String, textures: Dictionary, values: Dictionary) -> ShaderMaterial`
+- 267 `static func _density(gender: String, outfit: String, low: bool) -> float` : Mètres de tissu par unité de texture, mesurés à la fabrication.
+- 276 `static func _material(role: String, gender: String, look: Dictionary, outfit: String) -> Material`
+- 390 `static func _leather(colour: Color) -> Color` : Le cuir se teint plus sourd qu'un tissu : noir, brun, bordeaux, camel…
+- 395 `static func racer(look: Dictionary, colour := -1, raised := false) -> Dictionary` : Habille quelqu'un en pilote : combinaison à sa couleur (TOPS), casque intégral, visière fermée ou relevée.
+- 403 `static func age_of(look: Dictionary) -> float`
+- 408 `static func _stubble(gender: String, look: Dictionary) -> String` : Poils dessinés sur la peau : barbe, ou cheveux très courts sous une casquette ou un crâne rasé.
+- 417 `func build(look: Dictionary) -> void`
+- 504 `func reshape(look: Dictionary) -> void` : Applique les curseurs du visage et du corps, sans rien reconstruire.
+- 525 `func _ready() -> void`
+- 530 `func set_quality(level: int) -> void` : Finesse des cheveux, du visage et du corps selon la qualité choisie.
+- 539 `func close_up(zoom := 3.0) -> void` : Gros plan (éditeur de personnage, cinématique) : les détails restent, même vus de loin au téléobjectif.
+- 545 `func expression(nom: String, seconds := 2.5) -> void` : Une expression passe sur le visage : « concentre », « etonne », « content » ou « inquiet » (voir FaceLife.FEELINGS).
+- 553 `func _process(delta: float) -> void` : Clignements, lèvres qui bougent en parlant, sourire. Seulement de près : au-delà on ne le voit pas.
+- 589 `func drive(model: CarModel, car: GameCar = null) -> void` : Assis au volant de cette voiture, dont il est l'enfant : pieds aux pédales, mains sur le volant, tête sous le toit. Avec « car », il suit la conduite image par image ; sinon la pose est calculée une fois et ne coûte plus rien.
+- 609 `func eye_position() -> Vector3` : Position des yeux (repère du personnage).
+- 616 `func posture() -> Posture`
+- 621 `func fit_shoes() -> void` : Mesure la chaussure portée avec les formes de ce corps-là : les pieds se posent exactement dessus.
+- 628 `func skeleton() -> Skeleton3D`
+- 632 `func gender() -> String`
+- 637 `func resize(size: float) -> void` : Échelle du corps, sans toucher au personnage lui-même.
+- 644 `func eye_height() -> float` : Hauteur des yeux debout, selon le sexe et la taille.
+- 648 `func wave() -> void`
+- 657 `func talk(seconds: float) -> void`
+- 668 `func gesture(kind: String, seconds := 0.0) -> void` : Geste de travail, joué jusqu'à stop_gesture() ou pendant « seconds » : « porter » (un objet dans les bras, en marchant aussi), « accroupi » (à genoux devant une roue), « penche » (les mains dans un moteur), « frotter » (éponge ou chiffon), « ramasser » (une fois, au sol), « pousser » (une voiture, un chariot), « arroser » (jet ou extincteur).
+- 677 `func stop_gesture() -> void`
+- 685 `func _show_phone(on: bool) -> void` : Le téléphone, dans la main droite, l'écran vers le visage.
+- 705 `func animate(speed: float, delta: float) -> void`
+- 736 `func leading_foot() -> int` : Pied qui passe devant en ce moment, pour partir du bon pied dans un saut.
+- 743 `func land_on(foot: int) -> void` : Reprend la course juste après la pose de ce pied.
+- 748 `func look_toward(world_point: Vector3, delta: float) -> void`
+- 762 `func stand_still() -> void` : Pose calme et droite, pour l'éditeur de personnage.
 
 ## scripts/people/motion.gd (146 lignes)
 Mouvement réglé à la main : chaque partie du corps passe par des positions à des instants donnés, reliées en douceur. Une partie absente reste à l'animation captée. Joué par-dessus elle, à travers Posture.  Parties : « bassin » [x, y, z, penché en avant, tourné à gauche, penché à gauche], « dos » [penché, tourné, penché de côté], « tete » [baissée, tournée à gauche], « pied_g » et « pied_d » [x, y, z, pointe levée, pointe à gauche] (semelle sous la cheville), « main_g » et « main_d » [x, y, z, doigts levés, doigts vers la gauche, paume tournée], « genou_g », « coude_g »… [x, y, z] : point vers lequel plie l'articulation, « prise_g » et « prise_d » [doigts fermés]. Avant = -Z, gauche = -X. Mètres pour un homme de taille moyenne (« unit » met à l'échelle), angles en radians.
@@ -2076,7 +2352,7 @@ Mouvement réglé à la main : chaque partie du corps passe par des positions à
 - 102 `static func turned(pitch: float, yaw: float, roll := 0.0) -> Basis`
 - 107 `func play(rig: Posture, t: float, w := 1.0, unit := 1.0) -> void` : Pose le corps à cet instant. « unit » : taille du personnage par rapport au modèle ; « w » : part du mouvement.
 
-## scripts/people/moves.gd (240 lignes)
+## scripts/people/moves.gd (246 lignes)
 Mouvements réglés à la main (voir Motion) : saut, réception, franchissement d'un obstacle, et gestes de travail. Pose symétrique : les valeurs de gauche, puis leur reflet à droite.
 - 11 `static func _both(m: Motion, part: String, keys: Array) -> void` : Pose symétrique : les valeurs de gauche, puis leur reflet à droite.
 - 17 `static func mirror(part: String, v: Array) -> Array`
@@ -2152,6 +2428,198 @@ Quelqu'un assis à droite : même assise que le conducteur, de l'autre côté, l
 - 18 `func pose() -> void`
 - 39 `static func ride(person: Humanoid, model: CarModel) -> Driving` : Installe quelqu'un à la place du passager de cette voiture, dont il est l'enfant.
 
+## scripts/phone/deals.gd (69 lignes)
+Les affaires conclues au téléphone : on sonne chez le vendeur, on paie, la pièce va dans le coffre. Surveille aussi ce que le joueur a mis en vente.
+- 14 `func setup(owner_: Node) -> void`
+- 20 `func door_of(ad: Dictionary) -> Dictionary` : La porte du vendeur ; personne ne vend depuis une maison où l'on n'ouvre jamais.
+- 25 `func address(ad: Dictionary) -> String`
+- 29 `func offer(at: Vector3) -> Array`
+- 39 `func _poor() -> void`
+- 44 `func _buy(ad: Dictionary) -> void`
+- 54 `func markers() -> Array`
+- 60 `func _process(delta: float) -> void`
+
+## scripts/phone/friend_post.gd (570 lignes)
+Le carnet d'amis du téléphone et leur courrier, sans serveur à nous. Chacun a un numéro de huit lettres, tiré au hasard la première fois qu'il ouvre la page Amis : avant, rien n'est envoyé nulle part. 1. Une demande d'ami part, chiffrée, dans la boîte de ce numéro. L'autre doit l'accepter. 2. En acceptant, il tire un secret pour eux deux et le renvoie chiffré avec la clé de celui qui demande : connaître un numéro ne permet donc pas de lire les messages. 3. Chaque joueur annonce à ses seuls amis s'il joue, et le code de sa partie s'il en a ouvert une. Le service gratuit oublie tout au bout de douze heures : ce qui n'a pas été lu est renvoyé.
+- 55 `func _init() -> void`
+- 60 `func _ready() -> void`
+- 64 `func _exit_tree() -> void`
+- 71 `func awake() -> bool`
+- 76 `func wake() -> void` : Première ouverture de la page Amis : numéro et clés, calculés à côté pour ne pas figer l'image.
+- 85 `func _woken(what: Array) -> void`
+- 95 `func now() -> float`
+- 99 `func friend(of: String) -> Dictionary`
+- 106 `func waiting() -> int`
+- 114 `func shown(f: Dictionary) -> Dictionary` : Ce que mon ami annonce en ce moment ; vide s'il ne joue pas.
+- 122 `func ask(typed: String) -> String` : Demande quelqu'un en ami. Renvoie ce qui ne va pas, ou "".
+- 145 `func accept(from: String) -> void`
+- 166 `func refuse(from: String, for_good := false) -> void`
+- 174 `func cancel(to: String) -> void`
+- 180 `func _befriend(of: String, title: String, secret: PackedByteArray) -> void`
+- 192 `func remove(of: String, for_good := false) -> void` : Retirer un ami : il ne peut plus m'écrire, et mes annonces changent de secret.
+- 208 `func _forget(of: String) -> void`
+- 218 `func write(to: String, text: String) -> void`
+- 227 `func read(from: String) -> void`
+- 234 `func _keep(of: String, line: Dictionary) -> void`
+- 243 `func _process(delta: float) -> void`
+- 264 `func _send_due() -> void` : Une lettre à la fois, dans l'ordre : ce qui n'a pas eu de réponse repart avant que le service ne l'oublie.
+- 301 `func _announce(on: bool) -> Dictionary`
+- 306 `func goodbye() -> bool` : Je quitte le jeu : mes amis le voient tout de suite. Renvoie vrai si une lettre part.
+- 314 `func _name() -> String`
+- 318 `func _my_board() -> SealedBox`
+- 325 `func _mailbox(of: String) -> SealedBox` : La boîte où déposer une demande ou une réponse pour ce numéro.
+- 331 `func _send(to: SealedBox, d: Dictionary, mark: Dictionary, then := Callable()) -> void`
+- 342 `func _post(to: SealedBox, d: Dictionary, done := Callable()) -> void`
+- 363 `func _answered(result: int, code: int) -> bool`
+- 374 `func _collect() -> void` : Relève d'un coup ma boîte, celles de mes amitiés et les annonces.
+- 400 `func _open_all(text: String, places: Dictionary) -> void`
+- 435 `func _on_mail(d: Dictionary) -> bool` : Dans ma boîte : une demande, ou la réponse à la mienne.
+- 474 `func _on_letter(f: Dictionary, d: Dictionary) -> bool` : Dans le fil que nous partageons.
+- 515 `func _on_board(f: Dictionary, d: Dictionary, at: int) -> bool` : Sur le tableau d'annonces d'un ami.
+- 533 `func _save() -> void`
+- 545 `func _load() -> void`
+
+## scripts/phone/page_ads.gd (92 lignes)
+Annonces : des pièces d'occasion chez les gens du village, et vendre les siennes.
+- 8 `func build(page: VBoxContainer, topic: Variant) -> void`
+- 19 `func _list(page: VBoxContainer) -> void`
+- 34 `func _worn(part: Dictionary) -> String`
+- 38 `func _where(ad: Dictionary) -> String`
+- 43 `func _ad(page: VBoxContainer, ad: Dictionary) -> void`
+- 64 `func _mine(page: VBoxContainer) -> void`
+- 78 `func _price(page: VBoxContainer, index: int) -> void`
+
+## scripts/phone/page_friends.gd (119 lignes)
+Amis : mon numéro, les demandes, qui joue en ce moment, et rejoindre d'un geste.
+- 7 `func build(page: VBoxContainer, topic: Variant) -> void`
+- 64 `func _mine(page: VBoxContainer) -> void`
+- 80 `func _state(f: Dictionary) -> String`
+- 90 `func _one(page: VBoxContainer, f: Dictionary) -> void`
+- 109 `func _drop(number: String, for_good: bool) -> void`
+- 114 `func _join(code: String) -> void`
+
+## scripts/phone/page_help.gd (17 lignes)
+Dépannage : Marcel vient chercher la voiture.
+- 4 `func build(page: VBoxContainer, _topic: Variant) -> void` : Dépannage : Marcel vient chercher la voiture.
+
+## scripts/phone/page_jobs.gd (53 lignes)
+Boulots : tout ce qui embauche aujourd'hui, à pied ou en voiture.
+- 4 `func build(page: VBoxContainer, topic: Variant) -> void` : Boulots : tout ce qui embauche aujourd'hui, à pied ou en voiture.
+- 29 `func _one(page: VBoxContainer, id: String) -> void`
+- 50 `func _take(id: String) -> void`
+
+## scripts/phone/page_money.gd (22 lignes)
+Mon compte : ce qu'il reste, et où est passé l'argent.
+- 4 `func build(page: VBoxContainer, _topic: Variant) -> void` : Mon compte : ce qu'il reste, et où est passé l'argent.
+
+## scripts/phone/page_photos.gd (56 lignes)
+Photo : l'appareil, et les images prises.
+- 10 `func build(page: VBoxContainer, topic: Variant) -> void`
+- 35 `static func small(path: String) -> Texture2D`
+- 45 `func _one(page: VBoxContainer, path: String) -> void`
+
+## scripts/phone/page_places.gd (28 lignes)
+Carte et taxi : les lieux utiles, le GPS, et une course quand on est à pied.
+- 4 `func build(page: VBoxContainer, _topic: Variant) -> void` : Carte et taxi : les lieux utiles, le GPS, et une course quand on est à pied.
+
+## scripts/phone/page_sky.gd (27 lignes)
+Météo : maintenant, ensuite, et ce que ça change au volant.
+- 9 `func build(page: VBoxContainer, _topic: Variant) -> void`
+
+## scripts/phone/page_texts.gd (55 lignes)
+Messages : les amis, et les gens du coin (Marcel, les patrons, les acheteurs).
+- 4 `func build(page: VBoxContainer, topic: Variant) -> void` : Messages : les amis, et les gens du coin (Marcel, les patrons, les acheteurs).
+- 13 `func _list(page: VBoxContainer) -> void`
+- 26 `func _short(words: String) -> String`
+- 30 `func _local(page: VBoxContainer, who: String) -> void`
+- 38 `func _friend(page: VBoxContainer, f: Dictionary) -> void`
+- 50 `func _bottom() -> void` : On ouvre une conversation sur ses derniers mots.
+
+## scripts/phone/phone.gd (271 lignes)
+Le téléphone du joueur : un écran d'accueil et neuf applis. Le jeu continue derrière. Les applis : nom, dessin, couleur, page.
+- 38 `func _init(game_: Node, first := "") -> void`
+- 50 `func _build() -> void`
+- 94 `func _ready() -> void`
+- 108 `func _exit_tree() -> void`
+- 113 `func _place() -> void`
+- 124 `func go(to: String, about: Variant = null) -> void`
+- 132 `func back() -> void`
+- 142 `func redraw() -> void` : Redessine la page à la prochaine image : plusieurs nouvelles d'un coup ne la refont qu'une fois.
+- 146 `func _show() -> void`
+- 171 `func _typing() -> bool`
+- 177 `func _focus_first() -> void` : À la souris, rien n'est choisi d'avance : pas de cadre orange autour du premier bouton.
+- 182 `func heading(words: String) -> void`
+- 187 `func _time() -> void`
+- 191 `func _process(delta: float) -> void`
+- 202 `func _unhandled_input(event: InputEvent) -> void`
+- 212 `func writing(into: Container, key: String, hint: String, most: int, word: String, send: Callable) -> void` : Ligne pour écrire, qui garde ce qu'on a tapé quand la page se redessine.
+- 231 `func _home() -> void`
+- 251 `func _app_button(id: String, count: int) -> Control`
+
+## scripts/phone/phone_book.gd (132 lignes)
+Ce que retient le téléphone d'une partie, dans State.phone : messages des gens du coin, relevé de compte, petites annonces. Un champ absent ou abîmé reprend sa valeur de départ. Prix demandé quand on vend : [nom, part de la valeur, heures d'attente au moins, au plus, chances de vendre].
+- 11 `static func book() -> Dictionary`
+- 19 `static func hour() -> float`
+- 26 `static func note_text(who: String, text: String, fresh := true) -> void` : fresh : pas encore lu (un conseil déjà affiché à l'écran est lu d'avance).
+- 34 `static func threads() -> Array` : Une ligne par personne, la plus récente d'abord : [nom, dernier message, non lus].
+- 45 `static func texts_of(who: String) -> Array`
+- 49 `static func read(who: String) -> void`
+- 54 `static func unread() -> int`
+- 63 `static func note_money(amount: int, what: String) -> void`
+- 78 `static func ads() -> Array` : Les annonces du jour, toujours les mêmes jusqu'au lendemain : {id, part, price, new, door, why}.
+- 95 `static func take_ad(ad: Dictionary) -> void`
+- 102 `static func worth(part: Dictionary) -> int`
+- 107 `static func sell(index: int, level: int) -> void` : Met une pièce du coffre en vente. level : numéro du prix (voir PRICES).
+- 114 `static func take_back(sale: Dictionary) -> void`
+- 120 `static func settle() -> Array` : Ventes arrivées à terme : [vente, vendue ?]. L'argent est versé, l'invendu revient dans le coffre.
+
+## scripts/phone/phone_kit.gd (135 lignes)
+Pièces de l'écran du téléphone : lignes, bulles, titres. Fond clair, comme une vraie appli.
+- 14 `static func box(color: Color, radius := 14, x := 14, y := 10) -> StyleBoxFlat`
+- 22 `static func text(words: String, size := 16, color := INK) -> Label`
+- 26 `static func title(words: String) -> Label`
+- 32 `static func _dress(b: Button, plain: Color, ink: Color, over: Color) -> void`
+- 47 `static func action(words: String, call: Callable, enabled := true, color := BLUE) -> Button` : Gros bouton d'action.
+- 55 `static func row(head: String, sub: String, right: String, call: Callable, enabled := true, tone := SOFT) -> Button` : Ligne qu'on touche : titre, détail dessous, et un mot à droite.
+- 89 `static func card(color := WHITE) -> VBoxContainer`
+- 98 `static func bubble(words: String, mine: bool, under := "") -> Control`
+- 112 `static func field(hint: String, words: String, most: int) -> LineEdit`
+- 130 `static func icon(name_: String, size: int, color := WHITE) -> Label`
+
+## scripts/phone/phone_page.gd (26 lignes)
+Une appli du téléphone : elle remplit la page, et on la redemande quand quelque chose change.
+- 12 `func build(_page: VBoxContainer, _topic: Variant) -> void`
+- 17 `func far(at: Vector2) -> String` : « à 240 m », « à 1,3 km ».
+- 23 `func guide_to(title: String, at: Vector2) -> void`
+
+## scripts/phone/photo_mode.gd (107 lignes)
+L'appareil photo : on tourne la vue, on zoome, on déclenche. L'image est rangée sans l'affichage du jeu.
+- 14 `func _init(game_: Node) -> void`
+- 55 `func _ready() -> void`
+- 61 `func _process(_delta: float) -> void`
+- 65 `func _view() -> void`
+- 69 `func _zoom(by: float) -> void`
+- 73 `func _gui_input(event: InputEvent) -> void`
+- 84 `func _shoot() -> void`
+- 98 `static func shots() -> Array` : Les photos, la plus récente d'abord.
+
+## scripts/phone/sealed_box.gd (70 lignes)
+Boîte aux lettres chiffrée sur le service de messages : un lieu, une clé et un sceau tirés d'un même secret. Sans ce secret, on ne peut ni lire une lettre, ni en fabriquer une fausse.
+- 16 `static func from_word(word: String, use: String) -> Box` : À partir d'un mot court (numéro d'ami) : long à calculer, exprès.
+- 24 `static func from_key(h: PackedByteArray) -> Box` : À partir de 32 octets tirés au hasard.
+- 33 `static func sha(b: PackedByteArray) -> PackedByteArray`
+- 40 `func seal(d: Dictionary) -> String`
+- 54 `func open(text: String) -> Dictionary` : Vide si la lettre est abîmée, ou écrite par quelqu'un qui n'a pas le secret.
+
+## scripts/phone/taxi.gd (87 lignes)
+Le taxi appelé du téléphone : quand on est à pied, il dépose devant les lieux utiles contre quelques euros. Où il dépose : [nom, place, cap].
+- 22 `func setup(owner_: Node) -> void`
+- 33 `func stops() -> Array`
+- 41 `func fare(to: Vector3) -> int`
+- 45 `func _km(to: Vector3) -> float`
+- 51 `func refusal() -> String` : Pourquoi il ne vient pas ; vide si tout va bien.
+- 63 `func ride(stop: Array) -> void`
+
 ## scripts/platform/clavier_ecran.gd (136 lignes)
 Clavier affiché par le jeu quand on joue à la manette : nom du joueur, code des amis, messages, texte des autocollants. La croix choisit une lettre, le bouton du bas la tape ; les boutons de tranche effacent et mettent une espace.
 - 18 `func _init(target: LineEdit) -> void`
@@ -2165,10 +2633,10 @@ Clavier affiché par le jeu quand on joue à la manette : nom du joueur, code de
 - 112 `func _leave(send: bool) -> void`
 - 124 `func _input(event: InputEvent) -> void`
 
-## scripts/platform/dessins.gd (52 lignes)
+## scripts/platform/dessins.gd (59 lignes)
 Numéros des dessins des polices « boutons » et « symboles ». Ce fichier est écrit par outils/plateformes/boutons.py : ne pas le modifier à la main. Premier dessin de chaque marque de manette ; les boutons suivent dans l'ordre de KEYS. Pictogrammes de l'écran tactile.
-- 46 `static func button(brand: String, key: String) -> String` : Un bouton de manette, sous forme de texte à glisser dans une phrase.
-- 50 `static func icon(name_: String) -> String`
+- 53 `static func button(brand: String, key: String) -> String` : Un bouton de manette, sous forme de texte à glisser dans une phrase.
+- 57 `static func icon(name_: String) -> String`
 
 ## scripts/platform/manettes.gd (48 lignes)
 Les manettes : leur marque, et le dessin du bouton qui sert à une action. Boutons et axes de Godot, dans les noms de Dessins.KEYS.
@@ -2605,24 +3073,26 @@ Combiné de bord : compte-tours à aiguille, vitesse, rapport, essence, tempéra
 - 103 `func _bar(at: Vector2, length: float, share: float, color: Color) -> void`
 - 109 `func _icon(name_: String, p: Vector2, c: Color) -> void`
 
-## scripts/ui/hud.gd (226 lignes)
+## scripts/ui/hud.gd (248 lignes)
 Affichage en jeu : argent, objectif, compteur, invites, conseils, mini-carte.
-- 31 `func _ready() -> void`
-- 110 `func put_behind(what: Control) -> void` : Ajoute un élément sous tous les autres panneaux.
-- 115 `func _anchor(node: Control, root: Control, preset: int, offset: Vector2, size: Vector2) -> void`
-- 126 `func set_money(amount: int) -> void`
-- 130 `func set_objective(text: String) -> void`
-- 134 `func set_prompt(text: String) -> void`
-- 143 `func panels() -> Dictionary` : Panneaux de l'affichage, pour les écrans qui les rangent autrement (voir platform/tactile/disposition.gd).
-- 148 `func set_center(text: String) -> void`
-- 153 `func set_flash(text: String, color := UIKit.TEXT) -> void` : Grand texte sous le haut de l'écran : série de drift.
-- 159 `func set_fuel(share: float, liters := -1.0) -> void` : Jauge d'essence : part du réservoir, et litres restants.
-- 164 `func set_clock(text: String) -> void`
-- 168 `func set_race(text: String) -> void`
-- 174 `func set_dash(car: GameCar, warnings := "") -> void` : Tableau de bord d'une voiture ; "warnings" : ce qui ne va pas, en toutes lettres.
-- 193 `func tip(text: String, who := "Marcel") -> void`
-- 197 `func toast(text: String) -> void`
-- 211 `func _process(delta: float) -> void`
+- 34 `func _ready() -> void`
+- 116 `func put_behind(what: Control) -> void` : Ajoute un élément sous tous les autres panneaux.
+- 121 `func _anchor(node: Control, root: Control, preset: int, offset: Vector2, size: Vector2) -> void`
+- 132 `func set_money(amount: int) -> void`
+- 137 `func set_letters(count: int) -> void` : Messages à lire sur le téléphone.
+- 144 `func set_objective(text: String) -> void`
+- 148 `func set_prompt(text: String) -> void`
+- 157 `func panels() -> Dictionary` : Panneaux de l'affichage, pour les écrans qui les rangent autrement (voir platform/tactile/disposition.gd).
+- 162 `func set_center(text: String) -> void`
+- 167 `func set_flash(text: String, color := UIKit.TEXT) -> void` : Grand texte sous le haut de l'écran : série de drift.
+- 173 `func set_fuel(share: float, liters := -1.0) -> void` : Jauge d'essence : part du réservoir, et litres restants.
+- 178 `func set_clock(text: String) -> void`
+- 182 `func set_race(text: String) -> void`
+- 188 `func set_dash(car: GameCar, warnings := "") -> void` : Tableau de bord d'une voiture ; "warnings" : ce qui ne va pas, en toutes lettres.
+- 207 `func tip(text: String, who := "Marcel") -> void`
+- 211 `func toast(text: String) -> void`
+- 226 `func hold_tips(on: bool) -> void` : Le téléphone passe devant les conseils : ils attendent qu'on le range.
+- 231 `func _process(delta: float) -> void`
 
 ## scripts/ui/modal.gd (110 lignes)
 Fenêtre centrale (boutique, atelier, pause…).
@@ -3247,25 +3717,26 @@ Trottoirs du village : enrobé rapiécé, bordures de granit, caniveau pavé, av
 - 119 `func low_wall(center: Vector3, size: Vector3, tint: Color) -> void` : Muret de pierre et sa tablette (sans collision : le village s'en charge).
 - 126 `func finish(mat: Material) -> void`
 
-## scripts/world/weather.gd (362 lignes)
+## scripts/world/weather.gd (369 lignes)
 L'heure et le temps qu'il fait : course du soleil, crépuscule, lune, nuages, brume, pluie, orage, routes mouillées, lampadaires et fenêtres allumées.
-- 58 `func setup(owner_world: World) -> void`
-- 88 `func _rain() -> void`
-- 115 `func label() -> String`
-- 119 `func clock_text() -> String`
-- 124 `func choose(what: String, at_once := false) -> void` : Change le temps, d'un coup ou progressivement.
-- 138 `func set_hour(h: float) -> void`
-- 143 `func _next_kind() -> String`
-- 164 `func sun_height() -> float`
-- 168 `func sun_direction() -> Vector3`
-- 176 `func apply() -> void` : Met l'éclairage en accord avec l'heure et le temps.
-- 253 `func _place_lights(here: Vector3) -> void` : Les vraies lumières suivent la caméra : seuls les lampadaires proches éclairent.
-- 275 `func _renew_reflections(delta: float, here: Vector3) -> void` : Reprend le reflet figé le plus proche quand la lumière a changé : la nuit, la rue mouillée montre les fenêtres et les lampadaires allumés. En « Équilibrée », seulement à l'arrêt : le calcul ne se sent pas.
-- 294 `func _under_roof(here: Vector3) -> bool`
-- 299 `func _process(delta: float) -> void`
-- 345 `func _storm(delta: float) -> void`
+- 59 `func setup(owner_world: World) -> void`
+- 89 `func _rain() -> void`
+- 116 `func label() -> String`
+- 120 `func clock_text() -> String`
+- 125 `func change_hour() -> float` : Heure du prochain changement, au rythme du moment.
+- 130 `func choose(what: String, at_once := false) -> void` : Change le temps, d'un coup ou progressivement.
+- 145 `func set_hour(h: float) -> void`
+- 150 `func _next_kind() -> String`
+- 171 `func sun_height() -> float`
+- 175 `func sun_direction() -> Vector3`
+- 183 `func apply() -> void` : Met l'éclairage en accord avec l'heure et le temps.
+- 260 `func _place_lights(here: Vector3) -> void` : Les vraies lumières suivent la caméra : seuls les lampadaires proches éclairent.
+- 282 `func _renew_reflections(delta: float, here: Vector3) -> void` : Reprend le reflet figé le plus proche quand la lumière a changé : la nuit, la rue mouillée montre les fenêtres et les lampadaires allumés. En « Équilibrée », seulement à l'arrêt : le calcul ne se sent pas.
+- 301 `func _under_roof(here: Vector3) -> bool`
+- 306 `func _process(delta: float) -> void`
+- 352 `func _storm(delta: float) -> void`
 
-## scripts/world/world.gd (1147 lignes)
+## scripts/world/world.gd (1148 lignes)
 Le quartier : boucle de course, rues, maisons, place, garage, casse et décor. Repère : x vers l'est, z vers le sud.
 - 55 `func build() -> void`
 - 106 `func set_lamps(on: float, dark: float) -> void` : Lampadaires et fenêtres : 0 éteints, 1 allumés.
@@ -3314,15 +3785,15 @@ Le quartier : boucle de course, rues, maisons, place, garage, casse et décor. R
 - 798 `func _shrub(at: Vector3, r: float) -> void` : Buisson fleuri ou non, fait de rameaux droits.
 - 815 `func _planter(at: Vector3) -> void` : Bac à fleurs en bois.
 - 826 `func _square() -> void`
-- 856 `func places_image(id: String, at: Vector3, size: Vector2, yaw: float) -> MeshInstance3D` : Affiche peinte directement sur un mur.
-- 877 `func _sign_text(text: String, pos: Vector3, yaw: float, size := 0.01, color := Color(1.0, 0.85, 0.35)) -> void`
-- 890 `func _garage() -> void`
-- 953 `func _stadium() -> void` : Le stade municipal, à la place de l'ancienne casse : pelouse tondue en bandes, buts, tribune, vestiaires.
-- 1022 `func _start_area() -> void`
-- 1042 `func _trees() -> void`
-- 1076 `func _tree(kind: String, at: Vector3, size: float) -> void` : Un arbre du village, sauf sur les parcelles de l'impasse.
-- 1081 `func _some_tree() -> String`
-- 1085 `func _lamps() -> void`
-- 1098 `func _lamp_post(p: Vector3, yaw: float) -> void`
-- 1110 `func _poles() -> void` : Poteaux électriques et leurs fils, le long de la boucle.
-- 1142 `func ground_at(x: float, z: float) -> float` : Altitude du sol à cet endroit (chaussée comprise), mesurée par la physique.
+- 857 `func places_image(id: String, at: Vector3, size: Vector2, yaw: float) -> MeshInstance3D` : Affiche peinte directement sur un mur.
+- 878 `func _sign_text(text: String, pos: Vector3, yaw: float, size := 0.01, color := Color(1.0, 0.85, 0.35)) -> void`
+- 891 `func _garage() -> void`
+- 954 `func _stadium() -> void` : Le stade municipal, à la place de l'ancienne casse : pelouse tondue en bandes, buts, tribune, vestiaires.
+- 1023 `func _start_area() -> void`
+- 1043 `func _trees() -> void`
+- 1077 `func _tree(kind: String, at: Vector3, size: float) -> void` : Un arbre du village, sauf sur les parcelles de l'impasse.
+- 1082 `func _some_tree() -> String`
+- 1086 `func _lamps() -> void`
+- 1099 `func _lamp_post(p: Vector3, yaw: float) -> void`
+- 1111 `func _poles() -> void` : Poteaux électriques et leurs fils, le long de la boucle.
+- 1143 `func ground_at(x: float, z: float) -> float` : Altitude du sol à cet endroit (chaussée comprise), mesurée par la physique.

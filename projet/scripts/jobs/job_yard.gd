@@ -28,12 +28,15 @@ const FLOWERS := [[Vector3(-0.9, 0.05, 20.4), PI / 2], [Vector3(8.0, 0.05, 19.0)
 const LAWNS := [Rect2(36.4, 41.4, 14.0, 4.8), Rect2(38.0, 18.8, 12.6, 4.6)]
 const ROW := 14                            # parpaings par rang
 const WALL_ROWS := 11
-const SEEN := 90.0
+const SEEN := 70.0
+const SHADED := 28.0                       # plus loin, l'ombre d'un patron ne se remarque plus et coûte autant que lui
 
 var game: Node
 var _people := {}
 var _fresh: MultiMesh
 var _dry: MultiMesh
+var _thirsty := {}                        # jardinières à arroser
+var _shaded := {}                         # patron : son ombre est dessinée
 var _wall: MultiMesh
 var _wait := 0.0
 
@@ -63,7 +66,18 @@ func _process(delta: float) -> void:
 	var me: Vector3 = game._player_position()
 	for id: String in _people:
 		var n: NPC = _people[id]
-		n.visible = JobBook.is_open(id, game.world.weather.hour) and me.distance_to(POSTS[id][0]) < SEEN
+		var away := me.distance_to(POSTS[id][0])
+		n.visible = JobBook.is_open(id, game.world.weather.hour) and away < SEEN
+		if _shaded.get(id, true) != (away < SHADED):
+			_shaded[id] = away < SHADED
+			for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+				if not m.has_meta("ombre"):
+					m.set_meta("ombre", m.cast_shadow)         # les cheveux ont leurs propres réglages
+				var own: int = m.get_meta("ombre")
+				if own == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+					m.visible = _shaded[id]
+				else:
+					m.cast_shadow = own as GeometryInstance3D.ShadowCastingSetting if _shaded[id] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		n.process_mode = Node.PROCESS_MODE_INHERIT if n.visible else Node.PROCESS_MODE_DISABLED
 
 
@@ -111,6 +125,11 @@ func water(i: int, fresh: bool) -> void:
 	var gone := Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), t.origin)
 	_fresh.set_instance_transform(i, t if fresh else gone)
 	_dry.set_instance_transform(i, gone if fresh else t)
+	if fresh:
+		_thirsty.erase(i)
+	else:
+		_thirsty[i] = true
+	_dry.visible_instance_count = 0 if _thirsty.is_empty() else -1
 
 
 # --- Le chantier --------------------------------------------------------------------------------------------------
@@ -126,8 +145,7 @@ func _building_site() -> void:
 	slab.visibility_range_end = 160.0
 	add_child(slab)
 	_wall = _batch("parpaing", ROW * WALL_ROWS, SITE, 120.0)
-	for k in ROW * WALL_ROWS:
-		_show_brick(k)
+	refresh()
 	_wall_body()
 
 
@@ -152,7 +170,8 @@ func add_brick() -> void:
 func _show_brick(k: int) -> void:
 	var t := brick(k)
 	t.origin -= SITE
-	_wall.set_instance_transform(k, t if k < bricks() else Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3.ZERO))
+	_wall.set_instance_transform(k, t)
+	_wall.visible_instance_count = bricks()
 
 
 ## Une autre partie, un autre mur.
