@@ -12,7 +12,7 @@ project = sys.argv[1]
 changed = 0
 patterns = ["assets/textures/*.jpg.import", "assets/textures/*.png.import",
             "assets/people/textures/*.import", "assets/world/**/*.jpg.import",
-            "assets/world/**/*.png.import", "assets/facades/pieces.jpg.import", "assets/facades/boutiques.jpg.import", "assets/facades/etalages.png.import", "assets/cars/**/*.png.import", "assets/props/*/textures/*.import"]
+            "assets/world/**/*.png.import", "assets/facades/pieces.jpg.import", "assets/facades/boutiques.jpg.import", "assets/facades/ville.jpg.import", "assets/facades/enseignes_ville.png.import", "assets/facades/etalages.png.import", "assets/cars/**/*.png.import", "assets/props/*/textures/*.import"]
 for pattern in patterns:
     for path in glob.glob(os.path.join(project, pattern), recursive=True):
         text = open(path).read()

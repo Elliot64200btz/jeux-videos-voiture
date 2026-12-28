@@ -11,6 +11,7 @@ const RING := [Vector3(-95, 0, 90), Vector3(-30, 0, 90), Vector3(40, 0, 90), Vec
 
 const GarageDecor := preload("res://scripts/world/garage_decor.gd")
 const Homes := preload("res://scripts/world/homes.gd")
+const City := preload("res://scripts/world/city.gd")
 const GARAGE_ZONE := Rect2(-101, 24, 42, 44)
 const JUNKYARD_ZONE := Scrapyard.ZONE
 const START_POINT := Vector3(-30, 0, 90)
@@ -29,6 +30,7 @@ var places: Places
 var houses: Houses
 var streets: Streets
 var homes: Homes                         # l'impasse où chaque joueur a sa maison
+var city: City                           # Grandval, la grande ville
 var night := 0.0
 var rain := 0.0
 var weather: Weather
@@ -88,6 +90,9 @@ func build() -> void:
 	add_child(homes)
 	homes.build(self)
 	_reflections()
+	city = City.new()
+	add_child(city)
+	city.build(self)
 	places = Places.new()
 	add_child(places)
 	places.setup(self)
@@ -108,6 +113,7 @@ func set_lamps(on: float, dark: float) -> void:
 	for id in ["window", "door", "shop_cafe", "shop_bakery"]:
 		_mats[id].set_shader_parameter("lit", dark)
 	houses.set_night(dark, weather.hour)
+	city.set_night(on, dark, weather.hour)
 
 
 func material(id: String) -> Material:

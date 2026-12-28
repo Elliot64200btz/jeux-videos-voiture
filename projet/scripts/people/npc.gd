@@ -8,8 +8,10 @@ var walk_speed := 1.25
 var cars: Array = []
 var player: Node3D
 var neighbours: Array = []
+var hold := Callable()                   # peut-il quitter ce point pour le suivant ? (feux de la ville)
 
 var _index := 0
+var _at_curb := false
 var _wait := 0.0
 var _flee := 0.0
 var _flee_dir := Vector3.ZERO
@@ -131,10 +133,14 @@ func _process(delta: float) -> void:
 			_meet()
 			if to.length() < 0.35:
 				_index = (_index + 1) % path.size()
+				_at_curb = hold.is_valid()
 				if randf() < 0.3:
 					_wait = randf_range(1.5, 6.0)
+			elif _at_curb and not hold.call(global_position, path[_index]):
+				_wait = 0.4
 			else:
 				var dir := to.normalized()
+				_at_curb = false
 				global_position += dir * walk_speed * delta
 				body.rotation.y = lerp_angle(body.rotation.y, atan2(-dir.x, -dir.z), delta * 6.0)
 				moving = walk_speed

@@ -5,6 +5,8 @@ extends Node3D
 
 signal bumped(car: TrafficCar, strength: float)
 
+const Plan := preload("res://scripts/world/city_plan.gd")
+
 const COUNT := 11
 const NEAR := 210.0
 const FAR := 340.0
@@ -134,14 +136,43 @@ func _network() -> void:
 		var a: String = order[i]
 		var b: String = order[(i + 1) % order.size()]
 		_edge("tour_" + str(i), a, b, _slice_ring(on_ring[a], on_ring[b]), 10.0, 50, 2)
-	_edge("zone_1", "E", "COL", zone.points.slice(0, cut_zone), zone.width, 70, 4, zone.camber.slice(0, cut_zone))
+	# les trois portes de Grandval coupent la route de la zone et la nationale
+	for gate: Array in [["GN", "zone", "ville_n"], ["GE", "nationale", "ville_e"], ["GS", "nationale", "ville_s"]]:
+		var main_road: PackedVector3Array = r[gate[1]].points
+		_node(gate[0], main_road[_closest(main_road, r[gate[2]].points[0])])
+	_piece("zone_1", "E", "GN", zone, 0, _closest(zone.points, nodes["GN"].at), 70)
+	_piece("zone_1b", "GN", "COL", zone, _closest(zone.points, nodes["GN"].at), cut_zone, 70)
 	_edge("zone_2", "COL", "Z1", zone.points.slice(cut_zone), zone.width, 60, 4, zone.camber.slice(cut_zone))
 	_edge("parc", "Z1", "Z2", PackedVector3Array([Vector3(700, 14.02, -448), Vector3(770, 14.02, -448), Vector3(790, 14.02, -444),
 		Vector3(798, 14.02, -434), Vector3(800, 14.02, -410), Vector3(800, 14.02, -370)]), 8.0, 40, 4)
-	_edge("nat_1", "Z2", "NAT", nat.points.slice(0, cut_nat), nat.width, 88, 4, nat.camber.slice(0, cut_nat))
+	var east := _closest(nat.points, nodes["GE"].at)
+	var south := _closest(nat.points, nodes["GS"].at)
+	_piece("nat_1", "Z2", "GE", nat, 0, east, 88)
+	_piece("nat_1b", "GE", "GS", nat, east, south, 88)
+	_piece("nat_1c", "GS", "NAT", nat, south, cut_nat, 88)
 	_edge("nat_2", "NAT", "O", nat.points.slice(cut_nat), nat.width, 85, 4, nat.camber.slice(cut_nat))
 	_edge("sud", "SE", "NAT", r["sud"].points, r["sud"].width, 70, 1, r["sud"].camber)
 	_edge("col", "NO", "COL", r["col"].points, r["col"].width, 62, 1, r["col"].camber)
+	_city(street)
+
+
+func _piece(id: String, a: String, b: String, road: Dictionary, from: int, to: int, limit: float) -> void:
+	_edge(id, a, b, road.points.slice(from, to), road.width, limit, 4, road.camber.slice(from, to))
+
+
+## Les rues de Grandval : « g<i><j> » est le carrefour de la rue i (ouest-est) et de la rue j (nord-sud).
+func _city(street: Callable) -> void:
+	for i in 5:
+		for j in 5:
+			_node("g%d%d" % [i, j], Vector3(Plan.XS[i], Plan.Y, Plan.ZS[j]))
+	for i in 5:
+		var rank := 3 if i in [0, 2, 4] else 2
+		for j in 4:
+			for pair: Array in [["g%d%d" % [i, j], "g%d%d" % [i, j + 1]], ["g%d%d" % [j, i], "g%d%d" % [j + 1, i]]]:
+				_edge(pair[0] + pair[1], pair[0], pair[1], street.call(nodes[pair[0]].at, nodes[pair[1]].at), 9.0, 48.0 if rank == 3 else 40.0, rank)
+	var r := world.region.roads
+	for gate: Array in [["ville_n", "GN", "g10", 60], ["ville_e", "GE", "g42", 60], ["ville_s", "GS", "g24", 60]]:
+		_edge(gate[0], gate[1], gate[2], r[gate[0]].points, r[gate[0]].width, gate[3], 3, r[gate[0]].camber)
 
 
 ## File de droite d'une route dans un sens, avec la vitesse que permet chaque virage.
@@ -164,8 +195,8 @@ func _lane(edge_id: String, forward: bool) -> Dictionary:
 		total += points[i].distance_to(points[i - 1])
 		walked.append(total)
 	var out := PackedVector3Array()
-	var trim_a: float = 11.0 if nodes[e.a if forward else e.b].edges.size() > 2 else 0.5
-	var trim_b: float = 11.0 if nodes[e.b if forward else e.a].edges.size() > 2 else 0.5
+	var trim_a := _trim(e.a if forward else e.b)
+	var trim_b := _trim(e.b if forward else e.a)
 	for i in points.size():
 		if walked[i] < trim_a or walked[i] > total - trim_b:
 			continue
@@ -173,6 +204,13 @@ func _lane(edge_id: String, forward: bool) -> Dictionary:
 	var lane := {"points": out, "speeds": _speeds(out, float(e.limit))}
 	_lanes[key] = lane
 	return lane
+
+
+## Place que prend un carrefour. En ville, on s'arrête derrière le passage piéton, et les coins aussi se prennent large.
+func _trim(node: String) -> float:
+	if node.begins_with("g"):
+		return 12.5
+	return 11.0 if nodes[node].edges.size() > 2 else 0.5
 
 
 func _speeds(points: PackedVector3Array, limit: float) -> PackedFloat32Array:
@@ -417,7 +455,7 @@ func _extend(c: TrafficCar) -> void:
 		var b := _lane(pick[0], pick[1])
 		var link := _link(c.next_edge + ("+" if c.next_forward else "-"), pick[0] + ("+" if pick[1] else "-"), a, b)
 		if nodes[node].edges.size() > 2:
-			c.marks.append({"at": c.dist[-1], "node": node, "rank": from_edge.rank, "turn": link.turn, "stop": c.next_edge in ["col", "sud"] and node in ["COL", "NAT"], "out": pick[0]})
+			c.marks.append({"at": c.dist[-1], "node": node, "rank": from_edge.rank, "turn": link.turn, "stop": c.next_edge in ["col", "sud"] and node in ["COL", "NAT"], "out": pick[0], "light": _light_of(node, a.points)})
 		for piece in [link, b]:
 			for i in piece.points.size():
 				var p: Vector3 = piece.points[i]
@@ -442,6 +480,14 @@ func _extend(c: TrafficCar) -> void:
 			m.at -= base
 
 
+## Feu à respecter au bout d'une file : [i, j, axe nord-sud], vide s'il n'y en a pas.
+func _light_of(node: String, points: PackedVector3Array) -> Array:
+	if not node.begins_with("g") or not Plan.has_lights(int(node[1]), int(node[2])):
+		return []
+	var way := points[-1] - points[-2]
+	return [int(node[1]), int(node[2]), absf(way.z) > absf(way.x)]
+
+
 func _focus() -> Vector3:
 	return camera.global_position if camera != null else player_car.global_position
 
@@ -450,8 +496,11 @@ func _focus() -> Vector3:
 func _place(c: TrafficCar, near: float) -> bool:
 	var here := _focus()
 	var look := -camera.global_basis.z if camera != null else Vector3.FORWARD
+	var near_by := edges.keys().filter(func(key: String) -> bool: return _reaches(edges[key], here))
+	if near_by.is_empty():
+		return false
 	for attempt in 14:
-		var id: String = edges.keys()[randi() % edges.size()]
+		var id: String = near_by[randi() % near_by.size()]
 		var forward := randf() < 0.5
 		var lane := _lane(id, forward)
 		if lane.points.size() < 12:
@@ -474,6 +523,16 @@ func _place(c: TrafficCar, near: float) -> bool:
 			_start(c, id, forward, i)
 			return true
 	return false
+
+
+## Cette route passe-t-elle assez près pour y faire apparaître quelqu'un ?
+func _reaches(e: Dictionary, here: Vector3) -> bool:
+	if not e.has("box"):
+		var box := AABB(e.points[0], Vector3.ZERO)
+		for p: Vector3 in e.points:
+			box = box.expand(p)
+		e["box"] = box
+	return (e.box as AABB).grow(FAR).has_point(here)
 
 
 func fill() -> void:
@@ -570,7 +629,7 @@ func _must_yield(c: TrafficCar, mark: Dictionary) -> bool:
 	var center := Vector2(node.at.x, node.at.z)
 	var mine := -c.global_basis.z
 	var way := Vector2(mine.x, mine.z)
-	var lower: bool = mark.rank < node.rank
+	var lower: bool = mark.rank < node.rank and mark.light.is_empty()      # au feu, vert veut dire priorité
 	if not lower and mark.turn != -1:
 		return false
 	var impatient := c.wait > 9.0
@@ -628,6 +687,9 @@ func _decide(c: TrafficCar) -> void:
 			c.model.blinker = mark.turn
 		if gap > -1.0 and gap < 12.0 + v * v / (2.0 * brake) * 1.3:
 			var hold := _must_yield(c, mark)
+			if not mark.light.is_empty():
+				var state := Plan.light(mark.light[0], mark.light[1], mark.light[2], world.city.clock)
+				hold = hold or state == 2 or (state == 1 and gap > v * v / 6.0)
 			if mark.stop and c.stopped_at < mark.at - 0.1:
 				if v < 0.4 and gap < 3.0:
 					c.stopped_at = mark.at

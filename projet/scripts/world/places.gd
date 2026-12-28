@@ -3,6 +3,8 @@ extends Node3D
 ## Les lieux de la région : zone d'activité, station-service, belvédère, carrière, hameau,
 ## panneaux routiers, affiches et bottes de paille.
 
+const CityPlan := preload("res://scripts/world/city_plan.gd")
+
 var world: World
 var region: Region
 var lamps: Array = []                   # têtes de lampadaires [position, portée]
@@ -580,7 +582,7 @@ func _bales() -> void:
 			tries += 1
 			var x := _rng.randf_range(-820, 900)
 			var z := _rng.randf_range(-420, 640)
-			if region.inside_village(x, z):
+			if region.inside_village(x, z) or CityPlan.inside(x, z):
 				continue
 			var i := int((x - region.origin.x) / 2.0)
 			var j := int((z - region.origin.y) / 2.0)

@@ -130,15 +130,15 @@ func prepare(event_id: String, difficulty: int, count := 4) -> Array:
 			goal = top - 3 - start_line
 			used = ["col"]
 		"endurance":
-			path = traffic.circuit([["nat_1", false], ["parc", false], ["zone_2", false], ["zone_1", false], ["rue_e", false], ["rue_o", false], ["nat_2", false]])
+			path = traffic.circuit([["nat_1c", false], ["nat_1b", false], ["nat_1", false], ["parc", false], ["zone_2", false], ["zone_1b", false], ["zone_1", false], ["rue_e", false], ["rue_o", false], ["nat_2", false]])
 			road = 7.4
 			start_line = _closest(path, Vector3(236, 0.5, 401))
-			used = ["nat_1", "parc", "zone_2", "zone_1", "rue_e", "rue_o", "nat_2"]
+			used = ["nat_1", "nat_1b", "nat_1c", "parc", "zone_2", "zone_1", "zone_1b", "rue_e", "rue_o", "nat_2"]
 		"survie":
-			path = traffic.circuit([["zone_1", true], ["col", false], ["tour_3", false], ["tour_2", false]])
+			path = traffic.circuit([["zone_1", true], ["zone_1b", true], ["col", false], ["tour_3", false], ["tour_2", false]])
 			road = 6.6
 			start_line = _closest(path, traffic.edges["zone_1"].points[18])
-			used = ["zone_1", "col", "tour_3", "tour_2"]
+			used = ["zone_1", "zone_1b", "col", "tour_3", "tour_2"]
 			# une borne par élimination
 			var stops := maxi(count - 1, 1)
 			for k in stops:

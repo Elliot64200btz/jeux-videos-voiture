@@ -267,13 +267,19 @@ func _prepare(node_name: String, node: MeshInstance3D) -> void:
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-## Remplace le modèle lointain par deux silhouettes légères, roues comprises.
-func _silhouettes() -> void:
+## Silhouettes de toutes les voitures : « id », « id_fond » (très loin) et « id_ombre ».
+static func silhouettes() -> Dictionary:
 	if _far.is_empty():
 		var root: Node = (load("res://assets/cars/loin/loin.glb") as PackedScene).instantiate()
 		for m: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 			_far[String(m.name)] = m.mesh
 		root.free()
+	return _far
+
+
+## Remplace le modèle lointain par deux silhouettes légères, roues comprises.
+func _silhouettes() -> void:
+	silhouettes()
 	var far: MeshInstance3D = nodes["far"]
 	far.mesh = _far[car_id]
 	var deep := MeshInstance3D.new()

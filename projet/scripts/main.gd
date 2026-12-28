@@ -399,6 +399,10 @@ func _start_game(after := Callable()) -> void:
 	avatar.setup(State.character)
 
 	_spawn_people()
+	world.city.life.village = walkers.duplicate()
+	world.city.life.camera = camera.cam
+	walkers.append_array(world.city.life.populate(self))
+	world.city.shared = func() -> float: return online.clock * 0.001 if online.active() else -1.0
 	_spawn_traffic()
 	_spawn_junk()
 	for w in walkers:

@@ -81,13 +81,21 @@ ROADS = {
         (-429, -896, 120.7), (-440, -897, 120.9), (-452, -898, 121.0), (-468, -900, 121.0)]},
     "hameau": {"label": "Les Granges", "width": 4.6, "surface": "road", "line": 0, "points": [
         (-634, 0, 14.5), (-636, 12, 14.5), (-639, 26, 14.45), (-640, 48, 14.4)]},
+    # accès de Grandval ; chacun finit au bord du boulevard qui fait le tour de la ville (scripts/world/city_plan.gd)
+    "ville_n": {"label": "Route de Grandval", "width": 7.6, "surface": "road", "line": 1, "points": [
+        (365, -90, 8), (384, -72, 7.6), (404, -46, 6.8), (420, -14, 5.6), (428, 18, 4.5), (430, 40, 4.05), (430, 55, 4.0)]},
+    "ville_e": {"label": "Avenue de l'Est", "width": 8.4, "surface": "road", "line": 1, "points": [
+        (866.5, 202, 5.1), (840, 202, 4.9), (800, 202, 4.5), (760, 202, 4.1), (712, 202, 4.0)]},
+    "ville_s": {"label": "Avenue du Sud", "width": 8.4, "surface": "road", "line": 1, "points": [
+        (525, 400.4, 0.95), (525, 385, 1.5), (525, 365, 2.9), (525, 350, 3.8), (525, 341, 4.0)]},
 }
 # ordre de priorité aux carrefours : la première route passe au-dessus et garde son marquage
-PRIORITY = ["nationale", "zone", "col", "sud", "piste", "carriere", "belvedere", "hameau"]
+PRIORITY = ["nationale", "zone", "col", "sud", "piste", "carriere", "belvedere", "hameau", "ville_n", "ville_e", "ville_s"]
 # Aires planes : centre, demi-tailles (ou rayon), altitude
 PADS = [("zone", 760.0, -440.0, 128.0, 108.0, 14.0), ("station", 320.0, 432.0, 46.0, 24.0, 0.55), ("belvedere", -474.0, -900.0, 27.0, 27.0, 121.0),
-        ("carriere", -300.0, 262.0, 62.0, 62.0, 1.6), ("hameau", -640.0, 60.0, 40.0, 34.0, 14.4), ("casse", 158.0, 272.0, 90.0, 72.0, 0.30)]
-TARDIVES = {"casse"}            # ajoutées après coup : elles aplanissent leur terrain sans déplacer les collines d'à côté
+        ("carriere", -300.0, 262.0, 62.0, 62.0, 1.6), ("hameau", -640.0, 60.0, 40.0, 34.0, 14.4), ("casse", 158.0, 272.0, 90.0, 72.0, 0.30),
+        ("ville", 527.5, 198.0, 199.5, 158.0, 4.0)]
+TARDIVES = {"casse", "ville", "ville_n", "ville_e", "ville_s"}      # aires et routes ajoutées après coup : elles aplanissent leur terrain sans déplacer les collines d'à côté
 # Points de relief hors des routes
 RELIEF = [(-480, -780, 128), (-520, -960, 168), (-640, -880, 165), (-700, -700, 135), (-760, -520, 105), (-560, -1130, 185), (-300, -1140, 165), (-100, -1130, 140),
           (150, -1100, 118), (400, -1080, 100), (700, -1100, 95), (1000, -1180, 120), (1000, -800, 75), (980, -500, 45), (1000, -200, 40), (1010, 100, 34), (1000, 400, 34),
@@ -210,8 +218,9 @@ def main():
 
     # --- relief naturel ------------------------------------------------------------
     pts = list(RELIEF)
-    for r in ROADS.values():
-        pts += [p for p in r["points"][::2]]
+    for name, r in ROADS.items():
+        if name not in TARDIVES:
+            pts += [p for p in r["points"][::2]]
     for name, x, z, hx, hz, h in PADS:
         if name in TARDIVES:
             continue
