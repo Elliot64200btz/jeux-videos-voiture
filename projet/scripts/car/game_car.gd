@@ -73,6 +73,7 @@ var _stability_timer := 0.0
 var _heat_factor := 1.0
 var _spots: Array = []
 var _tire_smoke: Array = []
+var stubborn := 0                          # essais ratés avant que le moteur parte
 var _steam: CPUParticles3D
 var _contact := Vector3.ZERO
 var _contact_box := Vector3.ZERO         # demi-étendue de la zone touchée
@@ -743,6 +744,11 @@ func start_engine() -> String:
 	if use_fuel and fuel <= 0.0:
 		return "Panne sèche ! Il faut de l'essence."
 	if _starting > 0.0:
+		return ""
+	if stubborn > 0:                          # longtemps arrêtée : elle tousse avant de repartir
+		stubborn -= 1
+		audio.starter(true)
+		Son.play_at("toux_%d" % (stubborn % 2), global_position + Vector3.UP * 0.6, 2.0)
 		return ""
 	audio.starter(cond("battery") < 0.35)
 	_starting = 0.42

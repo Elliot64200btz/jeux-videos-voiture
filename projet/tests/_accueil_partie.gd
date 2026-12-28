@@ -39,7 +39,4 @@ func _ready() -> void:
 	await shot("1_ma_voiture")
 	main.camera._orbit += 0.9
 	await shot("2_plus_tard")
-	main._menu._select_car("coupe")
-	main.camera._orbit -= 0.9
-	await shot("3_epave")
 	OS.kill(OS.get_process_id())

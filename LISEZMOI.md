@@ -11,7 +11,7 @@ Ta partie précédente est reprise automatiquement. Pour partir d'une vraie ruin
 
 ## Pour bien commencer
 
-1. Choisis ton épave et crée ton personnage, puis « Nouvelle partie ».
+1. Clique sur « Nouvelle partie » et crée ton personnage : le taxi t'emmène à la casse, où tu choisis ton épave.
 2. Marcel t'explique les bases. **F** pour monter et descendre.
 3. À pied, à côté de ta voiture, **E** pour ouvrir l'atelier : clique sur une pièce, puis garde **E** (ou le clic) appuyé sur chaque vis.
 4. La casse de Gérard vend des pièces d'occasion, Josiane des pièces neuves à la boutique, et la zone industrielle des voitures d'occasion.
@@ -111,6 +111,8 @@ sur « Installer » à droite de l'accueil, puis relancer le jeu.
 Pour savoir s'il y a du nouveau, le jeu lit un petit fichier sur GitHub quand tu es à l'accueil. Il n'envoie rien sur toi ni sur ta
 partie. Sans Internet, il marche pareil.
 
+- **0.7.0** : une vraie arrivée. Un taxi te dépose à la casse, tu choisis ton épave, tu la fais démarrer et tu la ramènes chez toi :
+  chaque joueur a maintenant sa maison et son garage. Pour jouer entre amis, tout le monde doit avoir la 0.7.0.
 - **0.6.0** : construis ton moteur pièce par pièce chez Marcel, règle-le, essaie-le au banc de puissance, puis monte-le dans ta voiture.
 - **0.5.4** : le jeu installe ses mises à jour tout seul, et l'accueil rappelle ce qui est nouveau.
 - **0.5.3** : le garage de Marcel ressemble enfin à un vrai garage : étagères de pièces, pneus, compresseur, fûts, outils au mur,

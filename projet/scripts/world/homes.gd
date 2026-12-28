@@ -30,6 +30,7 @@ var _inside: Node3D
 var _name: Label3D
 var _lamp: OmniLight3D
 var _tiles: Material
+var _neighbours: Array = []
 
 
 # --- Où est quoi ? ----------------------------------------------------------------------------------------------
@@ -250,8 +251,33 @@ func _furnish(i: int) -> void:
 	var bench := JobProps.solid(_inside, Vector3(0.55, 0.47, -half.y + 0.24), Vector3(2.5, 0.94, 0.48))
 	bench.name = "Etabli"
 	var p := plot(i)
-	var deep := absf((p.origin.z - ROAD_Z)) - ROAD * 0.5 + 0.25
-	_name = JobProps.text(_inside, "Chez moi", basis_.affine_inverse() * (p * Vector3(HOUSE.x + 1.25, 1.05, deep - 0.14)), PI, 0.055, Color(0.96, 0.95, 0.90), 12.0, "large")
+	_name = JobProps.text(_inside, "Chez moi", basis_.affine_inverse() * (p * _box_front(p)), 0.0, 0.055, Color(0.96, 0.95, 0.90), 12.0, "large")
+
+
+## Une voiture sous la porte ? Elle ne doit pas se refermer dessus.
+static func under_gate(i: int, p: Vector3, half: float) -> bool:
+	var at := plot(i).affine_inverse() * p
+	return absf(at.x - GARAGE.x) < 2.2 and absf(at.z + 0.75) < half + 0.35
+
+
+## Les noms des amis sur leur boîte aux lettres : maison -> nom.
+func name_neighbours(names: Dictionary) -> void:
+	for l: Node in _neighbours:
+		l.queue_free()
+	_neighbours.clear()
+	for i: int in names:
+		if i != mine:
+			var p := plot(i)
+			_neighbours.append(JobProps.text(self, str(names[i]).left(14), p * _box_front(p), p.basis.get_euler().y, 0.055, Color(0.96, 0.95, 0.90), 12.0, "large"))
+
+
+static func _box_front(p: Transform3D) -> Vector3:
+	return Vector3(HOUSE.x + 1.25, 1.05, absf(p.origin.z - ROAD_Z) - ROAD * 0.5 + 0.25 - 0.14)
+
+
+## Portes à garder ouvertes, toutes à la fois.
+func hold(wanted: Dictionary) -> void:
+	_wanted = wanted
 
 
 ## Garde ma porte ouverte (le joueur est tout près) ou la laisse redescendre.

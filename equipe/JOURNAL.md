@@ -3,6 +3,16 @@
 La plus récente en haut. Une entrée par passage : la date, le domaine, ce que le joueur verra, les chiffres de fluidité, ce qui n'est pas vérifié,
 et ce que le passage suivant doit savoir.
 
+## 28 décembre 2026 : 0.7.0, le début de l'histoire (demande du joueur, hors passage)
+- Domaine : `cinema` et `decor`.
+- Pour le joueur : après la création du personnage, un film (40 s, on peut le passer) : le taxi, le village, la casse. Il choisit une épave parmi
+  cinq, avec 800 €, la répare un peu (batterie, bougies, essence), la fait démarrer et la ramène dans son garage. Chaque joueur a une maison dans
+  l'impasse des Tilleuls : dormir, se changer, prendre une autre voiture. Entre amis, chacun la sienne, avec son nom sur la boîte aux lettres.
+- Les anciennes parties reçoivent une maison et gardent tout le reste.
+- À savoir : `ONLINE` passe à 0.7.0 (la carte a changé). Histoire : `scripts/story/`, étapes dans `State.story`. `_on_new_game` lance une partie
+  sans histoire (essais). Maisons : `scripts/world/homes.gd`. Suite prévue : 0.8 smartphone et petits boulots, 0.9 grande ville, 1.0 voitures à
+  trouver ou à acheter. L'équipe du vendredi ne commence pas ces chantiers : ils sont faits à part.
+
 ## 28 décembre 2026 : 0.6.0, construire son moteur (demande du joueur, hors passage)
 - Domaine : `mecanique`.
 - Pour le joueur : un établi chez Marcel. 32 vrais moteurs à monter pièce par pièce, régler, essayer au banc, puis poser dans sa voiture. Chacun a

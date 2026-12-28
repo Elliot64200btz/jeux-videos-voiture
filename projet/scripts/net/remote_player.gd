@@ -11,6 +11,7 @@ const DOINGS := {"bricole": "bricole sa voiture", "menu": "regarde un menu", "ca
 	"boulot_garage": "aide Marcel au garage", "boulot_tri": "trie les métaux", "boulot_livraison": "livre dans le village"}
 
 var id := 0
+var home := -1                           # sa maison dans l'impasse, ou -1
 var title := "Joueur"
 var color := Color.WHITE
 var car: GameCar

@@ -118,6 +118,8 @@ func _ready() -> void:
 	main = load("res://main.tscn").instantiate()
 	add_child(main)
 	main._on_new_game("citadine" if role == "hote" else "coupe", {"gender": 0 if role == "hote" else 1, "skin": 2, "hair": 3, "hair_style": 1, "top": 1, "bottom": 2})
+	State.home = 2                           # tous les deux habitent la même maison chacun chez soi
+	main._settle_home()
 	main.traffic.set_open(false)
 	await wait(0.5)
 	print("jeu prêt en %.1f s" % ((Time.get_ticks_msec() - t0) * 0.001))
@@ -158,6 +160,8 @@ func play() -> void:
 	var mine: GameCar = main.car
 	var theirs: GameCar = other.car
 	check("son nom", other.title == ("Nina" if role == "hote" else "Lucas"), other.title)
+	check("la même maison : le premier arrivé la garde, l'autre a la voisine", main.home() == (2 if role == "hote" else 0) and other.home == (0 if role == "hote" else 2), "%d et %d" % [main.home(), other.home])
+	check("son nom est sur sa boîte aux lettres", main.world.homes._neighbours.size() == 1 and main.world.homes._neighbours[0].text == other.title)
 	check("sa voiture", theirs.car_id == ("coupe" if role == "hote" else "citadine"), theirs.car_id)
 	var model := State.wreck_slots(theirs.car_id)
 	var gone := model.keys().filter(func(s: String) -> bool: return model[s] == null)
@@ -279,6 +283,7 @@ func play() -> void:
 		main.online.quit()
 		await wait(0.5)
 		check("je continue seul", not main.together() and main.online.players.is_empty() and main.cars.size() == 1)
+		check("je suis toujours chez moi", main.home() == 2 and main.world.homes._neighbours.is_empty())
 	else:
 		mine.look["paint"] = Color(0.1, 0.8, 0.3)
 		mine.slots["trunk"] = null
@@ -319,3 +324,4 @@ func play() -> void:
 		check("même temps que lui", main.world.weather.kind == "pluie", main.world.weather.kind)
 		say("heure")
 		check("il est parti, je continue seul", await until(func() -> bool: return not main.together() and main.online.players.is_empty(), 6.0), main.online.trouble)
+		check("je retrouve ma maison", main.home() == 2 and main.world.homes._neighbours.is_empty())

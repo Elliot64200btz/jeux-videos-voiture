@@ -29,7 +29,7 @@ func _ready() -> void:
 	var car: GameCar = main.car
 	check("fermé dans la journée", not meet.hour_open() and meet._stage == null)
 	main._open_garage()
-	main._rest_menu(main.modal)
+	main._rest_menu(main.modal, "", main._garage_home.bind(main.modal))
 	main._rest(main.modal, 18.1)
 	await wait(0.3)
 	check("ouvert à 18 h", meet.hour_open(), "%.1f h" % main.world.weather.hour)

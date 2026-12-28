@@ -26,6 +26,8 @@ var tips_seen: Array = []
 var plate := ""
 var character := {"gender": 0, "skin": 1, "eyes": 0, "hair": 1, "hair_style": 0, "outfit": 0, "top": 0, "bottom": 0}
 var car_transform: Array = []
+var home := -1                           # ma maison dans l'impasse des Tilleuls, de 0 à 7
+var story := {}                          # début de l'histoire : {"step"} (voir Story) ; vide quand il n'y en a pas
 var second := Color(0.85, 0.85, 0.83)
 var stripes := 0
 var stickers: Array = []                 # autocollants (voir livery.gd)
@@ -73,6 +75,10 @@ const WRECKS := {
 		"caps": [1, 2], "broken": [4], "star": [0.12, 0.42, 0.34], "rust": 0.88, "dirt": 0.9, "age": 1.0},
 	"coupe": {"gone": ["headlight_r", "bumper_f", "fender_r"], "odd": {"door_l": ["1b1d20", 0.4]}, "low": {"bumper_r": 0.14, "hood": 0.22, "taillight_l": 0.14},
 		"caps": [2], "broken": [2], "star": [0.34, 0.24, 0.30], "rust": 0.95, "dirt": 0.85, "age": 0.95},
+	"fourgon": {"gone": ["headlight_r", "bumper_f"], "odd": {"door_l": ["31557a", 0.4]}, "low": {"bumper_r": 0.14, "hood": 0.24, "taillight_l": 0.16},
+		"caps": [0, 1], "broken": [], "star": [0.22, 0.34, 0.34], "rust": 0.90, "dirt": 0.9, "age": 1.0},
+	"moineau": {"gone": ["headlight_r", "bumper_r"], "odd": {"hood": ["6f7376", 0.4]}, "low": {"bumper_f": 0.14, "taillight_r": 0.14, "door_r": 0.26},
+		"caps": [1, 3], "broken": [3], "star": [0.10, 0.36, 0.32], "rust": 0.92, "dirt": 0.85, "age": 0.95},
 }
 
 
@@ -191,8 +197,20 @@ func new_game(id: String, person: Dictionary) -> void:
 	races = 0
 	tips_seen = []
 	car_transform = []
+	home = randi() % 8
+	story = {}
 	save_game()
 	changed.emit()
+
+
+## L'épave choisie à la casse devient ma voiture ; le reste de la partie ne bouge pas.
+func take_wreck(id: String) -> void:
+	car_id = id
+	slots = wreck_slots(id)
+	set_look(wreck_look(id))
+	impacts = wreck_impacts(id)
+	plate = CarModel.random_plate()
+	odometer = 187000.0 + randf() * 60000.0
 
 
 ## Range la voiture courante sous forme de données simples, et inversement.
@@ -303,7 +321,8 @@ func save_game() -> void:
 	var data := {"version": 2, "car": pack_car(), "garage": garage, "money": money, "inventory": inventory,
 		"tools": tools, "wins": wins, "races": races, "tips_seen": tips_seen, "character": character,
 		"car_transform": car_transform, "records": records, "clock": clock, "points": points,
-		"market": market, "market_stamp": market_stamp, "barn": barn, "jobs": jobs, "motor": motor}
+		"market": market, "market_stamp": market_stamp, "barn": barn, "jobs": jobs, "motor": motor,
+		"home": home, "story": story}
 	Plateforme.service.write(save_path, JSON.stringify(data, "\t"))
 
 
@@ -336,6 +355,10 @@ func load_game() -> bool:
 	barn = int(d.get("barn", 0))
 	jobs = d["jobs"] if d.get("jobs") is Dictionary else {}
 	motor = d["motor"] if d.get("motor") is Dictionary else {}
+	home = int(d.get("home", -1))
+	if home < 0 or home > 7:                  # partie d'avant les maisons : on en reçoit une
+		home = randi() % 8
+	story = d["story"] if d.get("story") is Dictionary else {}
 	var person: Dictionary = d.get("character", {})
 	for key in person:
 		if key == "shapes":

@@ -578,7 +578,7 @@ func _shops() -> void:
 	await visit("casse de Gérard", main._open_junk_dealer)
 	main._open_garage()
 	await wait(0.2)
-	for page: Callable in [main._garage_shop, main._garage_tools, main._rest_menu]:
+	for page: Callable in [main._garage_shop, main._garage_tools, main._rest_menu.bind("", main.modal.close)]:
 		page.call(main.modal)
 		await walk("garage, « %s »" % page.get_method(), main.modal)
 	main._sell_menu(main.modal, 0.5, main._garage_home.bind(main.modal))

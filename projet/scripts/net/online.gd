@@ -26,6 +26,7 @@ var trouble := ""                        # ce qui n'a pas marché
 var pseudo := ""
 var badge := ""                          # numéro tiré au hasard à la première partie, pour qu'un joueur écarté ne revienne pas
 
+var home := -1                           # ma maison pendant la partie (voir _share_homes), ou -1
 var _tick := 0
 var _sent_act := 0
 var _marks := {}
@@ -100,7 +101,47 @@ static func color_of(id: int) -> Color:
 
 
 func _card() -> Dictionary:
-	return {"nom": NetTidy.player_name(pseudo), "carte": badge}
+	return {"nom": NetTidy.player_name(pseudo), "carte": badge, "maison": State.home}
+
+
+# --- Maisons --------------------------------------------------------------------------------------------
+
+## Chacun la sienne. Tout le monde a les mêmes fiches et fait le même calcul : dans l'ordre d'arrivée, chacun garde sa maison ;
+## si elle est déjà prise, il reçoit la première libre, le temps de la partie.
+func _share_homes() -> void:
+	home = -1
+	if link.online():
+		var ids: Array = link.cards.keys()
+		ids.sort()
+		var wishes: Array = ids.map(func(id: int) -> int: return home_of(link.cards[id]))
+		var given := {}
+		for k in ids.size():
+			var h: int = wishes[k]
+			if h < 0:
+				continue
+			if h in given.values():
+				var free: Array = range(8).filter(func(i: int) -> bool: return not i in given.values())
+				var calm: Array = free.filter(func(i: int) -> bool: return not i in wishes)
+				h = calm[0] if not calm.is_empty() else free[0]
+			given[ids[k]] = h
+		home = given.get(link.me, -1)
+		for id: int in players:
+			players[id].home = given.get(id, -1)
+	game._settle_home()
+
+
+static func home_of(card: Dictionary) -> int:
+	var h: Variant = card.get("maison", -1)
+	return clampi(int(h), -1, 7) if h is int or h is float else -1
+
+
+## Maisons des amis : numéro -> nom.
+func neighbours() -> Dictionary:
+	var out := {}
+	for p: RemotePlayer in players.values():
+		if p.home >= 0:
+			out[p.home] = p.title
+	return out
 
 
 # --- Ouvrir, rejoindre, quitter ----------------------------------------------------------------------
@@ -167,6 +208,8 @@ func _reset() -> void:
 	scout.stop()
 	for id in players.keys():
 		_remove(id)
+	if home >= 0:
+		_share_homes()
 	state = "seul"
 	status = ""
 	trouble = ""
@@ -273,6 +316,7 @@ func _on_player_in(id: int) -> void:
 		game.hud.toast("%s a rejoint la partie." % p.title)
 	game._tip_once("amis", "Tu n'es plus seul ! %s pour écrire à tes amis, %s pour voir qui est là, en rejoindre un ou lancer une épreuve ensemble." % [Controls.label("chat"), Controls.label("players")])
 	joined.emit(p)
+	_share_homes()
 	changed.emit()
 
 
@@ -285,6 +329,7 @@ func _on_player_out(id: int, reason: String) -> void:
 	share.left(id)
 	contest.gone(id)
 	_remove(id)
+	_share_homes.call_deferred()
 	changed.emit()
 
 
@@ -566,6 +611,7 @@ func _on_message(from: int, kind: String, data: Variant) -> void:
 	match kind:
 		"fiche":
 			p.rename(link.cards.get(from, {}))
+			_share_homes()
 			changed.emit()
 		"perso":
 			if data is Dictionary:

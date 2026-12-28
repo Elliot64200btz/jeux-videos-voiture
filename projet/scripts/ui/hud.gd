@@ -13,6 +13,7 @@ var _prompt_panel: PanelContainer
 var _prompt: Label
 var _tip_panel: PanelContainer
 var _tip: Label
+var _tip_who: Label
 var _tip_time := 0.0
 var _tip_queue: Array = []
 var tip_covers := false                   # téléphone : le conseil s'affiche à la place de l'argent, les annonces passent dessous
@@ -59,7 +60,8 @@ func _ready() -> void:
 	_anchor(_tip_panel, root, Control.PRESET_CENTER_TOP, Vector2(-265, 14), Vector2(560, 0))
 	var tip_box := VBoxContainer.new()
 	_tip_panel.add_child(tip_box)
-	tip_box.add_child(UIKit.label("MARCEL", 14, UIKit.ORANGE))
+	_tip_who = UIKit.label("MARCEL", 14, UIKit.ORANGE)
+	tip_box.add_child(_tip_who)
 	_tip = UIKit.wrapped("", 18, UIKit.TEXT)
 	_tip.custom_minimum_size.x = 526
 	tip_box.add_child(_tip)
@@ -188,8 +190,8 @@ func set_dash(car: GameCar, warnings := "") -> void:
 	_warn.text = warnings
 
 
-func tip(text: String) -> void:
-	_tip_queue.append(text)
+func tip(text: String, who := "Marcel") -> void:
+	_tip_queue.append([text, who])
 
 
 func toast(text: String) -> void:
@@ -212,7 +214,9 @@ func _process(delta: float) -> void:
 		if _tip_time <= 0.0:
 			_tip_panel.visible = false
 	elif not _tip_queue.is_empty():
-		_tip.text = _tip_queue.pop_front()
+		var next: Array = _tip_queue.pop_front()
+		_tip.text = next[0]
+		_tip_who.text = (next[1] as String).to_upper()
 		_tip_panel.visible = true
 		_tip_time = 4.0 + _tip.text.length() * 0.05
 	var covered := tip_covers and _tip_panel.visible

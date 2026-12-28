@@ -3,6 +3,8 @@ extends Node3D
 
 const MotorStand := preload("res://scripts/motor/motor_stand.gd")
 const MotorBench := preload("res://scripts/ui/motor_bench.gd")
+const Story := preload("res://scripts/story/story.gd")
+const Homes := preload("res://scripts/world/homes.gd")
 const CAR_START := Vector3(-75, 0.1, 58)
 const SETTINGS_PATH := "user://settings.cfg"
 const PASSERBY_LINES := [
@@ -44,6 +46,7 @@ var _at_wheel := false                 # vue du conducteur
 var _seat_of: GameCar
 var walkers: Array = []
 var marcel: NPC
+var story: Node                          # le début de l'histoire ; null une fois terminé
 var stand: MotorStand                    # le banc moteur, dans le garage
 var gerard: NPC
 var junk: Array = []
@@ -156,6 +159,11 @@ func _exit_tree() -> void:
 		_donor_root = null
 
 
+## Ma maison : celle de ma partie, ou la voisine si un ami y habite déjà.
+func home() -> int:
+	return online.home if online != null and online.home >= 0 else State.home
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and playing:
 		jobs.stop("quitte")
@@ -174,7 +182,7 @@ func _step_back(away: bool) -> void:
 	if together():                           # entre amis, le monde continue : ma voiture finit sa course en roue libre
 		Engine.max_fps = 30 if away else _fps
 		return
-	if away and playing and modal == null and not _editing and not get_tree().paused:
+	if away and playing and modal == null and not (story != null and story.filming) and not _editing and not get_tree().paused:
 		_open_pause()
 	Engine.max_fps = 10 if away else _fps
 
@@ -195,7 +203,7 @@ func _open_menu() -> void:
 	_menu.updater = _updater
 	_menu.mine = State.has_save() and State.load_game()
 	_menu.selection_changed.connect(_show_preview)
-	_menu.new_game.connect(_on_new_game)
+	_menu.new_game.connect(_begin_story)
 	_menu.resume_game.connect(_on_resume)
 	_menu.with_friends.connect(_on_with_friends)
 	_menu.quit_game.connect(func(): get_tree().quit())
@@ -266,6 +274,18 @@ func _edit_person() -> void:
 	_modal_layer.add_child(editor)
 
 
+## Nouvelle partie : je crée mon personnage, puis le taxi me dépose à la casse.
+func _begin_story(look: Dictionary, after := Callable()) -> void:
+	_preview_person.set_process(false)
+	_preview_person.body.rotation.y = 0.0
+	var editor := CharacterEditor.new(look, _preview_person.body, camera)
+	editor.done.connect(func(edited: Dictionary) -> void:
+		Story.begin(edited)
+		_start_game(after))
+	_modal_layer.add_child(editor)
+
+
+## Commence tout de suite, au volant d'une épave déjà en marche, sans histoire (essais).
 func _on_new_game(id: String, look: Dictionary) -> void:
 	State.new_game(id, look)
 	_start_game()
@@ -277,13 +297,12 @@ func _on_resume() -> void:
 
 
 ## « Jouer avec des amis » depuis l'accueil : ma partie s'ouvre (ou commence), puis l'écran des amis.
-func _on_with_friends(id: String, look: Dictionary) -> void:
-	if _menu.mine:
-		_on_resume()
-	else:
-		_on_new_game(id, look)
-	if playing:
-		_open_online()
+func _on_with_friends(look: Dictionary) -> void:
+	if not _menu.mine:
+		_begin_story(look, _open_online)
+		return
+	if State.load_game():
+		_start_game(_open_online)
 
 
 # --- Mise en place de la partie ------------------------------------------------------------
@@ -343,7 +362,8 @@ func _add_driver(target: GameCar, look: Dictionary) -> Humanoid:
 	return h
 
 
-func _start_game() -> void:
+## « after » est appelé quand le joueur a la main (après le film de l'arrivée s'il y en a un).
+func _start_game(after := Callable()) -> void:
 	_menu.queue_free()
 	_menu = null
 	if _preview != null:
@@ -423,8 +443,18 @@ func _start_game() -> void:
 	driving = true
 	_set_driving(false)
 	_capture_mouse()
-	_welcome()
+	_settle_home()
+	if Story.pending():
+		story = Story.new()
+		add_child(story)
+		story.setup(self)
+	else:
+		_welcome()
 	_update_objective()
+	if story != null:
+		story.open(after)
+	elif after.is_valid():
+		after.call()
 
 
 ## Met la voiture courante du joueur sur la carte, à la place de la précédente.
@@ -656,6 +686,7 @@ func _process(delta: float) -> void:
 	events.update_hud()
 	_update_minimap()
 	_context_tips()
+	_mind_gates()
 	_update_lights()
 	_update_sound(delta)
 	if entry != null:
@@ -730,6 +761,10 @@ func _find_interaction() -> Array:
 	var none := ["", Callable()]
 	if modal != null or events.active():
 		return none
+	if story != null:
+		var next: Array = story.offer(_player_position(), driving)
+		if not next.is_empty():
+			return next
 	var key := "[%s] " % Controls.label("interact")
 	if driving:
 		if car.blaze.alight:
@@ -769,6 +804,8 @@ func _find_interaction() -> Array:
 		var part: Dictionary = best["part"]
 		return [key + "Acheter : %s (%s) — %d €" % [Data.part_label(part), Data.condition_word(part["cond"]), JobBook.price("gerard", best["price"])],
 			_buy_junk.bind(best)]
+	if home() >= 0 and pos.distance_to(Homes.doorstep(home())) < 1.8:
+		return [key + "Rentrer chez toi", _open_home]
 	if pos.distance_to(marcel.global_position) < 2.6:
 		return [key + "Parler à Marcel", _open_garage]
 	if pos.distance_to(stand.global_position) < 2.5:
@@ -842,6 +879,8 @@ func _capture_mouse() -> void:
 func _toggle_vehicle() -> void:
 	if _boarding:
 		_hurry()
+	elif story != null and not driving and story.refusal() != "":
+		hud.toast(story.refusal())
 	elif events.active():
 		hud.toast("Pas pendant l'épreuve !")
 	elif driving:
@@ -1284,7 +1323,7 @@ func _garage_home(m: Modal) -> void:
 	m.clear()
 	m.set_subtitle("Marcel : « Qu'est-ce qu'on lui fait, à ta titine ? »      Argent : %d €" % State.money)
 	if not State.garage.is_empty():
-		m.add_button("Changer de voiture (%d au garage)" % State.garage.size(), _garage_cars.bind(m))
+		m.add_button("Changer de voiture (%d au garage)" % State.garage.size(), _garage_cars.bind(m, _garage_home.bind(m), Transform3D(Basis(Vector3.UP, PI), Vector3(-80, 0.12, 40))))
 	if inside:
 		m.add_button("Atelier : pièces, peinture, jantes, carrosserie, entretien", _open_workshop)
 	else:
@@ -1296,17 +1335,17 @@ func _garage_home(m: Modal) -> void:
 	if online.guest():
 		m.add_text("Vous partagez la même heure : seul %s, qui a ouvert la partie, peut la faire passer." % online.name_of(NetLink.HOST))
 	else:
-		m.add_button("Faire une pause et laisser passer les heures", _rest_menu.bind(m))
+		m.add_button("Faire une pause et laisser passer les heures", _rest_menu.bind(m, "Marcel : « Le canapé est au fond. Fais comme chez toi. »", _garage_home.bind(m)))
 	m.add_button("Petits boulots : gagner de l'argent à pied", jobs.boss_page.bind(m, "marcel", _garage_home.bind(m)))
 	if not driving:
 		m.add_button("Te changer devant le miroir", _edit_person)
 
 
-## Le canapé de Marcel : on choisit l'heure du réveil.
-func _rest_menu(m: Modal) -> void:
+## Le canapé de Marcel ou mon lit : on choisit l'heure du réveil.
+func _rest_menu(m: Modal, words: String, back: Callable) -> void:
 	m.clear()
-	m.set_subtitle("Il est %d h %02d. Marcel : « Le canapé est au fond. Fais comme chez toi. »" % [int(world.weather.hour), int(fmod(world.weather.hour, 1.0) * 60.0)])
-	m.add_button("← Retour", _garage_home.bind(m))
+	m.set_subtitle("Il est %d h %02d. %s" % [int(world.weather.hour), int(fmod(world.weather.hour, 1.0) * 60.0), words])
+	m.add_button("← Retour", back)
 	for choice in [[8.0, "8 h : au matin"], [14.0, "14 h : en plein après-midi"], [18.1, "18 h : pour le rassemblement du Relais 107"], [22.0, "22 h : rouler de nuit"]]:
 		m.add_button(choice[1], _rest.bind(m, choice[0]))
 
@@ -1327,24 +1366,63 @@ func _garage_shop(m: Modal) -> void:
 		m.add_button(g, shops.parts_menu.bind(m, g, ["std"], _garage_shop.bind(m)))
 
 
-## Les autres voitures du joueur, rangées chez Marcel.
-func _garage_cars(m: Modal) -> void:
+# --- Chez moi --------------------------------------------------------------------------------
+
+## Mon nom sur la boîte aux lettres, et celui des amis sur la leur.
+func _settle_home() -> void:
+	world.homes.settle(home(), _name)
+	world.homes.name_neighbours(online.neighbours())
+
+
+## Les portes de garage se lèvent quand leur propriétaire arrive, et jamais ne se referment sur une voiture.
+func _mind_gates() -> void:
+	var wanted := {}
+	var mine := home()
+	if mine >= 0:
+		wanted[mine] = Homes.around(mine, _player_position()) or Homes.under_gate(mine, car.global_position, float(car.info["half_length"]))
+	for p: RemotePlayer in online.players.values():
+		if p.home >= 0 and p.home != mine and p.car != null:
+			wanted[p.home] = Homes.around(p.home, p.place()) or Homes.under_gate(p.home, p.car.global_position, float(p.car.info["half_length"]))
+	world.homes.hold(wanted)
+
+
+func _open_home() -> void:
+	var m := Modal.new("Chez toi", "", 620.0, 380.0)
+	_open_modal(m)
+	_home_page(m)
+
+
+func _home_page(m: Modal) -> void:
+	m.clear()
+	m.set_subtitle("%s. Il est %d h %02d.      Argent : %d €" % [Homes.address(home()), int(world.weather.hour), int(fmod(world.weather.hour, 1.0) * 60.0), State.money])
+	if online.guest():
+		m.add_text("Vous partagez la même heure : seul %s, qui a ouvert la partie, peut la faire passer." % online.name_of(NetLink.HOST))
+	else:
+		m.add_button("Dormir", _rest_menu.bind(m, "Ton lit t'attend.", _home_page.bind(m)))
+	m.add_button("Te changer : visage, silhouette, tenue", _edit_person)
+	if not State.garage.is_empty():
+		m.add_button("Prendre une autre voiture (%d au garage)" % State.garage.size(), _garage_cars.bind(m, _home_page.bind(m), Homes.drive(home())))
+	m.add_button("Ressortir", m.close)
+
+
+## Les autres voitures du joueur, rangées chez Marcel ou chez lui. « where » : où elle attend.
+func _garage_cars(m: Modal, back: Callable, where: Transform3D) -> void:
 	m.clear()
 	m.set_subtitle("Tes autres voitures")
-	m.add_button("← Retour", _garage_home.bind(m))
+	m.add_button("← Retour", back)
 	for i in State.garage.size():
 		var entry: Dictionary = State.garage[i]
 		m.content.add_child(UIKit.label(Data.CARS[entry["car_id"]]["name"], 20, UIKit.ORANGE))
 		Shops.describe(m, entry)
-		m.add_button("La prendre", _take_car.bind(m, i))
+		m.add_button("La prendre", _take_car.bind(m, i, where))
 		var value := int(State.car_value(entry) * 0.6 / 10.0) * 10
 		m.add_button("La vendre à Marcel — %d €" % value, _sell_car.bind(m, i, value))
 
 
-func _take_car(m: Modal, index: int) -> void:
+func _take_car(m: Modal, index: int, where: Transform3D) -> void:
 	m.close()
-	change_car(index, Transform3D(Basis(Vector3.UP, PI), Vector3(-80, 0.12, 40)))
-	hud.toast("Marcel : « Les clés sont sur le contact. »")
+	change_car(index, where)
+	hud.toast("Les clés sont sur le contact.")
 
 
 func _sell_car(m: Modal, index: int, value: int) -> void:
@@ -1708,6 +1786,9 @@ func _markers() -> Array:
 		[Vector2(320, 426), Color(0.95, 0.90, 0.40), "Relais 107", "E"],
 		[Vector2(738, -384), Color(0.80, 0.62, 1.0), "Auto-Pièces 107 et occasions", "P"],
 	]
+	if home() >= 0:
+		var house := Homes.plot(home()).origin
+		out.append([Vector2(house.x, house.z), Color(0.55, 0.95, 0.70), "Chez toi", "M", true])
 	if State.barn == 0:
 		out.append([Vector2(-655, 71), Color(0.85, 0.85, 0.85), "Les Granges", "?"])
 	for id in Events.CAST:
@@ -1768,6 +1849,8 @@ func _target() -> Array:
 			_destination[1] = Vector2(friend.place().x, friend.place().z)
 	if not _destination.is_empty():
 		return _destination
+	if story != null:
+		return story.target()
 	if State.races == 0:
 		if car.has_part("headlight_r"):
 			return ["Kévin", Vector2(Events.CAST["course"].at.x, Events.CAST["course"].at.z)]
@@ -1813,7 +1896,11 @@ func _welcome() -> void:
 
 
 func _context_tips() -> void:
+	if story != null:
+		return
 	var p := _player_position()
+	if State.races > 0 or State.tips_seen.has("welcome"):
+		_tip_once("maison", "Au fait, tu as une maison ! Elle est au %s, la lettre M sur la carte. Tu peux y dormir, t'y changer et garer ta voiture au garage." % Homes.address(home()))
 	if not driving and p.distance_to(Jobs.BOARD) < 8.0:
 		_tip_once("boulots", "À court d'argent ? Ce tableau propose des petits boulots à pied : un coup de main au garage, le tri à la casse, la tournée du pain. Lis-le avec %s." % Controls.label("interact"))
 	if World.JUNKYARD_ZONE.has_point(Vector2(p.x, p.z)) and not driving:
@@ -1845,6 +1932,9 @@ func _on_impact(_kind: String, strength: float) -> void:
 
 
 func _update_objective() -> void:
+	if story != null:
+		hud.set_objective(story.objective())
+		return
 	var text := ""
 	if State.races == 0:
 		if car.has_part("headlight_r"):
