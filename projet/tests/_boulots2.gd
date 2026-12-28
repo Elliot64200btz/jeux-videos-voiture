@@ -8,6 +8,9 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	out = args[0]
 	RenderingServer.render_loop_enabled = false
+	get_tree().node_added.connect(func(n: Node) -> void:
+		if n is World:
+			(n as World).visible = false)      # le décor n'est montré que pour la photo : sinon chaque image prend une seconde
 	await begin("user://photos_boulots2_%s.json" % args[1])
 	Graphics.apply(Graphics.BALANCED, main.view, main.world.environment, main.world.sun)
 	main.world.weather.choose("clair", true)
@@ -26,11 +29,13 @@ func snap(n: String, side := 0.7, pitch := -0.18) -> void:
 	main.camera.pitch = pitch
 	main.camera.snap()
 	await wait(0.15)
+	main.world.visible = true
 	RenderingServer.render_loop_enabled = true
 	for i in 3:
 		await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [out, n], 0.92)
 	RenderingServer.render_loop_enabled = false
+	main.world.visible = false
 	print("photo ", n, " ", Time.get_ticks_msec())
 
 
@@ -124,11 +129,16 @@ func picture(id: String) -> void:
 
 
 func snap_car(n: String, side: float) -> void:
-	main.camera.orbit = side if "orbit" in main.camera else 0.0
+	main.camera.mode = "libre"
+	var c: GameCar = main.car
+	main.camera.global_position = c.global_position + Basis(Vector3.UP, side) * Vector3(0, 1.7, 5.2)
+	main.camera.look_at(c.global_position + Vector3.UP * 0.8)
 	await wait(0.1)
+	main.world.visible = true
 	RenderingServer.render_loop_enabled = true
 	for i in 3:
 		await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [out, n], 0.92)
 	RenderingServer.render_loop_enabled = false
+	main.world.visible = false
 	print("photo ", n, " ", Time.get_ticks_msec())

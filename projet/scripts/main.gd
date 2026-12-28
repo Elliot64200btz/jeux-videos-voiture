@@ -1420,7 +1420,7 @@ func _garage_home(m: Modal) -> void:
 		m.add_text("Vous partagez la même heure : seul %s, qui a ouvert la partie, peut la faire passer." % online.name_of(NetLink.HOST))
 	else:
 		m.add_button("Faire une pause et laisser passer les heures", _rest_menu.bind(m, "Marcel : « Le canapé est au fond. Fais comme chez toi. »", _garage_home.bind(m)))
-	m.add_button("Petits boulots : gagner de l'argent à pied", jobs.boss_page.bind(m, "marcel", _garage_home.bind(m)))
+	m.add_button("Petits boulots : donner un coup de main au garage", jobs.boss_page.bind(m, "marcel", _garage_home.bind(m)))
 	if not driving:
 		m.add_button("Te changer devant le miroir", _edit_person)
 
@@ -2030,7 +2030,7 @@ func _context_tips() -> void:
 	if State.races > 0 or State.tips_seen.has("welcome"):
 		_tip_once("maison", "Au fait, tu as une maison ! Elle est au %s, la lettre M sur la carte. Tu peux y dormir, t'y changer et garer ta voiture au garage." % Homes.address(home()))
 	if not driving and p.distance_to(Jobs.BOARD) < 8.0:
-		_tip_once("boulots", "À court d'argent ? Ce tableau propose des petits boulots à pied : un coup de main au garage, le tri à la casse, la tournée du pain. Lis-le avec %s." % Controls.label("interact"))
+		_tip_once("boulots", "À court d'argent ? Vingt petits boulots t'attendent, à pied ou en voiture. Lis ce tableau avec %s, ou ouvre ton téléphone avec %s." % [Controls.label("interact"), Controls.label("phone")])
 	if World.JUNKYARD_ZONE.has_point(Vector2(p.x, p.z)) and not driving:
 		_tip_once("junkyard", "Les pièces de Gérard sont dans les gros tas : fouille-les avec %s, il y en a toujours sous les autres. Une pièce usée coûte moins cher, mais elle rend moins bien." % Controls.label("interact"))
 	if driving and not State.tips_seen.has("radar") and police.radar_ahead(car):

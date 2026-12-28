@@ -31,6 +31,7 @@ var _tips := 0
 var _said := ""
 var _hiss: AudioStreamPlayer
 var _screen: Label3D
+var _hose: MeshInstance3D
 
 
 static func lesson(_id: String) -> Array:
@@ -147,7 +148,7 @@ func tick(delta: float) -> void:
 
 func _tail() -> Vector3:
 	var half: Vector3 = _car.info["box"] * 0.5
-	return _car.global_position + _car.global_basis * Vector3(signf(320.0 - _car.global_position.x) * -(half.x + 0.55), 0, half.z * 0.55)
+	return _car.global_position + _car.global_basis * Vector3(signf(320.0 - _car.global_position.x) * (half.x + 0.55), 0, half.z * 0.55)
 
 
 func _nose() -> Vector3:
@@ -175,6 +176,7 @@ func _start() -> void:
 	game.avatar.enabled = false
 	_face(_car.global_position)
 	gesture("arroser")
+	_show_hose()
 	Son.play("declic", -8.0)
 
 
@@ -227,6 +229,44 @@ func _serve(delta: float) -> void:
 func _free_hands() -> void:
 	game.avatar.enabled = true
 	stop_gesture()
+	if _hose != null:
+		_hose.queue_free()
+		_hose = null
+
+
+## Le tuyau, de la pompe au réservoir, avec le pistolet au bout.
+func _show_hose() -> void:
+	var half: Vector3 = _car.info["box"] * 0.5
+	var side := signf(320.0 - _car.global_position.x)
+	var tank := _car.global_transform * Vector3(side * (half.x + 0.02), 0.78, half.z * 0.62)
+	var from := Vector3(320.0 - side * 5.62, Y + 1.15, 425.0)
+	var points := PackedVector3Array()
+	for i in 13:
+		var t := i / 12.0
+		points.append(from.lerp(tank, t) - Vector3(0, sin(t * PI) * 0.55, 0))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 12:
+		var along := (points[i + 1] - points[i]).normalized()
+		var right := along.cross(Vector3.UP).normalized() * 0.017
+		var up := right.cross(along).normalized() * 0.017
+		for k in 6:
+			var a := right * cos(TAU * k / 6.0) + up * sin(TAU * k / 6.0)
+			var b := right * cos(TAU * (k + 1) / 6.0) + up * sin(TAU * (k + 1) / 6.0)
+			for corner: Array in [[i, a], [i, b], [i + 1, b], [i, a], [i + 1, b], [i + 1, a]]:
+				st.set_normal((corner[1] as Vector3).normalized())
+				st.add_vertex(points[corner[0]] + corner[1])
+	_hose = MeshInstance3D.new()
+	_hose.mesh = st.commit()
+	_hose.material_override = JobProps.paint(Color(0.02, 0.02, 0.022), 0.5)
+	add_child(_hose)
+	var gun := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(0.20, 0.05, 0.05)
+	gun.mesh = box
+	gun.material_override = JobProps.paint(Color(0.10, 0.45, 0.16) if _nozzle == "super" else Color(0.75, 0.55, 0.05), 0.4)
+	_hose.add_child(gun)
+	gun.position = tank + (from - tank).normalized() * 0.08
 
 
 ## Le mauvais carburant : on s'en aperçoit tout de suite à l'odeur, mais le mal est fait.

@@ -3,7 +3,7 @@ class_name GameVersion
 ## le moteur l'a déjà lu quand elle s'ouvre.
 
 ## La version affichée à l'accueil. À augmenter à chaque mise à jour.
-const NUMBER := "0.7.0"
+const NUMBER := "0.8.0"
 ## Deux joueurs ne se rejoignent que s'ils ont le même. À changer seulement si ce que les ordinateurs s'envoient change, ou si
-## la carte, les voitures ou les pièces ne sont plus les mêmes. 0.7.0 : l'impasse des Tilleuls et ses maisons.
-const ONLINE := "0.7.0"
+## la carte, les voitures ou les pièces ne sont plus les mêmes. 0.8.0 : les boulots du village et le chantier.
+const ONLINE := "0.8.0"
