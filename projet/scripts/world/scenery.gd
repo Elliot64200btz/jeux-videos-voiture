@@ -276,7 +276,7 @@ func _wild_bushes() -> void:
 		tries += 1
 		var x := _rng.randf_range(-HALF.x + 8, HALF.x - 8)
 		var z := _rng.randf_range(-HALF.y + 8, HALF.y - 8)
-		if _blocked(x, z, 4.0) or World.GARAGE_ZONE.grow(8).has_point(Vector2(x, z)):
+		if _blocked(x, z, 4.0) or World.Homes.ZONE.has_point(Vector2(x, z)) or World.GARAGE_ZONE.grow(8).has_point(Vector2(x, z)):
 			continue
 		placed += 1
 		for k in _rng.randi_range(1, 3):

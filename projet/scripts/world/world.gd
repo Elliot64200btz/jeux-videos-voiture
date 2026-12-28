@@ -10,6 +10,7 @@ const RING := [Vector3(-95, 0, 90), Vector3(-30, 0, 90), Vector3(40, 0, 90), Vec
 	Vector3(-130, 0, -40), Vector3(-130, 0, 42), Vector3(-122, 0, 77)]
 
 const GarageDecor := preload("res://scripts/world/garage_decor.gd")
+const Homes := preload("res://scripts/world/homes.gd")
 const GARAGE_ZONE := Rect2(-101, 24, 42, 44)
 const JUNKYARD_ZONE := Rect2(14, -52, 91, 50)
 const START_POINT := Vector3(-30, 0, 90)
@@ -27,6 +28,7 @@ var region: Region
 var places: Places
 var houses: Houses
 var streets: Streets
+var homes: Homes                         # l'impasse où chaque joueur a sa maison
 var night := 0.0
 var rain := 0.0
 var weather: Weather
@@ -82,6 +84,9 @@ func build() -> void:
 	_trees()
 	_lamps()
 	_poles()
+	homes = Homes.new()
+	add_child(homes)
+	homes.build(self)
 	_reflections()
 	places = Places.new()
 	add_child(places)
@@ -520,7 +525,7 @@ func _roads() -> void:
 	for seg in [[-124.0, -44.0], [-36.0, -12.5], [-3.5, 51.0], [59.0, 124.0]]:
 		_sidewalk(seg[0], seg[1], 16.1, 17.8, "n")
 	for seg in [[-56.0, 7.9], [17.8, 48.2], [56.0, 83.0]]:
-		_sidewalk(-13.8, -12.1, seg[0], seg[1], "e", 0.036)
+		_sidewalk(-13.8, -12.1, maxf(seg[0], -49.4), seg[1], "e", 0.036)    # l'impasse des Tilleuls débouche au-delà
 		_sidewalk(-3.9, -2.2, seg[0], seg[1], "o", 0.036)
 	for seg in [[-36.4, -12.1], [-3.9, 51.4]]:
 		_sidewalk(seg[0], seg[1], 46.8, 48.4, "s", 0.043)
@@ -575,7 +580,7 @@ func _house(center: Vector3, width: float, depth: float, floors: int, yaw: float
 		scenery.footprint_box(middle, size, yaw)
 	_solid_box(middle, size, yaw)
 	var ads: int = OLD_ADS.get(Vector2i(roundi(center.x), roundi(center.z)), 0)
-	var extra := {"mural": ads, "number": center.z < -20.0}
+	var extra := {"mural": ads, "number": center.z < -20.0 and not Homes.ZONE.has_point(Vector2(center.x, center.z))}
 	if sign == "MAIRIE":
 		extra.merge({"hall": true, "roof": Shell.SLATE, "roof_tint": Color.WHITE, "layer": Shell.OLD_STONE, "tint": Color(0.95, 0.92, 0.86), "trim": "stone",
 			"stone": Color(0.86, 0.80, 0.68), "quoins": true, "cornice": true, "course": true, "door": 2, "leaf": 0, "frames": 0.05, "chimneys": 2, "age": 0.45, "tall": 1.56, "dormers": false})
@@ -1030,14 +1035,14 @@ func _trees() -> void:
 		x += 9.0
 	x = -104.0
 	while x < -20.0:
-		scenery.tree(_some_tree(), Vector3(x, 0, -42), _rng.randf_range(0.8, 1.1))
+		_tree(_some_tree(), Vector3(x, 0, -42), _rng.randf_range(0.8, 1.1))
 		x += 17.0
 	for z in [28.0, 44.0, 60.0, 74.0, -10.0, -30.0, -50.0]:
 		scenery.tree(_some_tree(), Vector3(-118, 0, z), _rng.randf_range(0.9, 1.25))
 		scenery.tree(_some_tree(), Vector3(118, 0, z), _rng.randf_range(0.9, 1.25))
 	for p in [Vector3(-55, 0, 30), Vector3(-52, 0, 42), Vector3(-57, 0, 72), Vector3(-45, 0, 76), Vector3(-108, 0, 34),
 			Vector3(-110, 0, 58), Vector3(-30, 0, -50), Vector3(30, 0, 20), Vector3(30, 0, 44), Vector3(84, 0, 76), Vector3(115, 0, 24)]:
-		scenery.tree(_some_tree(), p, _rng.randf_range(0.85, 1.15))
+		_tree(_some_tree(), p, _rng.randf_range(0.85, 1.15))
 	# Vergers derrière les maisons
 	for p in [Vector3(-101, 0, -17), Vector3(-72, 0, -16.5), Vector3(-47, 0, -18)]:
 		scenery.tree("tree_b", p, _rng.randf_range(0.6, 0.75))
@@ -1054,6 +1059,12 @@ func _trees() -> void:
 	scenery.prop("covered_car", Vector3(100.5, 0, 37.5), 0.35, Vector3.ZERO, 1.0, true)
 
 
+## Un arbre du village, sauf sur les parcelles de l'impasse.
+func _tree(kind: String, at: Vector3, size: float) -> void:
+	if not Homes.ZONE.has_point(Vector2(at.x, at.z)):
+		scenery.tree(kind, at, size)
+
+
 func _some_tree() -> String:
 	return "tree_a" if _rng.randf() < 0.6 else "tree_b"
 
@@ -1068,15 +1079,18 @@ func _lamps() -> void:
 	for z in [-40.0, -16.0, 30.0, 64.0]:
 		positions.append([Vector3(-2.7, 0, z), -PI / 2])
 	for entry in positions:
-		var p: Vector3 = entry[0]
-		var basis := Basis(Vector3.UP, entry[1])
-		_mb.cylinder(_mats["zinc"], p, 0.13, 0.45, 10)
-		_mb.cylinder(_mats["steel"], p, 0.07, 4.6, 8)
-		_mb.box(_mats["lamp_glass"], p + Vector3(0, 4.42, 0) + basis * Vector3(0, 0, 0.9), Vector3(0.22, 0.05, 0.34), entry[1])
-		_mb.box(_mats["steel"], p + Vector3(0, 4.55, 0) + basis * Vector3(0, 0, 0.45), Vector3(0.08, 0.08, 0.95), entry[1])
-		_mb.box(_mats["black"], p + Vector3(0, 4.5, 0) + basis * Vector3(0, 0, 0.9), Vector3(0.3, 0.14, 0.45), entry[1])
-		_solid_box(p + Vector3(0, 1.5, 0), Vector3(0.18, 3.0, 0.18))
-		lamp_heads.append([p + Vector3(0, 4.36, 0) + basis * Vector3(0, 0, 0.9), 15.0])
+		_lamp_post(entry[0], entry[1])
+
+
+func _lamp_post(p: Vector3, yaw: float) -> void:
+	var basis := Basis(Vector3.UP, yaw)
+	_mb.cylinder(_mats["zinc"], p, 0.13, 0.45, 10)
+	_mb.cylinder(_mats["steel"], p, 0.07, 4.6, 8)
+	_mb.box(_mats["lamp_glass"], p + Vector3(0, 4.42, 0) + basis * Vector3(0, 0, 0.9), Vector3(0.22, 0.05, 0.34), yaw)
+	_mb.box(_mats["steel"], p + Vector3(0, 4.55, 0) + basis * Vector3(0, 0, 0.45), Vector3(0.08, 0.08, 0.95), yaw)
+	_mb.box(_mats["black"], p + Vector3(0, 4.5, 0) + basis * Vector3(0, 0, 0.9), Vector3(0.3, 0.14, 0.45), yaw)
+	_solid_box(p + Vector3(0, 1.5, 0), Vector3(0.18, 3.0, 0.18))
+	lamp_heads.append([p + Vector3(0, 4.36, 0) + basis * Vector3(0, 0, 0.9), 15.0])
 
 
 ## Poteaux électriques et leurs fils, le long de la boucle.

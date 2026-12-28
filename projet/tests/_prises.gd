@@ -1,6 +1,6 @@
 extends Node3D
 ## Tourne les cascades de la cinématique avec la vraie physique, sans image, et les enregistre dans assets/cine/.
-## Arguments : course | col | drift | survie | accident [essai …]     (accident : plusieurs numéros d'essai, bilan imprimé)
+## Arguments : course | col | drift | survie | taxi | accident [essai …]     (accident : plusieurs numéros d'essai, bilan imprimé)
 const HERO := {"paint": Color(0.80, 0.20, 0.008), "second": Color(0.03, 0.03, 0.032), "stripes": 0, "finish": "metal", "rim": Color(0.62, 0.62, 0.60),
 	"seat": Color(0.06, 0.06, 0.065), "tint": 0.25, "rust": 0.0, "dirt": 0.10, "age": 0.05, "alignment": 0.0, "plate": "0407 RG 90"}
 
@@ -33,6 +33,8 @@ func _ready() -> void:
 			await _survival(int(args[1]) if args.size() > 1 else 4)
 		"drift":
 			await _drift()
+		"taxi":
+			await _taxi()
 		"accident":
 			for n in args.slice(1):
 				await _accident(int(n), args.size() == 2)
@@ -450,3 +452,68 @@ func _drift() -> void:
 		take.rows[0].append_array(row)
 	print("  roues : ressorts %s, braquage %.2f, sol %.2f" % [str(car.wheel_array.map(func(w: GameWheel) -> float: return snappedf(w.spring_current_length, 0.001))), steer, ground])
 	_keep("drift")
+
+
+const TAXI := {"paint": Color(0.80, 0.80, 0.77), "second": Color(0.03, 0.03, 0.032), "stripes": 0, "finish": "verni", "rim": Color(0.55, 0.56, 0.58), "stickers": [],
+	"seat": Color(0.16, 0.13, 0.10), "tint": 0.12, "rust": 0.0, "dirt": 0.14, "age": 0.16, "alignment": 0.0, "plate": "3107 TX 90"}
+const DRIVER := {"gender": 0, "skin": 1, "eyes": 0, "hair": 4, "hair_style": 1, "outfit": 1, "top": 2, "bottom": 0, "brows": 1, "beard": 2, "glasses": 1,
+	"shapes": {"age": 0.65, "corpulence": 0.45, "ventre": 0.5}}
+const DROP := 38.0                         # où il s'arrête, en face de la casse
+
+
+## Le taxi du début : la nationale, l'entrée du village, la rue principale, l'arrêt devant la casse, puis il repart.
+func _taxi() -> void:
+	_start(60.0)
+	GameWheel.wet = 0.0
+	var way := PackedVector3Array()
+	for p: Vector3 in world.region.roads["nationale"].points:
+		way.append(p)
+	while way.size() > 2 and way[-1].x > -131.0:
+		way.remove_at(way.size() - 1)
+	way = way.slice(maxi(0, way.size() - 260))
+	var x := way[-1].x + 3.0
+	while x < 126.0:
+		way.append(Vector3(x, 0.03, 12.0))
+		x += 3.0
+	var line := PackedVector3Array()
+	for i in way.size():
+		var ahead := (way[mini(i + 1, way.size() - 1)] - way[maxi(i - 1, 0)]).normalized()
+		var side := 2.0 + 0.85 * smoothstep(DROP - 26.0, DROP - 6.0, way[i].x) * (1.0 - smoothstep(DROP + 6.0, DROP + 26.0, way[i].x)) * float(absf(way[i].z - 12.0) < 1.0)
+		line.append(way[i] + ahead.cross(Vector3.UP).normalized() * side)
+	var total := 0.0
+	var from := line.size() - 1
+	while from > 1 and total < 470.0:
+		total += line[from].distance_to(line[from - 1])
+		from -= 1
+	var look := TAXI.duplicate(true)
+	look["rim_style"] = Data.CARS["berline"]["rim"]
+	var car := _car("berline", look, DRIVER, _place(line, from, 0.0), 1.0)
+	var ai := _pilot(car, line, from, false, 3.4, 0.34)
+	ai.a_brake = 1.9
+	ai.active = true
+	car.linear_velocity = -car.global_basis.z * 19.0
+	var box := [0.0, -1.0, 0]                # [arrêté depuis, reparti à, étape]
+	await _roll(51.0, func(t: float) -> void:
+		var at := car.global_position
+		var village := clampf((-128.0 - at.x) / 40.0, 0.0, 1.0)
+		var top := lerpf(12.0, 20.5, village)
+		if box[1] < 0.0:
+			var left := DROP - at.x
+			top = minf(top, sqrt(maxf(0.0, 2.0 * 1.35 * (left - 0.2))) + 0.25)
+			if left < 0.35 or (left < 2.0 and car.linear_velocity.length() < 0.25):
+				ai.active = false
+				car.throttle_input = 0.0
+				car.brake_input = 1.0
+				box[0] = float(box[0]) + 1.0 / 120.0
+				if box[2] == 0:
+					box[2] = 1
+					print("  arrêté à %.2f s en %.2f, %.2f" % [t, at.x, at.z])
+				if box[0] > 13.0:
+					box[1] = t
+					ai.active = true
+					print("  repart à %.2f s" % t)
+		else:
+			top = minf(11.0, 1.5 + (t - float(box[1])) * 1.8)
+		ai.max_speed = top)
+	print("  fin en ", car.global_position, ", chocs ", car.notes.size())
+	_keep("taxi")
