@@ -12,6 +12,9 @@ const STEPS := [0.0, 0.26, 0.42, 0.60, 0.80, 1.02]     # régimes des boucles, e
 static var _noise := PackedFloat32Array()
 static var _ready_ := {}                 # recette -> voix
 static var _order: Array[String] = []
+static var _task := -1                   # voix en cours de fabrication
+static var _asked := {}
+static var _made := {}
 
 
 ## Tout ce qui change le son, et rien d'autre : deux moteurs de même recette partagent leur voix.
@@ -29,6 +32,33 @@ static func recipe(b: Dictionary) -> Dictionary:
 ## Voix déjà faite, ou rien.
 static func known(r: Dictionary) -> Dictionary:
 	return _ready_.get(str(r), {})
+
+
+## Demande une voix : la rend si elle est prête, sinon la fabrique dans un autre fil et ne rend rien. Redemander jusqu'à l'avoir.
+static func ask(r: Dictionary, wait := false) -> Dictionary:
+	_collect(wait)
+	var voice := known(r)
+	if voice.is_empty() and _task < 0:
+		_hiss()
+		_asked = r
+		_task = WorkerThreadPool.add_task(func() -> void: _made = bake(r), false, "voix du moteur")
+		if wait:
+			_collect(true)
+			voice = known(r)
+	return voice
+
+
+static func _collect(wait: bool) -> void:
+	if _task < 0 or not (wait or WorkerThreadPool.is_task_completed(_task)):
+		return
+	WorkerThreadPool.wait_for_task_completion(_task)
+	_task = -1
+	keep(_asked, _made)
+
+
+## Avant de quitter : ne pas laisser un calcul en route.
+static func finish() -> void:
+	_collect(true)
 
 
 static func keep(r: Dictionary, voice: Dictionary) -> void:

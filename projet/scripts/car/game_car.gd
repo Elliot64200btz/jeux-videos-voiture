@@ -8,6 +8,7 @@ signal part_lost(slot: String, part: Dictionary, body: RigidBody3D)
 signal tire_burst(wheel: int)
 signal struck(at: Vector3, push: Vector3, strength: float, lost: Array)
 
+const Fit := preload("res://scripts/motor/motor_fit.gd")
 const SPRING := 0.21
 const SAG := 0.55
 ## Tôles qui peuvent s'arracher dans un gros choc.
@@ -27,6 +28,9 @@ var damage_enabled := true
 var lights_on := false
 var temperature := 72.0
 var fuel := 40.0
+var motor := {}                          # fiche du moteur construit à l'établi (voir motor/motor_fit.gd) ; vide : moteur simple
+var harm := 0.0                          # moteur construit poussé au-delà de ce que tiennent ses pièces : à 1, il casse
+var _spool := 0.0                        # turbo du moteur construit, de 0 (vide) à 1 (à sa pression)
 var use_fuel := false
 var thirst := 1.0
 ## Effets passagers des épreuves : pneus usés ou crevés, moteur affaibli.
@@ -366,6 +370,8 @@ func _curve(boosted: bool) -> Curve:
 
 ## Puissance relative du moteur en fonction des pièces (1.0 = comme neuve).
 func engine_factor() -> float:
+	if not Fit.built(slots).is_empty():
+		return Fit.sheet(slots)["ch"] / float(info["power"])
 	var f := 0.7 + 0.3 * cond("engine")
 	if is_sport("engine"):
 		f *= 1.18
@@ -422,6 +428,9 @@ func _tune() -> void:
 	# 10 % se perdent dans la boîte et la transmission
 	max_torque = float(info["torque"]) * engine_factor() * _heat_factor * 0.90
 	torque_curve = _curve(info.get("factory_turbo", false) or has_part("turbo"))
+	motor = Fit.sheet(slots)
+	if not motor.is_empty():
+		_tune_built()
 
 	var tire := cond("tires")
 	var road := grip_value()
@@ -465,6 +474,28 @@ func _tune() -> void:
 	front_brake_bias = clampf(float(info["front_weight"]) + 0.52 * 0.85 / float(info["wheelbase"]) + 0.015, 0.6, 0.85)
 
 
+## Le moteur construit à l'établi remplace la fiche de la voiture : sa courbe, son régime, son poids, son inertie.
+func _tune_built() -> void:
+	var usual := Fit.Specs.spec(Fit.Specs.OF_CAR[car_id])
+	vehicle_mass += float(motor["mass"]) - float(usual["mass"])
+	idle_rpm = motor["idle"]
+	max_rpm = motor["limit"]
+	clutch_out_rpm = idle_rpm + 300.0
+	motor_moment = (0.07 + float(motor["litres"]) * 0.033) * clampf(motor["spin"], 0.4, 1.5)
+	_engine_brake = float(motor["litres"]) * 18.0
+	max_torque = float(motor["nm"]) * _heat_factor * 0.90
+	torque_curve = motor["curve"]
+
+
+## Le turbo met un moment à se lancer : d'ici là, le moteur n'a que sa force sans lui.
+func _boost(delta: float) -> float:
+	var turbo: Dictionary = motor["e"]["turbo"]
+	var goal := clampf((throttle_amount - 0.2) * 1.6, 0.0, 1.0)
+	var slow := float(turbo["lag"]) * (2.1 - 1.4 * clampf(motor_rpm / float(motor["e"]["tune"]), 0.0, 1.0)) if goal > _spool else 0.18
+	_spool += (goal - _spool) * (1.0 - exp(-delta / maxf(0.02, slow)))
+	return lerpf(Fit.at(motor, "thin", motor_rpm), 1.0, _spool)
+
+
 func calculate_brake_force() -> void:
 	var b := cond("brakes")
 	var g := 1.05 + 0.25 * b if is_sport("brakes") else 0.45 + 0.62 * b
@@ -476,7 +507,7 @@ func calculate_brake_force() -> void:
 func process_motor(delta: float) -> void:
 	var lifted := 1.0 - throttle_amount
 	var friction := _engine_brake * (0.30 + 0.70 * motor_rpm / max_rpm) * lifted
-	torque_output = get_torque_at_rpm(motor_rpm) * throttle_amount - friction
+	torque_output = get_torque_at_rpm(motor_rpm) * throttle_amount * (_boost(delta) if motor.get("turbo", false) else 1.0) - friction
 	motor_is_redline = motor_rpm > max_rpm * 1.03 or speed * 3.6 > float(info.get("limiter", 999.0))
 	if motor_is_redline:
 		torque_output = -friction - _engine_brake
@@ -562,6 +593,7 @@ func _after_tune() -> void:
 	elif is_sport("exhaust"):
 		sound = "sport"
 	audio.set_exhaust(sound)
+	audio.set_built(motor["b"] if is_player and not motor.is_empty() else {})
 
 
 ## Pneu crevé : la roue descend, le flanc s'étale sur la route.
@@ -695,6 +727,10 @@ func start_engine() -> String:
 		return "Il n'y a pas de moteur sous le capot."
 	if blaze.alight:
 		return "Elle brûle ! Sors de là."
+	if str(Fit.built(slots).get("broken", "")) != "":
+		return "Le moteur est cassé. Marcel peut remorquer la voiture ; tu le répareras à l'établi."
+	if not Fit.Build.missing(Fit.built(slots)).is_empty():
+		return "Il manque des pièces au moteur : vois ça à l'établi."
 	if model.burnt("engine") > 0.6 or model.burnt("body") > 0.6:
 		return "Tout a brûlé sous le capot. Marcel peut la remorquer et la refaire avec toi."
 	if not has_part("battery"):
@@ -973,6 +1009,8 @@ func _update_temperature(delta: float) -> void:
 	var rad := cond("radiator")
 	if is_sport("radiator"):
 		rad = minf(1.3, rad * 1.3)
+	if not motor.is_empty():
+		rad = motor["cool"]
 	var load := absf(throttle_amount) * clampf(motor_rpm / max_rpm, 0.0, 1.0)
 	var target := 74.0 + load * 52.0 * maxf(0.15, 1.35 - 1.1 * rad) \
 		+ (1.0 - clampf(speed / 15.0, 0.0, 1.0)) * 10.0 * maxf(0.0, 1.0 - rad)
@@ -982,7 +1020,7 @@ func _update_temperature(delta: float) -> void:
 	var heat := clampf(1.0 - (temperature - 106.0) / 45.0, 0.5, 1.0)
 	if absf(heat - _heat_factor) > 0.05:
 		_heat_factor = heat
-		max_torque = float(info["torque"]) * engine_factor() * _heat_factor * 0.90
+		max_torque = (float(info["torque"]) * engine_factor() if motor.is_empty() else float(motor["nm"])) * _heat_factor * 0.90
 		max_clutch_torque = max_torque * max_clutch_torque_ratio
 	if temperature > 118.0 and has_part("engine"):
 		slots["engine"]["cond"] = maxf(0.05, cond("engine") - delta * 0.002)

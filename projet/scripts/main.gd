@@ -1226,7 +1226,10 @@ func _on_modal_closed(m: Modal) -> void:
 ## L'établi des moteurs, chez Marcel.
 func _open_bench() -> void:
 	var m := MotorBench.new(stand, camera)
+	if car.global_position.distance_to(stand.global_position) < 24.0:
+		m.car = car
 	m.kept.connect(_save)
+	m.record.connect(online.tell_bench)
 	_open_modal(m)
 	hud.visible = false
 	avatar.body.visible = false

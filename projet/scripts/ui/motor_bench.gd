@@ -12,9 +12,11 @@ const VIEWS := [["", "Entier"], ["eclate", "Éclaté"], ["coupe", "En coupe"], [
 const LENS := 36.0
 
 signal kept                              # quelque chose a changé : à enregistrer
+signal record                            # meilleur passage au banc battu
 
 var stand: Stand
 var rig: CameraRig
+var car: GameCar                         # la voiture du joueur, si elle est garée tout près
 var page: Page
 var tab := ""
 var selected := ""                       # pièce choisie

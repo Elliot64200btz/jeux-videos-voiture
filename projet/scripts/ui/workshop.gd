@@ -477,6 +477,9 @@ func _part_card(slot: String) -> void:
 		bar.add_theme_stylebox_override("background", UIKit.style(Color(0.15, 0.16, 0.18), 4, 0))
 		bar.add_theme_stylebox_override("fill", UIKit.style(_color_for(cond), 4, 0))
 		_right.add_child(bar)
+	if part != null and part.has("build"):           # moteur construit : tout se passe à l'établi
+		_right.add_child(UIKit.wrapped("C'est ton %s, construit pièce par pièce. Pour le réparer, le régler ou le changer : l'établi des moteurs, chez Marcel." % load("res://scripts/motor/motor_specs.gd").spec(part["build"]["code"])["code"], 15, UIKit.TEXT))
+		return
 	var key := slot
 	for k in HELP:
 		if slot.begins_with(k):

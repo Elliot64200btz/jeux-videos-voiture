@@ -10,9 +10,6 @@ var recipe := {}
 
 var _on: Array[AudioStreamPlayer3D] = []
 var _off: Array[AudioStreamPlayer3D] = []
-var _task := -1
-var _asked := {}
-var _made := {}
 var _whistle: AudioStreamPlayer3D
 var _starter: AudioStreamPlayer3D
 var _pops: Array[AudioStreamPlayer3D] = []
@@ -36,9 +33,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
-		_task = -1
+	Voice.finish()
 
 
 func _player(what: AudioStream) -> AudioStreamPlayer3D:
@@ -57,30 +52,14 @@ func _player(what: AudioStream) -> AudioStreamPlayer3D:
 func prepare(b: Dictionary, now := false) -> void:
 	if b.is_empty():
 		return
-	_collect(now)
 	var r := Voice.recipe(b)
 	if r == recipe and not voice.is_empty():
 		return
-	var known := Voice.known(r)
-	if not known.is_empty():
-		_take(r, known)
-		return
-	if _task >= 0:                       # une autre se prépare : follow() redemandera
-		return
 	if _extra.is_empty():
 		_extra = {"flutter": _flutter()}
-	_asked = r
-	_task = WorkerThreadPool.add_task(func() -> void: _made = Voice.bake(r), false, "voix du moteur")
-	_collect(now)
-
-
-func _collect(wait: bool) -> void:
-	if _task < 0 or not (wait or WorkerThreadPool.is_task_completed(_task)):
-		return
-	WorkerThreadPool.wait_for_task_completion(_task)
-	_task = -1
-	Voice.keep(_asked, _made)
-	_take(_asked, _made)
+	var made := Voice.ask(r, now)
+	if not made.is_empty():
+		_take(r, made)
 
 
 func _take(r: Dictionary, made: Dictionary) -> void:

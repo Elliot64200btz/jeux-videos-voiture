@@ -75,6 +75,7 @@ func fill(left: VBoxContainer, right: VBoxContainer, foot: VBoxContainer) -> voi
 			stand.run.armed = not stand.run.armed
 			bench.refresh(), not busy(), 14))
 	_records(left)
+	_friends(left)
 	# --- en bas : la feuille du banc et les commandes, toujours sous la main
 	_chart = Chart.new()
 	_chart.custom_minimum_size.y = 150.0 if Plateforme.tight() else 210.0
@@ -102,6 +103,23 @@ func fill(left: VBoxContainer, right: VBoxContainer, foot: VBoxContainer) -> voi
 		b_.clip_text = true
 	if not _shown.is_empty() and stand.dyno == null:
 		_result(right, b)
+
+
+## Le joueur et ses amis, tous moteurs confondus.
+func _friends(box: VBoxContainer) -> void:
+	if (Yard.book().get("friends", {}) as Dictionary).is_empty():
+		return
+	title(box, "Entre amis", 14)
+	var rows := Yard.ranking("tous")
+	for i in mini(rows.size(), 8):
+		var line := HBoxContainer.new()
+		box.add_child(line)
+		var mine: bool = rows[i][0] == ""
+		var l := UIKit.label("%d.  %s" % [i + 1, "Toi" if mine else rows[i][0]], 14, UIKit.ORANGE if mine else UIKit.MUTED)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.clip_text = true
+		line.add_child(l)
+		line.add_child(UIKit.label("%d ch, %s" % [roundi(rows[i][1]), Specs.spec(rows[i][2])["code"]], 14))
 
 
 func _records(box: VBoxContainer) -> void:
@@ -201,6 +219,8 @@ func _pulled(dyno: Dyno) -> void:
 			_gain = float(dyno.peak["ch"]) - float(b["top"]["ch"])
 		_news = Yard.note(b, dyno.peak)
 		Yard.note_engine(b, dyno.peak, dyno.rows)
+		if not _news.is_empty():
+			bench.record.emit()
 		var most := 0.0
 		for n: Array in _news:
 			most = maxf(most, float(dyno.peak["ch"]) - float(n[1]))

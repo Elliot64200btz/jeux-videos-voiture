@@ -4,6 +4,7 @@ extends Node3D
 ## Chacun garde sa sauvegarde, son argent et ses pièces ; le monde, l'heure et le temps qu'il fait sont partagés.
 ## Chaque ordinateur calcule sa propre voiture ; celles des amis suivent (voir CarFollower).
 
+const Yard := preload("res://scripts/motor/motor_yard.gd")
 signal changed                           # joueurs, code ou état : l'écran se redessine
 signal joined(player: RemotePlayer)
 signal left(player: RemotePlayer)
@@ -312,11 +313,27 @@ func friend_cars() -> Array:
 	return out
 
 
+## Un record au banc de puissance : les amis présents l'apprennent.
+func tell_bench() -> void:
+	if state == "ensemble":
+		link.send("banc", Yard.book()["best"])
+
+
+func _hear_bench(p: RemotePlayer, data: Variant) -> void:
+	if not data is Dictionary:
+		return
+	var beaten := Yard.hear(p.title, data)
+	if beaten > 0.0 and p.has_meta("banc"):              # son premier message ne fait que dire où il en est
+		game.hud.toast("%s vient de sortir %d chevaux au banc !" % [p.title, roundi(beaten)])
+	p.set_meta("banc", true)
+
+
 ## Tout ce qu'un nouveau venu doit savoir de moi.
 func _introduce(id: int) -> void:
 	link.send("perso", State.character, id)
 	link.send("voiture", _my_car(), id)
 	link.send("ouvre", game.car.model.opening, id)
+	link.send("banc", Yard.book()["best"], id)
 	if _doing != "":
 		link.send("fait", _doing, id)
 	if link.hosting():
@@ -324,9 +341,19 @@ func _introduce(id: int) -> void:
 		share.introduce(id)
 
 
+## Les pièces d'une voiture sans le détail d'un moteur construit à l'établi : les amis n'en ont pas besoin pour la voir rouler.
+static func _plain(slots: Dictionary) -> Dictionary:
+	var p: Variant = slots.get("engine")
+	if not (p is Dictionary and p.has("build")):
+		return slots
+	var out := slots.duplicate()
+	out["engine"] = {"type": "engine", "tier": p["tier"], "cond": p["cond"]}
+	return out
+
+
 func _my_car() -> Dictionary:
 	var c: GameCar = game.car
-	return {"id": c.car_id, "slots": c.slots, "look": c.look, "impacts": c.impacts}
+	return {"id": c.car_id, "slots": _plain(c.slots), "look": c.look, "impacts": c.impacts}
 
 
 # --- Ce que j'envoie ------------------------------------------------------------------------------------------
@@ -564,6 +591,8 @@ func _on_message(from: int, kind: String, data: Variant) -> void:
 				Son.play("bip", -14.0, 1.6, "Interface")
 				if text == Chat.PHRASES[2]:
 					game.hud.toast("Pour rejoindre %s : touche %s." % [p.title, Controls.label("players")])
+		"banc":
+			_hear_bench(p, data)
 		"donne":
 			share.given(from, data)
 		"cabosse":

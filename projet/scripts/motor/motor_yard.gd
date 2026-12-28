@@ -18,6 +18,7 @@ const CLASSES := {"tous": "Général", "atmo": "Sans turbo", "bas": "Bas moteur 
 const PAINT := 25
 const LABOUR := 14                       # Marcel s'occupe d'une pièce à ta place
 const OIL := 25
+const PLAIN := 0.15                      # part de sa valeur que garde, à la revente, une pièce venue du moteur d'origine d'une voiture
 const DEALS := {"complet": ["Complet, d'occasion", 1.0, 0.66], "fatigue": ["À refaire, très usé", 0.55, 0.34], "nu": ["Bloc nu", 0.28, 0.8]}
 
 
@@ -94,7 +95,7 @@ static func make_deal(code: String, kind: String, luck := RandomNumberGenerator.
 static func worth(b: Dictionary) -> int:
 	var sum := 0.0
 	for id: String in b["parts"]:
-		sum += part_price(b, id, b["parts"][id]) * _share(b["code"], b["parts"][id]["opt"])
+		sum += part_price(b, id, b["parts"][id]) * _share(b["code"], b["parts"][id]["opt"]) * (PLAIN if b.get("plain", false) and b["parts"][id]["opt"] == "origine" else 1.0)
 	return maxi(10, int(sum / 10.0) * 10)
 
 
@@ -105,7 +106,7 @@ static func part_price(b: Dictionary, id: String, part: Dictionary) -> int:
 
 static func shelf_value(part: Dictionary) -> int:
 	var code: String = part["code"] if part["code"] != "" else "sr20det"
-	return int(part_price({"code": code, "parts": {}}, part["id"], part) * _share(code, part["opt"]))
+	return int(part_price({"code": code, "parts": {}}, part["id"], part) * _share(code, part["opt"]) * (PLAIN if part.get("plain", false) else 1.0))
 
 
 ## Part du prix neuf qu'on retrouve à la revente. Les pièces d'origine d'un moteur courant ne valent presque rien : on en trouve un entier pour le prix d'une culasse.
@@ -144,6 +145,8 @@ static func store(b: Dictionary, id: String, part: Dictionary) -> void:
 	p["code"] = "" if common(id, part["opt"]) else b["code"]
 	p.erase("nm")
 	p.erase("teeth")
+	if b.get("plain", false) and part["opt"] == "origine":
+		p["plain"] = true
 	if shelf().size() >= SHELF:                # plus de place : la plus fatiguée part à la ferraille
 		var worst := 0
 		for i in shelf().size():
@@ -256,6 +259,37 @@ static func note(b: Dictionary, peak: Dictionary) -> Array:
 		if float(peak["ch"]) > before + 0.5:
 			best[c] = {"ch": snappedf(peak["ch"], 0.1), "nm": snappedf(peak["nm"], 0.1), "rpm": roundf(peak["ch_rpm"]), "code": b["code"], "air": Build.opt_of(b, "turbo")}
 			out.append([c, before])
+	return out
+
+
+## Les records d'un ami, reçus par le réseau : on ne garde que ce qui a un sens. Renvoie son nouveau meilleur chiffre s'il vient de le battre, sinon 0.
+static func hear(who: String, data: Dictionary) -> float:
+	var all: Dictionary = book().get_or_add("friends", {})
+	var before := float(all.get(who, {}).get("tous", {}).get("ch", 0.0))
+	var kept := {}
+	for c: String in CLASSES:
+		var r: Variant = data.get(c)
+		if r is Dictionary and r.get("code") is String and Specs.ENGINES.has(r["code"]) and (r.get("ch") is float or r.get("ch") is int) and is_finite(float(r["ch"])):
+			kept[c] = {"ch": clampf(float(r["ch"]), 0.0, 5000.0), "code": r["code"]}
+	if kept.is_empty():
+		return 0.0
+	if all.size() >= 16 and not all.has(who):
+		all.erase(all.keys()[0])
+	all[who] = kept
+	var now := float(kept.get("tous", {}).get("ch", 0.0))
+	return now if now > before + 0.5 else 0.0
+
+
+## Classement d'une catégorie, le joueur et ses amis : [nom, chevaux, moteur], le meilleur d'abord. Le joueur s'appelle "".
+static func ranking(c: String) -> Array:
+	var out := []
+	if book()["best"].has(c):
+		out.append(["", float(book()["best"][c]["ch"]), book()["best"][c]["code"]])
+	var all: Dictionary = book().get("friends", {})
+	for who: String in all:
+		if all[who].has(c):
+			out.append([who, float(all[who][c]["ch"]), all[who][c]["code"]])
+	out.sort_custom(func(x: Array, y: Array) -> bool: return x[1] > y[1])
 	return out
 
 

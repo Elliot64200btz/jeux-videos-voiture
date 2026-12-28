@@ -27,6 +27,9 @@ func setup(of: GameCar, changed: Callable) -> void:
 	if not car.has_part("engine"):
 		add_child(UIKit.wrapped("Pas de moteur sous le capot : rien à régler.", 15))
 		return
+	if car.slots["engine"].has("build"):
+		add_child(UIKit.wrapped("Ce moteur vient de l'établi : c'est là qu'on le règle, courbe par courbe. Sors-le de la voiture, page « Moteurs ».", 15))
+		return
 	for key: String in WORDS:
 		if key == "boost" and not car.has_part("turbo"):
 			continue
