@@ -1,4 +1,4 @@
 [gd_scene load_steps=2 format=3]
 [ext_resource type="Script" path="res://tests/_communs_photo.gd" id="1"]
-[node name="Photo" type="Node3D"]
+[node name="Photo" type="Node3D" unique_id=429491257]
 script = ExtResource("1")

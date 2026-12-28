@@ -7,7 +7,7 @@ et ce que le passage suivant doit savoir.
 - Domaine : `mecanique`.
 - Pour le joueur : un établi chez Marcel. 32 vrais moteurs à monter pièce par pièce, régler, essayer au banc, puis poser dans sa voiture. Chacun a
   sa voix, calculée d'après ses cylindres, son allumage et son échappement. Records partagés entre amis.
-- FLUIDITE
+- Fluidité (`poids3.sh`, 4 vues) : 1 à 2 appels de plus dehors, 17 de plus dans le garage, triangles égaux à 0,02 M près.
 - Pas vérifié : le son à l'oreille, la fluidité et la chauffe sur un vrai Mac, l'établi sur un vrai iPhone.
 - À savoir : voir « Le moteur construit » dans `CODE.md`. Un classement mondial demanderait un serveur : à faire avec Steam.
 

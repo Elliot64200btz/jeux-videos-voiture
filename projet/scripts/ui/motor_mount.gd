@@ -80,7 +80,7 @@ func _list(box: VBoxContainer) -> void:
 		box.add_child(UIKit.wrapped("%s Démonte jusqu'à la pièce cassée et remplace-la." % Build.FAILS.get(b["broken"], {}).get("say", ""), 15, BAD))
 	elif not gone.is_empty():
 		var total := Build.slots(b).filter(func(id: String) -> bool: return _slot(id).get("vital", false)).size()
-		box.add_child(UIKit.label("%d pièces indispensables sur %d" % [total - gone.size(), total], 15, UIKit.TEXT))
+		box.add_child(UIKit.label("%d pièce%s indispensable%s sur %d" % [total - gone.size(), "s" if total - gone.size() > 1 else "", "s" if total - gone.size() > 1 else "", total], 15, UIKit.TEXT))
 	elif dry[0] or dry[1]:
 		box.add_child(UIKit.wrapped("Tout est monté. Il reste à remplir : %s." % " et ".join((["l'huile"] if dry[0] else []) + (["l'eau"] if dry[1] else [])), 15, FAIR))
 	else:
