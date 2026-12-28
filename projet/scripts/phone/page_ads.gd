@@ -1,13 +1,22 @@
 extends "res://scripts/phone/phone_page.gd"
 ## Annonces : des pièces d'occasion chez les gens du village, et vendre les siennes.
 
+const Private := preload("res://scripts/dealer/private.gd")
 const WHY := ["Je vide mon garage.", "Ma voiture est partie à la casse, pas cette pièce.", "Achetée en double, mon mari l'avait déjà.", "Jamais montée chez moi, elle vient d'un voisin.",
 	"Elle prend la poussière depuis deux ans.", "Je passe au vélo.", "Prix ferme, je ne suis pas marchand de tapis.", "Cause déménagement."]
 
 
 func build(page: VBoxContainer, topic: Variant) -> void:
-	if topic is Dictionary:
+	if topic is Dictionary and topic.has("entry"):
+		_car(page, topic)
+	elif topic is Dictionary:
 		_ad(page, topic)
+	elif topic is Vector2i:
+		_car_price(page, topic.x)
+	elif topic is String and topic == "autos":
+		_cars(page)
+	elif topic is String and topic == "autos_vendre":
+		_my_cars(page)
 	elif topic is String:
 		_mine(page)
 	elif topic is int:
@@ -17,6 +26,7 @@ func build(page: VBoxContainer, topic: Variant) -> void:
 
 
 func _list(page: VBoxContainer) -> void:
+	page.add_child(Kit.row("Voitures", "Des particuliers vendent la leur", "%d" % Private.ads().size(), phone.go.bind("annonces", "autos"), true, Kit.GREEN))
 	page.add_child(Kit.action("Vendre une de mes pièces", phone.go.bind("annonces", "vendre"), true, Kit.GREEN))
 	var b := PhoneBook.book()
 	if not (b["deals"] as Array).is_empty():
@@ -89,3 +99,59 @@ func _price(page: VBoxContainer, index: int) -> void:
 		page.add_child(Kit.row(PhoneBook.PRICES[k][0], hints[k], "%d €" % price, func() -> void:
 			PhoneBook.sell(index, k)
 			phone.go("annonces", "vendre"), true, Kit.GREEN))
+
+
+# --- Voitures -------------------------------------------------------------------------------------
+
+func _cars(page: VBoxContainer) -> void:
+	phone.heading("Voitures")
+	page.add_child(Kit.action("Vendre une de mes voitures", phone.go.bind("annonces", "autos_vendre"), true, Kit.GREEN))
+	for ad: Dictionary in Private.ads():
+		var e: Dictionary = ad["entry"]
+		page.add_child(Kit.row(Data.CARS[e["car_id"]]["name"], "%s km, %s" % [Shops.spaced(int(e["odometer"])), Private.SPOTS[int(ad["spot"])][5]], "%s €" % Shops.spaced(int(ad["price"])),
+			phone.go.bind("annonces", ad), true, Kit.GREEN))
+	page.add_child(Kit.text("Vérifie toujours la voiture avant de payer : tout le monde ne dit pas la vérité.", 15, Kit.SOFT))
+
+
+func _car(page: VBoxContainer, ad: Dictionary) -> void:
+	var e: Dictionary = ad["entry"]
+	var row: Array = Private.SPOTS[int(ad["spot"])]
+	phone.heading("%s €" % Shops.spaced(int(ad["price"])))
+	var c := Kit.card()
+	c.add_child(Kit.text(Data.CARS[e["car_id"]]["name"], 19))
+	c.add_child(Kit.text("%d ch, %s km" % [int(Data.CARS[e["car_id"]]["power"]), Shops.spaced(int(e["odometer"]))], 15, Kit.SOFT))
+	c.add_child(Kit.text("« %s »" % Private.PITCH[int(ad["talk"])], 16))
+	c.add_child(Kit.text("%s, %s" % [row[4], row[5]], 15, Kit.SOFT))
+	page.add_child(c.get_parent())
+	var at := Vector2(row[0], row[1])
+	page.add_child(Kit.action("Aller la voir (%s)" % far(at), guide_to.bind("À vendre", at), true, Kit.GREEN))
+
+
+func _my_cars(page: VBoxContainer) -> void:
+	phone.heading("Vendre une voiture")
+	for s: Dictionary in Private.sales():
+		page.add_child(Kit.row(Data.CARS[s["entry"]["car_id"]]["name"], "En vente à %s €, on attend un acheteur" % Shops.spaced(int(s["price"])), "Retirer", func() -> void:
+			Private.take_back(s)
+			phone.redraw(), true, Kit.RED))
+	page.add_child(Kit.title("Dans mon garage"))
+	if State.garage.is_empty() or not State.trial.is_empty():
+		page.add_child(Kit.text("Tu ne peux vendre qu'une voiture rangée au garage, pas celle avec laquelle tu roules.", 15, Kit.SOFT))
+		return
+	for i in State.garage.size():
+		var e: Dictionary = State.garage[i]
+		page.add_child(Kit.row(Data.CARS[e["car_id"]]["name"], "%s km" % Shops.spaced(int(e["odometer"])), "≈ %s €" % Shops.spaced(int(State.car_value(e))), phone.go.bind("annonces", Vector2i(i, 0))))
+
+
+func _car_price(page: VBoxContainer, index: int) -> void:
+	if index >= State.garage.size():
+		phone.topic = "autos_vendre"
+		_my_cars(page)
+		return
+	var e: Dictionary = State.garage[index]
+	phone.heading("À quel prix ?")
+	page.add_child(Kit.text("%s, %s km" % [Data.CARS[e["car_id"]]["name"], Shops.spaced(int(e["odometer"]))], 17))
+	var hints := ["Part dans la journée, à coup sûr", "Part presque toujours en un jour", "Peut attendre deux jours, et ne pas partir"]
+	for k in Private.PRICES.size():
+		page.add_child(Kit.row(Private.PRICES[k][0], hints[k], "%s €" % Shops.spaced(Private.ask(e, k)), func() -> void:
+			Private.sell(index, k)
+			phone.go("annonces", "autos_vendre"), true, Kit.GREEN))

@@ -587,7 +587,8 @@ func _car_park(p: Rect2) -> void:
 			if float(row[1]) < 0.0 and p.position.x + 4.0 + k * 2.6 < HALL_END:
 				continue                          # le hall de la concession occupe ce coin
 			_quad_on_road(Vector3(p.position.x + 4.0 + k * 2.6, 0, row[0]) + y, Vector3(0.1, 0, 0), Vector3(0, 0, 5.0 * row[1]))
-			if k < n and k % 3 != 1:
+			var kept := float(row[1]) < 0.0 and absf(p.position.x + 5.3 + k * 2.6 - 686.7) < 1.4    # un particulier y vend sa voiture
+			if k < n and k % 3 != 1 and not kept:
 				spots.append([Vector3(p.position.x + 5.3 + k * 2.6, Plan.Y + Plan.TOP, float(row[0]) + 2.5 * row[1]), 0.0 if row[1] > 0.0 else PI])
 	var at := Vector3((HALL_END + p.end.x) * 0.5, Plan.TOP, p.get_center().y)
 	_lamp_post(at, Vector3.BACK)

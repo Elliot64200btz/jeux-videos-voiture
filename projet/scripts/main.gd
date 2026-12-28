@@ -13,6 +13,7 @@ const Deals := preload("res://scripts/phone/deals.gd")
 const Taxi := preload("res://scripts/phone/taxi.gd")
 const Dealership := preload("res://scripts/dealer/dealership.gd")
 const Trial := preload("res://scripts/dealer/trial.gd")
+const Sellers := preload("res://scripts/dealer/sellers.gd")
 const CAR_START := Vector3(-75, 0.1, 58)
 const SETTINGS_PATH := "user://settings.cfg"
 const PASSERBY_LINES := [
@@ -78,6 +79,7 @@ var deals: Deals                         # petites annonces en cours
 var taxi: Taxi
 var trial: Trial                         # essai d'une voiture prêtée
 var dealership: Dealership
+var sellers: Sellers                     # voitures vendues entre particuliers
 var _interaction := Callable()
 var _autosave := 20.0
 var _gearbox_auto := true
@@ -468,6 +470,9 @@ func _start_game(after := Callable()) -> void:
 	dealership = Dealership.new()
 	add_child(dealership)
 	dealership.setup(self, world.city.showroom)
+	sellers = Sellers.new()
+	add_child(sellers)
+	sellers.setup(self)
 	online.pseudo = _name
 	online.badge = _badge
 	hud.put_behind(NameTags.new(online))
@@ -886,6 +891,8 @@ func _find_interaction() -> Array:
 	if not lift.is_empty():
 		return [key + lift[0], lift[1]]
 	var sale := dealership.offer(pos) if jobs.current == null else []
+	if sale.is_empty() and jobs.current == null:
+		sale = sellers.offer(pos)
 	if not sale.is_empty():
 		return [key + sale[0], sale[1]]
 	var best: Dictionary = {}
@@ -1959,7 +1966,7 @@ func _markers() -> Array:
 		out.append([Vector2(Meet.CENTER.x, Meet.CENTER.z), Color(1.0, 0.45, 0.70), "Rassemblement", "R"])
 	if not driving and (story == null or story.step() != "choix"):
 		out.append([Vector2(car.global_position.x, car.global_position.z), Color(1.0, 0.85, 0.2), "Ta voiture", "", true])
-	return out + jobs.markers() + deals.markers() + _friends_on_map(online.players.keys())
+	return out + jobs.markers() + deals.markers() + sellers.markers() + _friends_on_map(online.players.keys())
 
 
 func _friends_on_map(ids: Array) -> Array:
