@@ -650,7 +650,7 @@ func _job_card(box: VBoxContainer) -> void:
 	match _job["phase"]:
 		"serre":
 			box.add_child(UIKit.label("À serrer à %d Nm" % int(info["nm"]), 18, UIKit.TEXT))
-			box.add_child(UIKit.wrapped("Maintiens le clic sur le moteur, ou [%s], et lâche %s" % [Controls.label("interact"),
+			box.add_child(UIKit.wrapped("Maintiens %s, et lâche %s" % ["le doigt sur le moteur" if Plateforme.profile.touch else "le clic sur le moteur, ou [%s]" % Controls.label("interact"),
 				"dès que la clé fait clic." if easy() else "à la bonne valeur. La clé ne prévient pas."], 15, UIKit.TEXT))
 			box.add_child(UIKit.wrapped("Trop peu : elle se desserre en tournant. Trop : la vis s'étire et casse.", 14))
 		"cale":

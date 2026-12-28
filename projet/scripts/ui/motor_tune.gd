@@ -114,6 +114,8 @@ func _sliders(box: VBoxContainer, b: Dictionary, e: Dictionary, brain: int) -> v
 	if easy():
 		box.add_child(UIKit.wrapped("Ces pièces tiennent jusqu'à %s tr/min environ." % Shops.spaced(floori(safe / 100.0) * 100), 13, UIKit.MUTED if float(e["limit"]) <= safe else BAD))
 	slider(box, "Ralenti", 600.0, 1600.0, 50.0, float(e["idle"]), rpm, func(v: float) -> void: _set_one("idle", v))
+	if Plateforme.tight():                   # sur un téléphone, l'explication de la courbe est ici
+		box.add_child(UIKit.wrapped(TABLES[table]["help"], 13))
 	if brain >= 2:
 		slider(box, "Rupteur de départ", 0.0, 6000.0, 250.0, float(e["launch"]), func(v: float) -> String: return "coupé" if v < 1.0 else str(rpm.call(v)), func(v: float) -> void: _set_one("launch", v))
 
@@ -219,7 +221,8 @@ func _chart(foot: VBoxContainer, b: Dictionary, e: Dictionary, brain: int) -> vo
 			_changed())
 	foot.add_child(_curve)
 	_advise()
-	foot.add_child(UIKit.wrapped(t["help"], 13))
+	if not Plateforme.tight():
+		foot.add_child(UIKit.wrapped(t["help"], 13))
 	if brain > 0:
 		var key := "Régime en milliers de tours."
 		if easy():

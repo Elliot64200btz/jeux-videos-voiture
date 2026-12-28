@@ -17,6 +17,8 @@ func _ready() -> void:
 	var wide := args[1].split("x")
 	get_window().mode = Window.MODE_WINDOWED
 	get_window().size = Vector2i(int(wide[0]), int(wide[1]))
+	if int(wide[0]) > 2000:                  # écran de téléphone : l'interface seule compte
+		get_viewport().scaling_3d_scale = 0.35
 	add_child(Studio.studio())
 	var ground := MeshInstance3D.new()
 	var plane := PlaneMesh.new()

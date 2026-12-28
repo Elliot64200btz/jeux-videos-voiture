@@ -93,10 +93,10 @@ func fill(left: VBoxContainer, right: VBoxContainer, foot: VBoxContainer) -> voi
 		line.add_child(UIKit.button("Arrêter le passage", cancel, true, 15))
 	else:
 		line.add_child(UIKit.button("Couper" if turning else "Démarrer", _switch, broken == "", 15))
-		_go = UIKit.button("Accélérer  [%s]" % Controls.label("throttle"), func() -> void: pass, turning, 15)
+		_go = UIKit.button("Accélérer" if Plateforme.profile.touch else "Accélérer  [%s]" % Controls.label("throttle"), func() -> void: pass, turning, 15)
 		_go.focus_mode = Control.FOCUS_NONE
 		line.add_child(_go)
-		line.add_child(UIKit.button("Passage au banc", _pull, broken == "" and Build.missing(b).is_empty(), 15))
+		line.add_child(UIKit.button("Au banc" if Plateforme.tight() else "Passage au banc", _pull, broken == "" and Build.missing(b).is_empty(), 15))
 	for b_: Button in line.get_children():
 		b_.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b_.clip_text = true
