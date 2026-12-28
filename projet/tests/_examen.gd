@@ -1,4 +1,5 @@
 extends Node
+const Story := preload("res://scripts/story/story.gd")
 ## Photos du début de l'histoire : le joueur devant une voiture de la casse, puis sa fiche. Arguments : dossier, numéro de la voiture.
 
 
@@ -12,24 +13,17 @@ func _ready() -> void:
 	add_child(main)
 	for i in 4:
 		await get_tree().process_frame
-	main._menu._new_pressed()
-	await get_tree().process_frame
-	main._modal_layer.get_child(main._modal_layer.get_child_count() - 1)._finish()
-	for i in 6:
-		await get_tree().process_frame
-	for n: Node in main.get_children().duplicate():
-		if n is CanvasLayer and n.has_signal("over"):
-			n.stop()
-	for i in 400:
+	Story.begin(Humanoid.known("Inès"))
+	State.story["step"] = "choix"             # sans le film : il a ses propres photos (_taxi_vue)
+	main._start_game()
+	for i in 60:
 		await get_tree().physics_frame
-		if main.hud.visible and main.avatar.visible:
-			break
 	var place: Transform3D = main.story._place_of(pick)
 	main.avatar.global_position = place * Vector3(-2.3, 0.2, 1.4)
 	main.avatar.rotation.y = place.basis.get_euler().y - PI / 2
 	main.camera.yaw = place.basis.get_euler().y - PI / 2 + 0.5
 	main.camera.pitch = -0.12
-	for i in 300:
+	for i in 120:
 		await get_tree().physics_frame
 	print("étape ", main.story.step(), "  ici : ", main._find_interaction()[0])
 	await _photo(args[0] + "/devant.jpg")

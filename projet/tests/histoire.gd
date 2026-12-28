@@ -69,6 +69,7 @@ func _ready() -> void:
 	check(main.avatar.global_position.distance_to(main.story.ENTRY) < 1.0, "à l'entrée")
 	main._toggle_vehicle()
 	check(not main._boarding, "impossible de monter avant d'avoir choisi")
+	check(not main._markers().any(func(m: Array) -> bool: return m[2] == "Ta voiture"), "la carte ne montre pas encore de voiture à moi")
 	var row: Array = main.story.CARS[pick]
 	var place: Transform3D = main.story._place_of(pick)
 	var side: Vector3 = place * Vector3(-1.7, 0, 0)

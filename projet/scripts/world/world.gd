@@ -1003,7 +1003,9 @@ func _stadium() -> void:
 	_block("plaster_white", Vector3(25, 1.5, -4.6), Vector3(14, 3.0, 4.2))
 	_block("roof", Vector3(25, 3.1, -4.6), Vector3(14.8, 0.22, 5.0), 0.0, false)
 	for x: float in [20.6, 25.0, 29.4]:
-		_mb.box(_mats["door"], Vector3(x, 1.05, -2.47), Vector3(0.95, 2.1, 0.06))
+		_mb.box(_mats["frame"], Vector3(x, 1.07, -2.49), Vector3(1.05, 2.14, 0.06))
+		_mb.box(_mats["steel"], Vector3(x, 1.04, -2.46), Vector3(0.93, 2.04, 0.06))
+		_mb.box(_mats["black"], Vector3(x + 0.36, 1.02, -2.41), Vector3(0.13, 0.03, 0.05))
 	_sign_text("STADE MUNICIPAL", Vector3(25, 2.62, -2.44), 0.0, 0.0046, Color(0.10, 0.13, 0.22))
 	for step_ in 3:
 		_block("concrete", Vector3(66, 0.22 + step_ * 0.22, -5.9 + step_ * 0.85), Vector3(30, 0.44 + step_ * 0.44, 0.85))

@@ -199,7 +199,9 @@ func _office() -> void:
 	var o := OFFICE
 	_places.box("blue", o + Vector3(0, 1.3, 0), Vector3(6.0, 2.6, 2.6))
 	mb.box(mats["window"], o + Vector3(-1.2, 1.5, -1.38), Vector3(1.4, 0.9, 0.05))
-	mb.box(mats["door"], o + Vector3(1.4, 1.05, -1.38), Vector3(0.95, 2.1, 0.05))
+	mb.box(mats["frame"], o + Vector3(1.4, 1.07, -1.36), Vector3(1.05, 2.14, 0.05))
+	mb.box(mats["steel"], o + Vector3(1.4, 1.04, -1.385), Vector3(0.93, 2.04, 0.05))
+	mb.box(mats["black"], o + Vector3(1.03, 1.02, -1.43), Vector3(0.13, 0.03, 0.05))
 	for k in 24:                             # tôle ondulée, sauf devant la porte et la fenêtre
 		var x := -2.86 + k * 0.249
 		mb.box(mats["blue"], o + Vector3(x, 1.3, 1.33), Vector3(0.12, 2.3, 0.06))

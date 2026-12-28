@@ -176,6 +176,7 @@ func play() -> void:
 		check("ses bosses", theirs.impacts.size() == int(place[1]), "%d" % theirs.impacts.size())
 	check("voitures côte à côte", mine.global_position.distance_to(theirs.global_position) > 2.4, "%.2f m" % mine.global_position.distance_to(theirs.global_position))
 	check("voiture à l'arrêt", mine.linear_velocity.length() < 0.3, "%.2f m/s" % mine.linear_velocity.length())
+	await wait(0.8)                          # chacun a fini de regarder l'autre avant que l'hôte ne reparte
 	print("ping %d ms, horloge %.0f" % [main.online.link.ping_of(1 if role == "invite" else 2), main.online.clock])
 
 	# Rouler : l'hôte fait une ligne droite en zigzag, l'invité regarde ; puis il percute la voiture de l'invité.

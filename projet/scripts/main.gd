@@ -1866,7 +1866,7 @@ func _markers() -> Array:
 		out.append([Vector2(c.at.x, c.at.z), Color(0.98, 0.82, 0.25) if won else Color(0.35, 0.92, 0.45), c.map, "★" if won else "!"])
 	if meet.hour_open():
 		out.append([Vector2(Meet.CENTER.x, Meet.CENTER.z), Color(1.0, 0.45, 0.70), "Rassemblement", "R"])
-	if not driving:
+	if not driving and (story == null or story.step() != "choix"):
 		out.append([Vector2(car.global_position.x, car.global_position.z), Color(1.0, 0.85, 0.2), "Ta voiture", "", true])
 	return out + jobs.markers() + _friends_on_map(online.players.keys())
 
