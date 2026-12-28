@@ -15,6 +15,11 @@ func projector() -> Cinema:
 	return null
 
 
+## Les objets du jeu, sans le paysage : ses arbres se chargent et se rangent quand la caméra bouge.
+func count() -> int:
+	return get_tree().get_node_count() - main.world.region.find_children("*", "", true, false).size()
+
+
 func films() -> int:
 	var n := 0
 	for c in main.get_children():
@@ -45,7 +50,7 @@ func _run() -> void:
 	get_tree().change_scene_to_file("res://main.tscn")
 	await wait(1.5)
 	main = get_tree().current_scene
-	var nodes := get_tree().get_node_count()
+	var nodes := count()
 	var cinema := await launch()
 	check("le film démarre", cinema != null and is_instance_valid(cinema) and cinema._film.running and main._menu == null)
 	var limit := Time.get_ticks_msec() + 12000          # le film suit la musique, donc l'heure de la vraie vie
@@ -59,14 +64,14 @@ func _run() -> void:
 	cfg.load("user://settings.cfg")
 	check("il ne se relancera pas tout seul", bool(cfg.get_value("jeu", "film_vu", false)))
 	await wait(1.0)
-	check("rien du film ne reste dans le monde", get_tree().get_node_count() <= nodes + 12, "%d nœuds, %d avant" % [get_tree().get_node_count(), nodes])
+	check("rien du film ne reste dans le monde", count() <= nodes + 12, "%d nœuds, %d avant" % [count(), nodes])
 
 	main._menu.watch_film.emit()
 	await frames(40)
 	await tap(KEY_ESCAPE)
 	check("on peut le passer pendant qu'il se prépare", main._menu != null and films() == 0)
 	await wait(1.5)
-	check("il ne revient pas après coup", main._menu != null and films() == 0 and get_tree().get_node_count() <= nodes + 12, "%d nœuds" % get_tree().get_node_count())
+	check("il ne revient pas après coup", main._menu != null and films() == 0 and count() <= nodes + 12, "%d nœuds" % count())
 
 	cinema = await launch()
 	cinema._film.soundtrack = null                      # sans la musique, il avance au rythme des images calculées
@@ -87,6 +92,11 @@ func _run() -> void:
 	same_world("après la fin")
 
 	check("bouton « Nouvelle partie »", await press(main._menu, "Nouvelle partie"))
+	await wait(0.3)
+	var editor: Node = main._modal_layer.get_child(main._modal_layer.get_child_count() - 1)
+	check("elle commence par le personnage", editor is CharacterEditor)
+	editor.queue_free()
+	main._on_new_game("citadine", Humanoid.known("Kévin"))      # la suite (taxi, casse) a son propre essai : histoire.gd
 	await wait(1.5)
 	var hour: float = main.world.weather.hour
 	await wait(6.0)
