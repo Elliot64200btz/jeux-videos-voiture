@@ -31,7 +31,9 @@ var _now := Vector3(0.0, 0.3, 5.0)
 var _focus_now := Vector3.ZERO
 var lens := 48.0                            # angle de vue de l'atelier (degrés)
 var shift := 0.0                           # décalage à l'écran, pour laisser la place aux panneaux
+var rise := 0.0                            # part de l'écran prise en bas par un panneau : l'image remonte d'autant
 var keep_clear := AABB()                   # volume de la voiture : ce qui est devant est masqué
+var clear_of: Node3D                       # ou d'un autre objet, dont keep_clear donne alors le volume (banc moteur)
 
 
 func _ready() -> void:
@@ -104,9 +106,10 @@ func zoom_orbit(factor: float) -> void:
 
 ## Coupe la vue juste avant la voiture : ni pilier ni mur ne cache le travail.
 func _clear_view() -> void:
-	if car == null or keep_clear.size == Vector3.ZERO:
+	var what: Node3D = clear_of if clear_of != null else car
+	if what == null or keep_clear.size == Vector3.ZERO:
 		return
-	var inv := cam.global_transform.affine_inverse() * car.global_transform
+	var inv := cam.global_transform.affine_inverse() * what.global_transform
 	var nearest := INF
 	for i in 8:
 		nearest = minf(nearest, -(inv * keep_clear.get_endpoint(i)).z)
@@ -159,6 +162,7 @@ func _follow(delta: float) -> void:
 			_look = Vector2(-stick.x * 2.2, -stick.y * 0.4)
 			_idle = 0.0
 	cam.h_offset = -1.5 if mode == "menu" else 0.0
+	cam.v_offset = 0.0
 	cam.near = 0.08
 	match mode:
 		"atelier":
@@ -170,6 +174,7 @@ func _follow(delta: float) -> void:
 			cam.look_at(_focus_now)
 			var view := get_viewport().get_visible_rect().size
 			cam.h_offset = -shift * tan(deg_to_rad(cam.fov * 0.5)) * view.x / maxf(1.0, view.y) * _now.z
+			cam.v_offset = -rise * tan(deg_to_rad(cam.fov * 0.5)) * _now.z
 			_clear_view()
 		"car":
 			_update_car(delta)

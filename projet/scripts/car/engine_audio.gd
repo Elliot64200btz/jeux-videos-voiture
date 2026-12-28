@@ -8,6 +8,7 @@ const RPMS := {
 	"turbo4": [900, 1600, 2600, 3800, 5200, 7000], "six": [800, 1500, 2400, 3600, 5000, 6600],
 	"diesel": [850, 1400, 2100, 3000, 3900, 4800],
 }
+const Voice := preload("res://scripts/motor/motor_voice.gd")
 const EXHAUSTS := {"std": "std", "sport": "sport", "holed": "perce"}
 
 var family := "petit4"
@@ -19,6 +20,9 @@ var detail := false:             # voix complètes, réservées à la voiture du
 			if is_node_ready():
 				_build_engine()
 
+var _built := {}                 # moteur construit à l'établi : sa vraie voix remplace celle de la famille
+var _own := {}
+var _asking := {}
 var _on: Array = []              # [régime, lecteur]
 var _off: Array = []
 var _extra := {}
@@ -55,11 +59,39 @@ func set_exhaust(kind: String) -> void:
 	_build_engine()
 
 
+## Moteur construit : sa voix se prépare dans un autre fil ; en attendant, on garde celle de la voiture.
+func set_built(b: Dictionary) -> void:
+	_built = b
+	_asking = {} if b.is_empty() else Voice.recipe(b)
+	if b.is_empty() and not _own.is_empty():
+		_own = {}
+		_build_engine()
+
+
+func _ask_voice() -> void:
+	var made := Voice.ask(_asking)
+	if made.is_empty():
+		return
+	_asking = {}
+	if made != _own:
+		_own = made
+		_build_engine()
+
+
+func _exit_tree() -> void:
+	Voice.finish()
+
+
 func _build_engine() -> void:
 	for pair in _on + _off:
 		pair[1].queue_free()
 	_on = []
 	_off = []
+	if not _own.is_empty():
+		for s: Array in _own["steps"]:
+			_on.append([float(s[0]), _speaker(s[1])])
+			_off.append([float(s[0]), _speaker(s[2])])
+		return
 	var steps: Array = RPMS[family]
 	for i in steps.size():
 		if not detail and i % 2 == 1:
@@ -68,6 +100,12 @@ func _build_engine() -> void:
 		_on.append([float(steps[i]), _player(base + "c", 8.0)])
 		if detail and i > 0:
 			_off.append([float(steps[i]), _player(base + "d", 8.0)])
+
+
+func _speaker(what: AudioStream) -> AudioStreamPlayer3D:
+	var p := _player("", 8.0)
+	p.stream = what
+	return p
 
 
 ## Fond les deux boucles voisines du régime demandé.
@@ -105,12 +143,14 @@ func _loop(sound: String, gain: float, pitch := 1.0, unit := 6.0) -> void:
 
 func update_car(car: GameCar, delta: float) -> void:
 	_crash_time -= delta
+	if not _asking.is_empty():
+		_ask_voice()
 	var rpm := car.motor_rpm
 	var push := car.throttle_amount
 	var speed := car.speed
 	if car.engine_running:
 		var high := clampf((rpm - car.idle_rpm) / (car.max_rpm - car.idle_rpm), 0.0, 1.1)
-		var level := lerpf(0.30, 1.0, pow(high, 0.8)) * (1.35 if exhaust_type == "sport" else (1.7 if exhaust_type == "holed" else 1.0))
+		var level := lerpf(0.30, 1.0, pow(high, 0.8)) * (float(_own["loud"]) if not _own.is_empty() else (1.35 if exhaust_type == "sport" else (1.7 if exhaust_type == "holed" else 1.0)))
 		# ratés : bougies ou moteur fatigués
 		var weak := 1.0 - minf(car.cond("spark_plugs"), car.cond("engine") * 1.3)
 		_miss -= delta

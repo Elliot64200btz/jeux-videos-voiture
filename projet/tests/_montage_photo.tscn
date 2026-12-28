@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/_montage_photo.gd" id="1"]
+
+[node name="MontagePhoto" type="Node3D" unique_id=190565399]
+script = ExtResource("1")

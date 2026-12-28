@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/_etabli_jeu.gd" id="1"]
+
+[node name="EtabliJeu" type="Node3D" unique_id=797327151]
+script = ExtResource("1")

@@ -19,6 +19,18 @@ Ta partie précédente est reprise automatiquement. Pour partir d'une vraie ruin
 6. Au garage de Marcel : peinture, rouille, autocollants, jantes, sièges, vitres, tôlerie, et tu peux te changer.
 7. La carte (**M**) montre les épreuves, les petits boulots, la station-service et le rassemblement du soir.
 
+## Construire ton moteur
+
+Au garage de Marcel, approche-toi à pied du moteur posé sur son support et appuie sur **E**. Marcel t'offre le premier, en pièces.
+
+- **Monter** : chaque pièce se pose dans l'ordre, avec le bon jeu et le bon serrage. Une erreur s'entend, fuit ou casse.
+- **Régler** : mélange, allumage, pression du turbo et régime maximal, courbe par courbe.
+- **Essayer** : le banc mesure la puissance et le couple. Un record rapporte une prime, et tu vois ceux de tes amis après une partie ensemble.
+- **Moteurs** : 32 vrais moteurs d'occasion, du petit 1.2 au V12. Gare ta voiture devant le garage pour y monter le tien,
+  s'il tient sous le capot. Celui d'origine sort en pièces, sur le banc.
+
+Sur la route, un moteur trop poussé te prévient, puis casse pour de bon. Marcel guide tes trois premiers montages, puis te laisse faire.
+
 ## Gagner de l'argent sans conduire
 
 Le tableau d'annonces, près du garage, liste les petits boulots du jour. Bien fait, un travail rapporte plus et la
@@ -99,6 +111,7 @@ sur « Installer » à droite de l'accueil, puis relancer le jeu.
 Pour savoir s'il y a du nouveau, le jeu lit un petit fichier sur GitHub quand tu es à l'accueil. Il n'envoie rien sur toi ni sur ta
 partie. Sans Internet, il marche pareil.
 
+- **0.6.0** : construis ton moteur pièce par pièce chez Marcel, règle-le, essaie-le au banc de puissance, puis monte-le dans ta voiture.
 - **0.5.4** : le jeu installe ses mises à jour tout seul, et l'accueil rappelle ce qui est nouveau.
 - **0.5.3** : le garage de Marcel ressemble enfin à un vrai garage : étagères de pièces, pneus, compresseur, fûts, outils au mur,
   affiches et sol taché d'huile.

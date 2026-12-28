@@ -4,6 +4,8 @@ extends RefCounted
 ## Chaque voiture conduite en a un ; l'atelier s'en sert aussi pour annoncer l'effet d'un réglage avant de rouler.
 ## Le feu ne prend jamais par surprise en roulant : odeur, puis fumée, puis fumée noire, et il reste le temps de s'arrêter.
 
+const Fit := preload("res://scripts/motor/motor_fit.gd")
+
 signal warned(id: String, text: String)
 signal caught(why: String)
 
@@ -177,12 +179,14 @@ func step(car: GameCar, delta: float) -> void:
 func _live(car: GameCar, dt: float) -> void:
 	var turbo := has_turbo(car.slots)
 	var engine := car.cond("engine")
-	var revs := car.motor_rpm / float(car.info["max_rpm"])
+	var revs := car.motor_rpm / (float(car.info["max_rpm"]) if car.motor.is_empty() else car.max_rpm)
 	var push := absf(car.throttle_amount)
 	var load := push * clampf(revs, 0.0, 1.1)
 	var heat := car.temperature
 	knock = knocking(car.look, turbo, engine, heat) * smoothstep(0.40, 0.80, load)
 	misfire = missing(car.look) * (0.4 + 0.6 * push)
+	if not car.motor.is_empty() and _push_built(car, push, heat, dt):
+		return
 	_red = _red + dt if revs > 0.955 and push > 0.4 else maxf(0.0, _red - dt * 0.7)
 	var boost := maxf(0.0, tune(car.look, "boost")) if turbo else 0.0
 	# usure : les kilomètres, les hauts régimes, la chaleur, puis ce que les réglages lui font subir
@@ -197,6 +201,31 @@ func _live(car: GameCar, dt: float) -> void:
 		car.slots["turbo"]["cond"] = maxf(0.05, car.cond("turbo") - 0.00030 * boost * load * dt)
 	_smoulder(car, dt, engine, load, boost, heat)
 	_tell(car, engine, heat)
+
+
+## Moteur construit : le cliquetis vient de ses vrais réglages, et ce qui dépasse la limite d'une pièce finit par la casser. Vrai s'il vient de casser.
+func _push_built(car: GameCar, push: float, heat: float, dt: float) -> bool:
+	var full := smoothstep(0.70, 0.95, push)
+	knock = clampf(Fit.at(car.motor, "knock", car.motor_rpm) * 0.12 + maxf(0.0, heat - 100.0) * 0.012, 0.0, 1.0) * full
+	var over := Fit.at(car.motor, "strain", car.motor_rpm) * lerpf(0.6, 1.0, full) + maxf(0.0, heat - 112.0) * 0.02 - 1.0
+	if over <= 0.0:
+		car.harm = maxf(0.0, car.harm - dt * 0.02)
+		return false
+	car.harm += (pow(over * 4.0, 2.0) + over * 0.25) * dt * 0.5          # sur la route, on laisse un peu plus de temps qu'au banc pour entendre et lever le pied
+	var id := Fit.worst(car.motor, car.motor_rpm)
+	if car.harm > 0.25:
+		_warn("force", "Le moteur force : %s à la limite. Lève le pied, ou renforce-le à l'établi." % str(Fit.Build.slot(car.motor["b"], id).get("name", id)).to_lower())
+	if car.harm < 1.0 or held:
+		car.harm = minf(car.harm, 1.0)
+		return false
+	car.harm = 0.0
+	why = Fit.break_part(car.slots, id)
+	knock = 0.0
+	smoulder = maxf(smoulder, 0.5)
+	car.engine_running = false
+	_said.erase("casse")
+	_warn("casse", "%s Marcel peut remorquer la voiture (menu pause)." % why)
+	return true
 
 
 func _smoulder(car: GameCar, dt: float, engine: float, load: float, boost: float, heat: float) -> void:

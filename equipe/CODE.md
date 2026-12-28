@@ -99,6 +99,19 @@ Un joueur ouvre la partie et relaie tout ; pas de serveur. Chacun calcule sa voi
 - Volant, pédales, levier, frein à main, sièges et plancher gardent les places de `habitacle.py` ; `Cockpit.of()` est mesuré sur le modèle simple.
 - Photos : `tests/_meca.tscn -- <dossier> "berline:neuve:mot,mot2,vol,combine,siege,tdb,volnuit,trois" …`
 
+## Le moteur construit (`projet/scripts/motor/`, pages `scripts/ui/motor_*.gd`)
+- `motor_specs.gd` : la fiche des vrais moteurs, et celui de chaque voiture (`OF_CAR`). Les noms affichés sont tous dans le champ « code ».
+- `motor_parts.gd`, `motor_build.gd` : les pièces, leurs jeux, leurs serrages, et ce que donne un assemblage (`expand`).
+- `motor_sim.gd` : la force à un régime donné, le cliquetis, l'effort sur chaque pièce. `motor_run.gd`, `motor_dyno.gd` : le moteur qui tourne, le banc.
+- `motor_stand.gd`, `motor_model.gd` : le support et le moteur en 3D. `motor_voice.gd` fabrique sa voix, `motor_sound.gd` la joue.
+- `motor_yard.gd` : les moteurs du joueur, l'étagère, les prix, les records. `motor_bench.gd` et ses quatre pages : l'établi.
+- `motor_fit.gd` : le moteur dans la voiture. Il est rangé dans `slots["engine"]["build"]` ; sans lui, la voiture garde son moteur simple, comme
+  avant. Filtre, bougies, turbo, radiateur et échappement existent des deux côtés : `sync` les tient d'accord.
+- En ligne, `build` ne part pas : les amis reçoivent la puissance et l'état. Le message « banc » porte les records.
+- Un moteur d'origine sorti d'une voiture est marqué `plain` : ses pièces se revendent 15 % du prix, sinon le moteur neuf à 600 € serait une combine.
+- Pas fait : le moteur visible sous le capot reste celui de la voiture.
+- Essais : `moteurs`, `moteurs_son`, `etabli_donnees`, `etabli_ecran`, `moteur_voiture` (« -- vite » : sans le monde). Images : `_etabli_photo.tscn`.
+
 ## Feu, fumée, boulots
 - `scripts/car/car_fire.gd` (flammes, fumée simulée), `blaze` (départ et propagation), `engine_wear.gd` (réglages, chaleur, usure). Essai :
   `tests/feu.tscn`. Fumée des pneus : `tire_smoke.gd`, même matière (`shaders/feu_fumee.gdshader`) en blanc (`milk`), posée sur le plan de la

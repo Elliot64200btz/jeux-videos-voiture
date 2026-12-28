@@ -41,6 +41,7 @@ var garage: Array = []
 var market: Array = []
 var market_stamp := -1
 var barn := 0
+var motor := {}                          # moteurs du joueur, étagère, records du banc (voir motor/motor_yard.gd)
 var jobs := {}                           # petits boulots : réputation, travail du jour (voir jobs/job_book.gd)
 var points := 12                         # permis de conduire
 var growth := 0.0                        # herbe, mousse et lierre des voitures abandonnées (1 : envahie)
@@ -182,6 +183,7 @@ func new_game(id: String, person: Dictionary) -> void:
 	market_stamp = -1
 	barn = 0
 	jobs = {}
+	motor = {}
 	points = 12
 	records = {}
 	clock = 10.0
@@ -265,7 +267,11 @@ func car_value(entry: Dictionary) -> float:
 			continue
 		n += 1
 		sum += float(p["cond"]) * (1.3 if p["tier"] == "sport" else 1.0)
-	return float(Data.CARS[entry["car_id"]]["price"]) * (0.22 + 0.78 * sum / maxi(1, n)) * (1.0 - 0.28 * float(entry["rust"]))
+	var value := float(Data.CARS[entry["car_id"]]["price"]) * (0.22 + 0.78 * sum / maxi(1, n)) * (1.0 - 0.28 * float(entry["rust"]))
+	var motor_: Variant = entry["slots"].get("engine")
+	if motor_ is Dictionary and motor_.has("build"):         # moteur construit à l'établi : il compte pour ce qu'il vaut
+		value += float(load("res://scripts/motor/motor_yard.gd").worth(motor_["build"]))
+	return value
 
 
 ## Apparence (avec de vraies couleurs) d'une voiture rangée ou à vendre.
@@ -297,7 +303,7 @@ func save_game() -> void:
 	var data := {"version": 2, "car": pack_car(), "garage": garage, "money": money, "inventory": inventory,
 		"tools": tools, "wins": wins, "races": races, "tips_seen": tips_seen, "character": character,
 		"car_transform": car_transform, "records": records, "clock": clock, "points": points,
-		"market": market, "market_stamp": market_stamp, "barn": barn, "jobs": jobs}
+		"market": market, "market_stamp": market_stamp, "barn": barn, "jobs": jobs, "motor": motor}
 	Plateforme.service.write(save_path, JSON.stringify(data, "\t"))
 
 
@@ -329,6 +335,7 @@ func load_game() -> bool:
 	market_stamp = int(d.get("market_stamp", -1))
 	barn = int(d.get("barn", 0))
 	jobs = d["jobs"] if d.get("jobs") is Dictionary else {}
+	motor = d["motor"] if d.get("motor") is Dictionary else {}
 	var person: Dictionary = d.get("character", {})
 	for key in person:
 		if key == "shapes":

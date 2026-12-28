@@ -20,10 +20,15 @@ L'équipe y puise chaque semaine, en ajoute et raye ce qui est fait. Les plus ut
 - Un carnet d'entretien qui raconte l'histoire de chaque voiture (kilomètres, réparations, accidents).
 - Des rivaux qui se souviennent du joueur, avec leur propre voiture qui évolue.
 
+- Moteur construit : le voir sous le capot (aujourd'hui, on y voit encore celui d'origine), commandes payées par des clients au banc.
+- Entre amis : une fois sur trois ou quatre, `amis.sh` place la voiture de l'hôte à 532 m pendant la première seconde et demie, puis tout rentre
+  dans l'ordre. Déjà là en 0.5.4.
+
 ## Confort
 - Plusieurs parties enregistrées (trois places) : aujourd'hui, « Nouvelle partie » efface l'ancienne pour de bon.
 - Traduction en anglais : préparer les textes, puis traduire.
 - Taille des textes réglable.
+- Les vrais noms de code des moteurs (champ « code » de `motor_specs.gd`) : à faire vérifier avant une vente en boutique.
 - Le menu nomme les vraies voitures dont viennent les chiffres (champ `from` de `game_data.gd`) : à revoir avant une vente en boutique.
 
 ## Avec une installation complète

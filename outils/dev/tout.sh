@@ -10,6 +10,7 @@ n "partie_citadine 400 smoke citadine"; n "partie_berline 400 smoke berline"; n 
 n "commandes 400 input"; n "accueil 300 accueil"; n "pause 300 pause"; n "ouverture 420 ouverture"; n "posture 400 posture"; n "feu 420 feu"; n "boulots_garage 420 boulots garage"; n "boulots_tri 420 boulots tri"; n "boulots_livraison 420 boulots livraison"; n "plateformes 420 plateformes"
 n "ep_course1 420 epreuves course citadine 0.6"; n "ep_course2 420 epreuves course coupe 0.9"; n "ep_drift 420 epreuves drift coupe"; n "ep_survie 420 epreuves survie berline"; n "ep_arene 420 epreuves arene citadine"; n "ep_montee 420 epreuves montee coupe"; n "ep_endurance 420 epreuves endurance berline"
 n "commerces 300 commerces"; n "garees 300 garees"; n "maisons 300 maisons"; n "garage 300 garage"; n "police 300 police"; n "rassemblement 300 rassemblement"; n "crevaison 240 _crevaison"; n "tonneau 240 _tonneau coupe 70 1.2"
+n "etabli 300 etabli_ecran"; n "etabli_donnees 300 etabli_donnees"; n "moteurs 300 moteurs"; n "moteurs_son 300 moteurs_son"; n "moteur_voiture 420 moteur_voiture"
 n "trafic1 200 _trafic 150 0,60 11"; n "trafic2 200 _trafic 150 300,-200 5"
 while read -r nom t scene args; do [ -z "$nom" ] && continue
   if [ $# -gt 0 ]; then ok=""; for m in "$@"; do case $nom in *$m*) ok=1;; esac; done; [ -z "$ok" ] && continue; fi

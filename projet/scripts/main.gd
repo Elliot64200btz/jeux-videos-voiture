@@ -1,6 +1,8 @@
 extends Node3D
 ## Chef d'orchestre : accueil, partie, à pied ou au volant, PNJ, boutiques, course, conseils.
 
+const MotorStand := preload("res://scripts/motor/motor_stand.gd")
+const MotorBench := preload("res://scripts/ui/motor_bench.gd")
 const CAR_START := Vector3(-75, 0.1, 58)
 const SETTINGS_PATH := "user://settings.cfg"
 const PASSERBY_LINES := [
@@ -42,6 +44,7 @@ var _at_wheel := false                 # vue du conducteur
 var _seat_of: GameCar
 var walkers: Array = []
 var marcel: NPC
+var stand: MotorStand                    # le banc moteur, dans le garage
 var gerard: NPC
 var junk: Array = []
 var debris: Array = []                   # pièces arrachées, à ramasser à pied
@@ -482,6 +485,9 @@ func _npc(title: String, look: Dictionary, pos: Vector3, angle: float) -> NPC:
 
 
 func _spawn_people() -> void:
+	stand = MotorStand.new()
+	stand.position = MotorStand.PLACE
+	add_child(stand)
 	marcel = _npc("Marcel", Humanoid.known("Marcel"), Vector3(-69, 0.05, 30.2), PI)
 	gerard = _npc("Gérard", Humanoid.known("Gérard"), Vector3(24.5, 0.02, -6.2), PI)
 	for i in world.walk_paths.size():
@@ -765,6 +771,8 @@ func _find_interaction() -> Array:
 			_buy_junk.bind(best)]
 	if pos.distance_to(marcel.global_position) < 2.6:
 		return [key + "Parler à Marcel", _open_garage]
+	if pos.distance_to(stand.global_position) < 2.5:
+		return [key + "Travailler sur le moteur du banc", _open_bench]
 	if pos.distance_to(gerard.global_position) < 2.6:
 		return [key + "Parler à Gérard", _open_junk_dealer]
 	var host := events.offer(pos, 2.8)
@@ -1215,6 +1223,18 @@ func _on_modal_closed(m: Modal) -> void:
 	_update_objective()
 
 
+## L'établi des moteurs, chez Marcel.
+func _open_bench() -> void:
+	var m := MotorBench.new(stand, camera)
+	if car.global_position.distance_to(stand.global_position) < 24.0:
+		m.car = car
+	m.kept.connect(_save)
+	m.record.connect(online.tell_bench)
+	_open_modal(m)
+	hud.visible = false
+	avatar.body.visible = false
+
+
 ## Atelier autour de la voiture : dehors avec ses outils, ou chez Marcel avec tout le matériel.
 func _open_workshop(first := "Moteur") -> void:
 	var m := Workshop.new(car, _car_in_garage(), camera, first)
@@ -1269,6 +1289,7 @@ func _garage_home(m: Modal) -> void:
 		m.add_button("Atelier : pièces, peinture, jantes, carrosserie, entretien", _open_workshop)
 	else:
 		m.add_text("Amène ta voiture dans le garage pour l'atelier, la peinture et les réglages.", UIKit.ORANGE)
+	m.add_button("Établi des moteurs : construire, régler, essayer au banc", _open_bench)
 	m.add_button("Boutique de pièces neuves", _garage_shop.bind(m))
 	m.add_button("Outils pour bricoler dehors", _garage_tools.bind(m))
 	m.add_button("Vendre des pièces de ton coffre (moitié prix)", _sell_menu.bind(m, 0.5, _garage_home.bind(m)))

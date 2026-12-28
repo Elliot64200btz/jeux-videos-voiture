@@ -27,6 +27,15 @@
     "Le jeu installe maintenant ses mises à jour tout seul : tu n'as plus rien à faire.",
     "Après chaque mise à jour, l'accueil te rappelle ce qui est nouveau."
    ]
+  },
+  {
+   "version": "0.6.0",
+   "taille": 31208452,
+   "sha256": "8bf6f40a812a880bcdd0637b3ea91f9a2ab0fccc02eb1e3852ebae06a76c348d",
+   "nouveau": [
+    "Chez Marcel, construis ton moteur pièce par pièce : 32 vrais moteurs, du petit 1.2 au V12.",
+    "Règle-le, essaie-le au banc de puissance, puis monte-le dans ta voiture."
+   ]
   }
  ]
 }
