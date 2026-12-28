@@ -6,11 +6,15 @@ et ce que le passage suivant doit savoir.
 ## 28 décembre 2026 : 0.7.0, le début de l'histoire (demande du joueur, hors passage)
 - Domaine : `cinema` et `decor`.
 - Pour le joueur : après la création du personnage, un film (40 s, on peut le passer) : le taxi, le village, la casse. Avec 800 €, il cherche
-  parmi neuf voitures cachées entre les tas, les examine, essaie la clé, en prend une, répare ses trois petites pannes et la ramène dans son garage. Chaque joueur a une maison dans
-  l'impasse des Tilleuls : dormir, se changer, prendre une autre voiture. Entre amis, chacun la sienne, avec son nom sur la boîte aux lettres.
+  parmi neuf voitures cachées entre les tas, les examine, essaie la clé, en prend une, répare ses trois petites pannes et la ramène dans son
+  garage. Chaque joueur a une maison dans l'impasse des Tilleuls : dormir, se changer, prendre une autre voiture. Entre amis, chacun la sienne, avec son nom sur la boîte aux lettres.
 - La casse a déménagé : 180 m sur 144, le long de l'avenue de la Gare (`scrapyard.gd`, plan vérifié par `outils/plan_casse.py`). Montagnes dessinées
   par paquets (`epave_tas.gdshader`), pièces à fouiller dans six tas. À sa place, au village : un petit stade.
 - Les anciennes parties reçoivent une maison et gardent tout le reste.
+- Fluidité (`poids3.sh`) : casse 955 appels et 1,27 M de triangles au pire en entrant, 1,38 M au milieu ; l'ancienne coûtait 841 appels et 1,50 M.
+  Village (0,60,90) : 862 appels et 0,91 M, au lieu de 844 et 0,82 M.
+- Essais : 38 sur les sources, 35 sur le fichier livré, partie entre amis deux fois avec 60 ms de délai et 2 % de pertes. 0 échec.
+- Pas vérifié : le son à l'oreille, la fluidité et la chauffe sur un vrai Mac, la casse sur un vrai iPhone.
 - À savoir : `ONLINE` passe à 0.7.0 (la carte a changé). Histoire : `scripts/story/`, étapes dans `State.story`. `_on_new_game` lance une partie
   sans histoire (essais). Maisons : `scripts/world/homes.gd`. Suite prévue : 0.8 smartphone et petits boulots, 0.9 grande ville, 1.0 voitures à
   trouver ou à acheter. L'équipe du vendredi ne commence pas ces chantiers : ils sont faits à part.

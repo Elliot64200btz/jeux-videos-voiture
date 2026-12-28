@@ -36,6 +36,16 @@
     "Chez Marcel, construis ton moteur pièce par pièce : 32 vrais moteurs, du petit 1.2 au V12.",
     "Règle-le, essaie-le au banc de puissance, puis monte-le dans ta voiture."
    ]
+  },
+  {
+   "version": "0.7.0",
+   "taille": 17374188,
+   "sha256": "03e2c98a82c2f7177dbc49a455a3900972b3d19200e1ef1b7225c0e84f276934",
+   "nouveau": [
+    "Un vrai début : un taxi te dépose dans une immense casse, tu cherches ta voiture entre les montagnes de carcasses, tu la répares et tu la ramènes chez toi.",
+    "Chaque joueur a sa maison et son garage.",
+    "Pièces d'occasion à fouiller dans de gros tas."
+   ]
   }
  ]
 }
