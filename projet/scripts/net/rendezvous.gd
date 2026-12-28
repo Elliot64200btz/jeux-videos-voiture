@@ -100,9 +100,9 @@ func _derive() -> void:
 	_box_of = SealedBox.from_word(code, "rendez-vous")
 
 
-## Laissez-passer demandé par l'hôte à ceux qui se présentent.
+## Laissez-passer demandé par l'hôte à ceux qui se présentent ; vide sur le réseau local, où il n'y a pas de code.
 func pass_key() -> String:
-	return _box_of.entry
+	return _box_of.entry if _box_of != null else ""
 
 
 # --- Hôte et invité -----------------------------------------------------------------------------------
