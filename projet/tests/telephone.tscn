@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/telephone.gd" id="1"]
+
+[node name="V" type="Node3D" unique_id=786729898]
+script = ExtResource("1")

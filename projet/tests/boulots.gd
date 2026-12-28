@@ -403,11 +403,11 @@ func delivery() -> void:
 			for g: String in s["order"]:
 				for n in int(s["order"][g]):
 					if well:
-						gave = await press_button("+ " + str(DeliveryJob.GOODS[g][0]).capitalize())
+						gave = await press_button("+ " + JobProps.title(DeliveryJob.GOODS[g][0]))
 			if not well:
 				for g: String in job._bag:
 					if int(job._bag[g]) > 0 and not s["order"].has(g):
-						gave = await press_button("+ " + str(DeliveryJob.GOODS[g][0]).capitalize())
+						gave = await press_button("+ " + JobProps.title(DeliveryJob.GOODS[g][0]))
 						break
 				if not gave:
 					await press_button("+")

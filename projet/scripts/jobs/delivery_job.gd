@@ -6,26 +6,9 @@ extends Job
 const GOODS := {
 	"baguette": ["baguette", "baguettes"], "boule": ["boule de campagne", "boules de campagne"], "sachet": ["sachet de croissants", "sachets de croissants"],
 	"journal": ["journal", "journaux"], "colis_petit": ["petit colis", "petits colis"], "colis_moyen": ["gros colis", "gros colis"], "colis_long": ["colis long", "colis longs"]}
-## Les habitants : nom, femme ou non, âge, manie, et ce qu'ils disent en ouvrant (pain, puis colis).
-const PEOPLE := [
-	["Mme Perrin", 1, 0.95, "sourd", "« Vous dites ? Le pain ? Oui, oui, comme d'habitude ! »", "« Un colis ? Parlez plus fort, mon petit. »"],
-	["M. Colas", 0, 0.7, "", "« Ah, le journal. Voyons si mon canard a encore perdu la course. »", "« C'est mon rétroviseur ! Le troisième. Cette rue est trop étroite. »"],
-	["Mme Diallo", 1, 0.35, "", "« Parfait, les enfants ont fini hier soir ce que j'avais gardé pour ce matin. »", "« Ah, les plaquettes ! Mon mari dit qu'il les montera dimanche. Lequel, il ne dit pas. »"],
-	["M. Vasseur", 0, 0.55, "chien", "« N'ayez pas peur, il aboie mais il n'a plus de dents. »", "« Rex ! Laisse le monsieur ! Pardon. C'est pour moi, ça ? »"],
-	["Mlle Marchetti", 1, 0.15, "", "« Chut, je révise. Merci, tu me sauves mon petit-déjeuner. »", "« Mon pommeau de vitesse ! Enfin une vraie priorité dans ma vie. »"],
-	["M. Nguyen", 0, 0.5, "", "« Croustillante ? Faites voir… Oui. Vous pouvez partir. »", "« Vous êtes à l'heure. Notez-le, ça n'arrive jamais. »"],
-	["Mme Roussel", 1, 0.6, "bavard", "« Entrez, entrez ! Enfin non, restez là, j'ai lavé. Vous savez ce que m'a dit la voisine ? »", "« Posez ça là. Non, là. Non… là. Voilà. Je vous ai parlé de mon genou ? »"],
-	["M. Lemaire", 0, 0.85, "absent", "", ""],
-	["M. Garcia", 0, 0.3, "", "« Je rentre du boulot, moi. Alors bonne nuit, et merci. »", "« Le filtre à air ! Elle va respirer, ma vieille. »"],
-	["Mme Schmitt", 1, 0.75, "", "« Vous êtes le nouveau ? L'ancien écrasait les croissants. »", "« Josiane emballe toujours comme si ça partait sur la Lune. »"],
-	["M. Benali", 0, 0.4, "", "« Hé, tu es celui qui retape l'épave de Marcel ! Respect. »", "« Des bougies ! Avec ça, elle démarre au quart de tour. Enfin, j'espère. »"],
-	["Mme Fournier", 1, 0.5, "absent", "", ""],
-	["M. Petit", 0, 0.65, "", "« Je fais deux mètres et je m'appelle Petit. Allez-y, riez. »", "« Merci. Et le joint aussi ? Non ? Bon. On attendra le joint. »"],
-	["Mme Da Silva", 1, 0.45, "", "« Merci ! Tenez, gardez la monnaie, vous avez couru. »", "« Ah, mon essuie-glace. Il a plu trois semaines, évidemment il arrive au soleil. »"],
-	["Dr Morel", 0, 0.6, "", "« Vite, j'ai un patient. Enfin, il est patient, lui. »", "« Un colis ? Pas des radiographies, j'espère. »"],
-	["Mme Lambert", 1, 0.25, "", "« Le bébé vient de s'endormir. Merci de ne pas avoir… bon, il est réveillé. »", "« C'est le siège enfant ! Enfin son attache. Merci ! »"],
-]
 const WRONG := ["« Ah non, je n'ai rien demandé. Regardez le numéro ! »", "« Ce n'est pas ici. Mais ça sent bon. »", "« Vous vous trompez de porte, jeune gens. »"]
+const Village := preload("res://scripts/jobs/village.gd")
+const DoorScene := preload("res://scripts/jobs/door_scene.gd")
 const START := Jobs.PAULETTE
 
 var _doors: Array = []                   # toutes les portes : {at, yaw, number, street, who, sill}
@@ -92,41 +75,26 @@ func _angle(p: Vector3) -> float:
 
 # --- Les portes ---------------------------------------------------------------------------------------------------
 
-## Numérote les portes du village, rue par rue, et y pose une plaque bleue. Chaque habitant garde sa maison.
+## Pose la plaque bleue à côté de chaque porte (voir Village : chaque habitant garde sa maison).
 func _number_doors() -> void:
-	var rows := {"rue Principale": [], "rue du Lavoir": [], "rue Basse": []}
-	for d: Array in game.world.doors:
-		var p: Vector3 = d[0]
-		if p.z > 2.0 and p.z < 6.0 and p.x > -84.0 and p.x < -24.0:
-			rows["rue Principale"].append(d)
-		elif absf(p.x - 64.75) < 1.5 and p.z > 20.0 and p.z < 75.0:
-			rows["rue du Lavoir"].append(d)
-		elif absf(p.z - 71.0) < 1.5 and p.x > -36.0 and p.x < 52.0:
-			rows["rue Basse"].append(d)
+	_doors = Village.doors(game.world)
 	var blue := JobProps.paint(Color(0.02, 0.07, 0.24), 0.25)
 	var white := JobProps.paint(Color(0.85, 0.86, 0.86), 0.3)
 	var mb := MeshBuilder.new()
-	var who := 0
-	for street: String in rows:
-		var list: Array = rows[street]
-		list.sort_custom(func(a: Array, b: Array) -> bool: return a[0].x + a[0].z < b[0].x + b[0].z)
-		var number := 1
-		for d: Array in list:
-			var face := Basis(Vector3.UP, d[1])
-			var plate: Vector3 = d[0] + face * Vector3(-0.86, 1.66, 0.03)
-			mb.box(white, plate, Vector3(0.25, 0.19, 0.016), d[1])
-			mb.box(blue, plate + face * Vector3(0, 0, 0.004), Vector3(0.232, 0.172, 0.016), d[1])
-			JobProps.text(self, str(number), plate + face * Vector3(0, 0, 0.014), float(d[1]) + PI, 0.15, Color(0.95, 0.96, 0.97), 30.0, "large")
-			_doors.append({"at": d[0] + face * Vector3(0, 0, 0.75), "sill": d[0], "yaw": d[1], "number": number, "street": street, "who": PEOPLE[who % PEOPLE.size()]})
-			who += 1
-			number += 2
+	for d: Dictionary in _doors:
+		var yaw: float = d["yaw"]
+		var face := Basis(Vector3.UP, yaw)
+		var plate: Vector3 = d["sill"] + face * Vector3(-0.86, 1.66, 0.03)
+		mb.box(white, plate, Vector3(0.25, 0.19, 0.016), yaw)
+		mb.box(blue, plate + face * Vector3(0, 0, 0.004), Vector3(0.232, 0.172, 0.016), yaw)
+		JobProps.text(self, str(d["number"]), plate + face * Vector3(0, 0, 0.014), yaw + PI, 0.15, Color(0.95, 0.96, 0.97), 30.0, "large")
 	var holder := Node3D.new()
 	add_child(holder)
 	mb.commit(holder)
 
 
 func _address(door: Dictionary) -> String:
-	return "%s, au %d %s" % [door["who"][0], door["number"], door["street"]]
+	return "%s, au %s" % [door["who"][0], Village.address(door)]
 
 
 func _stop_at(door: Dictionary) -> Dictionary:
@@ -225,7 +193,7 @@ func _drop_one() -> void:
 	var m := JobProps.put(self, g, ground(at.x, at.z), randf() * TAU)
 	_fallen.append([m, g])
 	Son.play("choc_leger_0", -8.0, 1.3)
-	_said = "Oh non ! %s par terre. Ramasse, et marche un peu." % str(GOODS[g][0]).capitalize()
+	_said = "Oh non ! %s par terre. Ramasse, et marche un peu." % JobProps.title(GOODS[g][0])
 	_load_arms()
 
 
@@ -294,42 +262,15 @@ func _answer() -> void:
 		_open = {"door": d, "time": 0.0, "note": true}
 		_said = "Un mot sur la porte : « Parti au jardin. Laissez tout sur le seuil, merci ! »"
 		return
-	var face := Basis(Vector3.UP, d["yaw"])
-	var dark := MeshInstance3D.new()
-	var quad := QuadMesh.new()
-	quad.size = Vector2(1.03, 2.22)
-	dark.mesh = quad
-	dark.material_override = JobProps.paint(Color(0.012, 0.010, 0.009), 1.0)
-	dark.layers = 2
-	add_child(dark)
-	dark.global_transform = Transform3D(face, d["sill"] + face * Vector3(0, 1.13, 0.028))
-	var leaf := JobProps.put(self, "battant", d["sill"] + face * Vector3(-0.52, 0.02, 0.03), float(d["yaw"]))
-	leaf.create_tween().tween_property(leaf, "rotation:y", float(d["yaw"]) - 1.75, 0.5).set_trans(Tween.TRANS_SINE)
-	Son.play_at("porte_ouvre", d["at"], -4.0, 0.8)
-	var n := person(who[0], _face_of(who), d["sill"] + face * Vector3(0.05, 0.10, 0.22), float(d["yaw"]) + PI)
-	n.converse(3.0)
-	_open = {"door": d, "leaf": leaf, "dark": dark, "npc": n, "time": 0.0}
+	var scene := DoorScene.new()
+	scene.open(self, d, Village.face_of(who))
+	_open = {"door": d, "scene": scene, "time": 0.0}
 	if s.is_empty():
 		_wrong += 1
 		_said = "%s : %s" % [who[0], WRONG[_wrong % WRONG.size()]]
 		_open["closing"] = 3.2
 	else:
 		_said = "%s : %s" % [who[0], who[4 if id == "bread" else 5]]
-
-
-## Toujours le même visage pour le même habitant.
-func _face_of(who: Array) -> Dictionary:
-	seed(hash(who[0]))
-	var look := Humanoid.random_look()
-	for i in 30:
-		if look["gender"] == who[1]:
-			break
-		look = Humanoid.random_look()
-	look["shapes"]["age"] = who[2]
-	if float(who[2]) > 0.7:
-		look["hair"] = 4
-	randomize()
-	return look
 
 
 ## La fenêtre où l'on choisit ce qu'on donne.
@@ -348,12 +289,12 @@ func _give() -> void:
 	for g: String in _bag:
 		if int(_bag[g]) == 0:
 			continue
-		var b := _button(m, "+ %s   (il t'en reste %d)" % [str(GOODS[g][0]).capitalize(), _bag[g]])
+		var b := _button(m, "+ %s   (il t'en reste %d)" % [JobProps.title(GOODS[g][0]), _bag[g]])
 		b.pressed.connect(func() -> void:
 			if int(pile.get(g, 0)) < int(_bag[g]):
 				pile[g] = int(pile.get(g, 0)) + 1
 				show.call()
-				b.text = "+ %s   (il t'en reste %d)" % [str(GOODS[g][0]).capitalize(), int(_bag[g]) - int(pile[g])])
+				b.text = "+ %s   (il t'en reste %d)" % [JobProps.title(GOODS[g][0]), int(_bag[g]) - int(pile[g])])
 	var again := _button(m, "Recommencer")
 	again.pressed.connect(func() -> void:
 		m.close()
@@ -411,8 +352,8 @@ func _given(pile: Dictionary) -> void:
 		for g in pile:
 			for i in int(pile[g]):
 				JobProps.put(self, g, d["sill"] + Basis(Vector3.UP, d["yaw"]) * Vector3(0.35 - 0.22 * i, 0.16, 0.24), float(d["yaw"]) + 0.4 * i)
-	elif is_instance_valid(_open.get("npc")):
-		(_open["npc"] as NPC).converse(2.0)
+	elif _open.has("scene"):
+		(_open["scene"] as DoorScene).npc.converse(2.0)
 	Son.play("ui_succes" if wrong == 0 else "ui_refus", -10.0, 1.0, "Interface")
 	_open["time"] = 0.0
 	_open["closing"] = 4.5 if who[3] == "bavard" else 1.8
@@ -431,15 +372,8 @@ func _given(pile: Dictionary) -> void:
 func _shut() -> void:
 	var o := _open
 	_open = {}
-	if not o.has("leaf"):
-		return
-	var leaf: Node3D = o["leaf"]
-	var t := leaf.create_tween()
-	t.tween_property(leaf, "rotation:y", float(o["door"]["yaw"]), 0.45)
-	t.tween_callback(leaf.queue_free)
-	(o["npc"] as Node).queue_free()
-	(o["dark"] as Node).get_tree().create_timer(0.45).timeout.connect((o["dark"] as Node).queue_free)
-	Son.play_at("porte_ferme", o["door"]["at"], -6.0, 0.8)
+	if o.has("scene"):
+		(o["scene"] as DoorScene).shut()
 
 
 # --- Feuille, carte et paie ----------------------------------------------------------------------------------------------------

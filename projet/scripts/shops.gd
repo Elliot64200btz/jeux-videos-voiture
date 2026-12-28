@@ -176,7 +176,7 @@ func _buy(m: Modal, entry: Dictionary, take: bool) -> void:
 	var price := int(entry.price)
 	if State.money < price:
 		return
-	State.add_money(-price)
+	State.add_money(-price, "Achat d'une voiture")
 	var k := State.market.find(entry)
 	if k >= 0:
 		State.market[k] = {}
@@ -220,7 +220,7 @@ func _buy_extinguisher(m: Modal) -> void:
 	if State.money < EXTINGUISHER:
 		main.hud.toast("Il te manque %d €." % (EXTINGUISHER - State.money))
 		return
-	State.add_money(-EXTINGUISHER)
+	State.add_money(-EXTINGUISHER, "Extincteur")
 	main.car.look["extinguisher"] = 1.0
 	Son.play("ui_succes", -6.0)
 	main.hud.toast("Un extincteur plein dans le coffre. S'il faut s'en servir : descends, approche-toi et maintiens la touche d'action.")
@@ -251,7 +251,7 @@ func parts_menu(m: Modal, group: String, tiers: Array, back: Callable) -> void:
 func _buy_part(m: Modal, group: String, tiers: Array, back: Callable, slot: String, tier: String, price: int) -> void:
 	if State.money < price:
 		return
-	State.add_money(-price)
+	State.add_money(-price, "Pièces neuves")
 	State.add_to_inventory(State.make_part(slot, tier, 1.0))
 	Son.play("ui_argent", -6.0)
 	main.hud.toast("%s : dans ton coffre." % Data.part_label({"type": slot, "tier": tier}))
@@ -281,7 +281,7 @@ func _open_barn() -> void:
 func _buy_barn(m: Modal) -> void:
 	if State.money < BARN_PRICE or State.barn > 0:
 		return
-	State.add_money(-BARN_PRICE)
+	State.add_money(-BARN_PRICE, "Voiture de Firmin")
 	State.barn = 1
 	var entry := State.used_car("kaze", 0.30)
 	for slot in ["battery", "headlight_l", "air_filter", "bumper_f"]:
@@ -345,7 +345,7 @@ func _process(delta: float) -> void:
 	_owed += liters * LITER
 	while _owed >= 1.0 and State.money > 0:
 		_owed -= 1.0
-		State.add_money(-1)
+		State.add_money(-1, "Essence, Relais 107")
 	if not _pump.playing:
 		_pump.play()
 	if car.fuel >= tank(car) - 0.05 or State.money <= 0 or car.linear_velocity.length() > 1.5 or not main.driving:

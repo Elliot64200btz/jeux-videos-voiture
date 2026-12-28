@@ -1119,6 +1119,14 @@ func add_static_wheels(steer := 0.0) -> void:
 		_static_wheels.append(wheel)
 
 
+## Fait tourner et braquer ces roues-là, pour une voiture qu'un script déplace.
+func turn_static_wheels(angle: float, steer: float) -> void:
+	for wheel: Node3D in _static_wheels:
+		var left := wheel.position.x < 0.0
+		var turn := Basis(Vector3.UP, (steer if wheel.position.z < 0.0 else 0.0) + (PI if left else 0.0))
+		wheel.basis = turn * Basis(Vector3.RIGHT, angle if left else -angle)
+
+
 func refresh_wheels(wheels: Array) -> void:
 	for w in wheels:
 		_paint_wheel(w)

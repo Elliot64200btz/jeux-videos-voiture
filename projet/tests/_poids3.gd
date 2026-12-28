@@ -43,8 +43,12 @@ func _ready() -> void:
 		var all: Array = await measure()
 		main.car.visible = false
 		var less: Array = await measure()
+		main.jobs.yard.visible = false
+		var bare: Array = await measure()
+		main.jobs.yard.visible = true
 		main.car.visible = true
-		print("VUE %s : %d appels, %.2f M triangles ; dont ta voiture %d appels, %.2f M" % [arg, all[0], all[1] / 1e6, all[0] - less[0], (all[1] - less[1]) / 1e6])
+		print("VUE %s : %d appels, %.2f M triangles ; dont ta voiture %d appels, %.2f M ; dont les patrons des boulots %d appels, %.2f M" % [arg, all[0], all[1] / 1e6,
+			all[0] - less[0], (all[1] - less[1]) / 1e6, less[0] - bare[0], (less[1] - bare[1]) / 1e6])
 	var mo := 1048576.0
 	print("VIDEO %.0f Mo  textures %.0f Mo  tampons %.0f Mo  programme %.0f Mo" % [
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / mo,

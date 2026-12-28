@@ -277,7 +277,7 @@ func _swap() -> void:
 const PAD_ELSEWHERE := {"players": "start", "decline": "back"}
 const ON_SCREEN := {"interact": "agir", "enter": "portiere", "camera": "vue", "horn": "klaxon", "lights": "phares", "radio": "radio", "map": "carte",
 	"pause": "pause", "jump": "sauter", "run": "courir", "reset": "replacer", "chat": "message", "gearbox": "boite", "handbrake": "frein_main",
-	"left": "volant", "throttle": "gaz", "brake": "frein", "players": "amis", "blink_left": "cligno_gauche", "blink_right": "cligno_droit",
+	"left": "volant", "throttle": "gaz", "brake": "frein", "players": "amis", "phone": "telephone", "blink_left": "cligno_gauche", "blink_right": "cligno_droit",
 	"shift_up": "plus", "shift_down": "moins", "accept": "valider", "decline": "fermer", "move_forward": "courir"}
 
 
@@ -341,14 +341,14 @@ func help() -> Array:
 			"%s monter ou descendre      %s agir, visser      %s changer de vue" % [l.call("enter"), l.call("interact"), l.call("camera")],
 			"%s carte et GPS      %s radio      %s phares      %s klaxon" % [l.call("map"), l.call("radio"), l.call("lights"), l.call("horn")],
 			"%s boîte manuelle, puis %s et %s      %s remettre sur la route" % [l.call("gearbox"), l.call("shift_up"), l.call("shift_down"), l.call("reset")],
-			"%s courir à pied      %s écrire à tes amis, ou accepter une invitation" % [l.call("run"), l.call("chat")],
+			"%s courir à pied      %s téléphone, à pied      %s écrire à tes amis, ou accepter une invitation" % [l.call("run"), l.call("phone"), l.call("chat")],
 			"%s pause" % l.call("pause")]
 	if input == Profil.DOIGT:
 		return ["Au volant : la direction sous le pouce gauche, %s et %s sous le pouce droit." % [l.call("brake"), l.call("throttle")],
 			"%s frein à main (pour drifter)      %s changer de vue      %s pause" % [l.call("handbrake"), l.call("camera"), l.call("pause")],
 			"À pied : pose le pouce gauche n'importe où à gauche pour marcher, pousse à fond pour courir. Glisse à droite pour regarder.",
 			"%s monter ou descendre      Ce que tu peux faire s'affiche en bas : touche-le." % l.call("enter"),
-			"Touche la petite carte pour ouvrir la grande.      %s phares, klaxon, radio et le reste" % Dessins.icon("autres")]
+			"Touche la petite carte pour ouvrir la grande.      %s téléphone, phares, klaxon et le reste" % Dessins.icon("autres")]
 	return []
 
 

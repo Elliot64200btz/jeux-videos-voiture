@@ -46,6 +46,16 @@
     "Chaque joueur a sa maison et son garage.",
     "Pièces d'occasion à fouiller dans de gros tas."
    ]
+  },
+  {
+   "version": "0.8.0",
+   "taille": 1438540,
+   "sha256": "e0d3c32c94798bf4290e9c33369d6e42cdcce13f96fe954b0aa589811643fedb",
+   "nouveau": [
+    "Un téléphone dans ta poche : ajoute tes amis, écris-leur et rejoins leur partie, achète et vends des pièces, appelle un taxi.",
+    "Seize nouveaux petits boulots, à pied ou avec ta voiture : taxi, pizzas, pompiste, chantier, tonte, marché, dépannage…",
+    "Pour jouer entre amis, tout le monde doit avoir la 0.8.0."
+   ]
   }
  ]
 }

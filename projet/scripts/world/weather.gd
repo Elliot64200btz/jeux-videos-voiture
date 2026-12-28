@@ -36,6 +36,7 @@ var night := 0.0
 
 var _sky: ShaderMaterial
 var _tick := 0.0
+var next := "voile"                     # le temps d'après, choisi d'avance pour la météo du téléphone
 var _left := 260.0
 var _drops: GPUParticles3D
 var _drop_mat: ShaderMaterial
@@ -120,10 +121,16 @@ func clock_text() -> String:
 	return "%02d:%02d" % [int(hour), int(fmod(hour, 1.0) * 60.0)]
 
 
+## Heure du prochain changement, au rythme du moment.
+func change_hour() -> float:
+	return fposmod(hour + maxf(0.0, _left) * (DAY_SPEED if hour > DAWN and hour < DUSK else NIGHT_SPEED), 24.0)
+
+
 ## Change le temps, d'un coup ou progressivement.
 func choose(what: String, at_once := false) -> void:
 	kind = what
 	_left = randf_range(200.0, 480.0)
+	next = _next_kind()
 	if at_once:
 		var k: Dictionary = KINDS[kind]
 		cover = k.cover
@@ -308,7 +315,7 @@ func _process(delta: float) -> void:
 		hour = fposmod(hour + delta * (DAY_SPEED if hour > DAWN and hour < DUSK else NIGHT_SPEED), 24.0)
 		_left -= delta
 		if _left <= 0.0 and not led:
-			choose(_next_kind())
+			choose(next)
 			changed.emit(label())
 	var goal: Dictionary = KINDS[kind]
 	var k := delta / 34.0

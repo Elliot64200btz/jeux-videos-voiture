@@ -118,7 +118,11 @@ Un joueur ouvre la partie et relaie tout ; pas de serveur. Chacun calcule sa voi
   route (`road`). Studio photo : `tests/_fumee.tscn`.
 - Particules : au premier affichage, les tampons du moteur ne sont pas initialisés (bouffées aux couleurs folles). `Puffs.asleep(p)` les
   remplit : à appeler après chaque création ou changement de nombre.
-- Petits boulots : `scripts/jobs/` (garage, tri, livraisons, carnet et réputation, tableau d'annonces). Affiches : `outils/annonces.py`.
+- Petits boulots : `scripts/jobs/`. Liste, horaires et réputation dans `job_book.gd`, départ et fin dans `jobs.gd`, patrons et chantier dans
+  `job_yard.gd`. Bases à étendre : `hold_job.gd` (maintenir la touche), `haul_job.gd` (porter), `road_job.gd` (en voiture). Objets :
+  `outils/objets_boulots.py` et `objets_boulots2.py`. Affiches : `outils/annonces.py`.
+- Téléphone : `scripts/phone/`. Une appli par fichier `page_*.gd` ; amis et messages chiffrés dans `friend_post.gd` et `sealed_box.gd`, déposés
+  sur ntfy.sh ; essais avec le faux service `tests/faux_courrier.gd`, jamais avec le vrai.
   Essais : `tests/boulots.tscn` (garage, tri, livraison).
 
 ## Film d'ouverture et vidéo de présentation

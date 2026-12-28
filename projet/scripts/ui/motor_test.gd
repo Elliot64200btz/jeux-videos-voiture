@@ -226,7 +226,7 @@ func _pulled(dyno: Dyno) -> void:
 			most = maxf(most, float(dyno.peak["ch"]) - float(n[1]))
 		if most >= 1.0:
 			var prime := mini(PRIME_MAX, int(most) * PRIME)
-			State.add_money(prime)
+			State.add_money(prime, "Prime du banc de puissance")
 			bench.show_money()
 			Son.play("ui_succes", -6.0, 1.0, "Interface")
 			bench.say("Marcel : « %d chevaux ! Tiens, %d € pour le spectacle. »" % [roundi(dyno.peak["ch"]), prime], 9.0)

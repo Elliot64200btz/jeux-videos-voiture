@@ -3,6 +3,8 @@ extends Node
 
 signal changed
 
+const PhoneBook := preload("res://scripts/phone/phone_book.gd")
+
 var save_path := "user://save.json"
 
 var car_id := "citadine"
@@ -45,6 +47,7 @@ var market_stamp := -1
 var barn := 0
 var motor := {}                          # moteurs du joueur, étagère, records du banc (voir motor/motor_yard.gd)
 var jobs := {}                           # petits boulots : réputation, travail du jour (voir jobs/job_book.gd)
+var phone := {}                          # téléphone : messages reçus, comptes, annonces (voir phone/phone_book.gd)
 var points := 12                         # permis de conduire
 var growth := 0.0                        # herbe, mousse et lierre des voitures abandonnées (1 : envahie)
 var leaves := 1.0                        # feuilles mortes encore posées dessus
@@ -197,6 +200,7 @@ func new_game(id: String, person: Dictionary) -> void:
 	market_stamp = -1
 	barn = 0
 	jobs = {}
+	phone = {}
 	motor = {}
 	points = 12
 	records = {}
@@ -365,7 +369,7 @@ func save_game() -> void:
 	var data := {"version": 2, "car": pack_car(), "garage": garage, "money": money, "inventory": inventory,
 		"tools": tools, "wins": wins, "races": races, "tips_seen": tips_seen, "character": character,
 		"car_transform": car_transform, "records": records, "clock": clock, "points": points,
-		"market": market, "market_stamp": market_stamp, "barn": barn, "jobs": jobs, "motor": motor,
+		"market": market, "market_stamp": market_stamp, "barn": barn, "jobs": jobs, "phone": phone, "motor": motor,
 		"home": home, "story": story}
 	Plateforme.service.write(save_path, JSON.stringify(data, "\t"))
 
@@ -398,6 +402,7 @@ func load_game() -> bool:
 	market_stamp = int(d.get("market_stamp", -1))
 	barn = int(d.get("barn", 0))
 	jobs = d["jobs"] if d.get("jobs") is Dictionary else {}
+	phone = d["phone"] if d.get("phone") is Dictionary else {}
 	motor = d["motor"] if d.get("motor") is Dictionary else {}
 	home = int(d.get("home", -1))
 	if home < 0 or home > 7:                  # partie d'avant les maisons : on en reçoit une
@@ -443,8 +448,10 @@ func _upgrade_v1(d: Dictionary) -> Dictionary:
 	return d
 
 
-func add_money(amount: int) -> void:
+## what : ce que dit le relevé du téléphone.
+func add_money(amount: int, what := "Divers") -> void:
 	money += amount
+	PhoneBook.note_money(amount, what)
 	changed.emit()
 
 

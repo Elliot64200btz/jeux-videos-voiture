@@ -501,7 +501,7 @@ func cut() -> void:
 		return
 	_clock = online.clock
 	if int(deal["mise"]) > 0 and game.race.state != "done":
-		State.add_money(int(deal["mise"]))
+		State.add_money(int(deal["mise"]), "Mise rendue")
 		game.hud.toast("Ta mise de %d € t'est rendue." % deal["mise"])
 	deal["mise"] = 0
 	var mine := referee()

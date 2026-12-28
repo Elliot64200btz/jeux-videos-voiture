@@ -12,6 +12,7 @@ signal published                                 # le code fonctionne
 signal host_found(calls: Array)                  # chez l'invité : [adresse de l'hôte, port local, secondes à attendre]
 signal failed(reason: String)
 
+const SealedBox := preload("res://scripts/phone/sealed_box.gd")
 const SERVICE := "https://ntfy.sh"
 const STUNS := ["stun.cloudflare.com:3478", "stun.l.google.com:19302"]
 const LETTERS := "ABCDEFGHJKLMNPQRSTUVWXYZ"       # ni I ni O : on les confond avec 1 et 0
@@ -26,13 +27,9 @@ var direct := false                              # la box a ouvert un port : tou
 var strict := false                              # box qui change de port à chaque appel : les amis auront du mal à entrer
 var reachable := false                           # le service de messages a bien reçu nos adresses
 
-var _service := OS.get_environment("RG_RENDEZVOUS") if OS.get_environment("RG_RENDEZVOUS") != "" else SERVICE
+var _service := service()
 var _stun_names: Array = Array(OS.get_environment("RG_STUN").split(",")) if OS.get_environment("RG_STUN") != "" else STUNS
-var _topic := ""
-var _secret := PackedByteArray()
-var _seal := PackedByteArray()
-var _crypto := Crypto.new()
-var _session := ""
+var _box_of: SealedBox                           # le lieu et la clé, tirés du code
 var _port := 0
 var _port6 := 0
 
@@ -72,6 +69,12 @@ func _init() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
+## Adresse du service de messages (les essais le remplacent par un faux).
+static func service() -> String:
+	var other := OS.get_environment("RG_RENDEZVOUS")
+	return other if other != "" else SERVICE
+
+
 static func new_code() -> String:
 	var out := ""
 	for b in Crypto.new().generate_random_bytes(LENGTH):
@@ -92,58 +95,14 @@ static func pretty(text: String) -> String:
 	return text.left(4) + "-" + text.substr(4)
 
 
-static func _sha(bytes: PackedByteArray) -> PackedByteArray:
-	var h := HashingContext.new()
-	h.start(HashingContext.HASH_SHA256)
-	h.update(bytes)
-	return h.finish()
-
-
 ## Du code naissent l'endroit du rendez-vous, la clé qui chiffre, celle qui signe et le laissez-passer.
 func _derive() -> void:
-	var h := (code + "|rendez-vous|1").to_utf8_buffer()
-	for i in 12000:
-		h = _sha(h)
-	_topic = _sha(h + "lieu".to_utf8_buffer()).hex_encode().left(32)
-	_secret = _sha(h + "cle".to_utf8_buffer())
-	_seal = _sha(h + "sceau".to_utf8_buffer())
-	_session = _sha(h + "entree".to_utf8_buffer()).hex_encode().left(24)
+	_box_of = SealedBox.from_word(code, "rendez-vous")
 
 
-## Laissez-passer demandé par l'hôte à ceux qui se présentent.
+## Laissez-passer demandé par l'hôte à ceux qui se présentent ; vide sur le réseau local, où il n'y a pas de code.
 func pass_key() -> String:
-	return _session
-
-
-func seal_letter(d: Dictionary) -> String:
-	var body := JSON.stringify(d).to_utf8_buffer()
-	var pad := 16 - body.size() % 16
-	for i in pad:
-		body.append(pad)
-	var iv := _crypto.generate_random_bytes(16)
-	var aes := AESContext.new()
-	aes.start(AESContext.MODE_CBC_ENCRYPT, _secret, iv)
-	var out := iv + aes.update(body)
-	aes.finish()
-	return Marshalls.raw_to_base64(out + _crypto.hmac_digest(HashingContext.HASH_SHA256, _seal, out).slice(0, 16))
-
-
-func open_letter(text: String) -> Dictionary:
-	var raw := Marshalls.base64_to_raw(text)
-	if raw.size() < 48 or (raw.size() - 32) % 16 != 0:
-		return {}
-	var body := raw.slice(0, raw.size() - 16)
-	if not _crypto.constant_time_compare(_crypto.hmac_digest(HashingContext.HASH_SHA256, _seal, body).slice(0, 16), raw.slice(raw.size() - 16)):
-		return {}
-	var aes := AESContext.new()
-	aes.start(AESContext.MODE_CBC_DECRYPT, _secret, body.slice(0, 16))
-	var plain := aes.update(body.slice(16))
-	aes.finish()
-	var pad := plain[-1]
-	if pad < 1 or pad > 16:
-		return {}
-	var out: Variant = JSON.parse_string(plain.slice(0, plain.size() - pad).get_string_from_utf8())
-	return out if out is Dictionary else {}
+	return _box_of.entry if _box_of != null else ""
 
 
 # --- Hôte et invité -----------------------------------------------------------------------------------
@@ -393,7 +352,7 @@ func _post(d: Dictionary, done: Callable) -> void:
 			id = str(parsed.get("id", "")) if parsed is Dictionary else ""
 		if done.is_valid():
 			done.call(id, http_code))
-	if r.request("%s/%s" % [_service, _topic], ["Firebase: no", "Priority: min"], HTTPClient.METHOD_POST, seal_letter(d)) != OK:
+	if r.request("%s/%s" % [_service, _box_of.topic], ["Firebase: no", "Priority: min"], HTTPClient.METHOD_POST, _box_of.seal(d)) != OK:
 		r.queue_free()
 		if done.is_valid():
 			done.call.call_deferred("", 0)
@@ -462,7 +421,7 @@ func _look_up() -> void:
 		status = "Partie trouvée, je me connecte…"
 		_post({"r": "i", "a": {"v4": mine.v4, "v6": mine.v6}, "i": randi()}, Callable())
 		host_found.emit(calls_for(last.get("a"))))
-	if r.request("%s/%s/json?poll=1&since=all" % [_service, _topic]) != OK:
+	if r.request("%s/%s/json?poll=1&since=all" % [_service, _box_of.topic]) != OK:
 		r.queue_free()
 		failed.emit("Internet ne répond pas. Vérifie ta connexion, puis réessaie.")
 
@@ -473,7 +432,7 @@ func _letter(line: String) -> Dictionary:
 	if not row is Dictionary or row.get("event") != "message":
 		return {}
 	_since = str(row.get("id", _since))
-	return open_letter(str(row.get("message", "")))
+	return _box_of.open(str(row.get("message", "")))
 
 
 static func clean_addresses(list: Variant, most := 4) -> Array:
@@ -525,7 +484,7 @@ func _listen() -> void:
 				_hang_up(1.0)                    # réponse terminée : on rappelle
 				return
 			_asked = true
-			if _http.request(HTTPClient.METHOD_GET, "/%s/json?since=%s" % [_topic, _since], ["Accept: application/x-ndjson"]) != OK:
+			if _http.request(HTTPClient.METHOD_GET, "/%s/json?since=%s" % [_box_of.topic, _since], ["Accept: application/x-ndjson"]) != OK:
 				_hang_up(5.0)
 		HTTPClient.STATUS_BODY:
 			if _http.get_response_code() != 200:

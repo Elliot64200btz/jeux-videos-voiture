@@ -339,7 +339,7 @@ func launch_together(contest: Contest) -> void:
 		main.modal.close()
 	if not main.driving:
 		main._set_driving(true)
-	State.add_money(-mini(int(d["mise"]), State.money))
+	State.add_money(-mini(int(d["mise"]), State.money), "Mise d'une épreuve")
 	car.controlled = false
 	car.park()
 	await _curtain(1.0)
@@ -410,10 +410,10 @@ func _on_pilot_struck(at: Vector3, push: Vector3, strength: float, lost: Array, 
 func _finished_together(result: Dictionary) -> void:
 	var contest := race.shared
 	State.races += 1
-	State.add_money(result.prize)
+	State.add_money(result.prize, "Gains d'épreuve")
 	# la cagnotte va au premier des joueurs, pilotes non compris
 	if race.first_player() == contest._me:
-		State.add_money(pot_of(contest))
+		State.add_money(pot_of(contest), "Mises des amis")
 	Son.play("ui_succes" if result.place <= 2 else "ui_refus", -4.0)
 	main._open_modal(ContestResults.new(contest, race, result))
 	main._save()
@@ -514,7 +514,7 @@ func _on_finished(result: Dictionary) -> void:
 		record["wins"] = int(record.get("wins", 0)) + 1
 		State.wins += 1
 	State.records[id] = record
-	State.add_money(result.prize)
+	State.add_money(result.prize, "Gains d'épreuve")
 	Son.play("ui_succes" if result.place <= 2 else "ui_refus", -4.0)
 	var m := Modal.new("Victoire !" if result.won else "%s place" % ("Deuxième" if result.place == 2 else ("Troisième" if result.place == 3 else "Dernière")),
 		"%s      Gain : %d €" % [race.spec.title, result.prize], 620.0, 300.0)

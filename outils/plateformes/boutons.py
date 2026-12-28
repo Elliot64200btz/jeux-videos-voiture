@@ -420,6 +420,49 @@ def heart(d):
     d.poly([(C - 90 + x * 24, MID + 40 + y * 24) for x, y in pts])
 
 
+def phone(d):
+    d.frame(C - 230, MID - 440, C + 230, MID + 440, 90, T); d.line([(C - 60, MID - 330), (C + 60, MID - 330)], 60)
+
+
+def case(d):                                   # boulots : une mallette
+    d.box(C - 420, MID - 320, C + 420, MID + 190, 80); d.line([(C - 170, MID + 190), (C - 170, MID + 330), (C + 170, MID + 330), (C + 170, MID + 190)], T)
+    d.box(C - 420, MID - 60, C - 90, MID - 20, 20, True); d.box(C + 90, MID - 60, C + 420, MID - 20, 20, True)
+
+
+def tag(d):                                    # annonces : une étiquette de prix
+    d.poly([(C - 430, MID + 60), (C - 430, MID + 380), (C - 110, MID + 380), (C + 400, MID - 130), (C + 80, MID - 450)]); d.disc(C - 270, MID + 220, 75, True)
+
+
+def coins(d):                                  # compte : deux piles de pièces
+    for x, n in ((-220, 3), (220, 5)):
+        for k in range(n):
+            d.box(C + x - 180, MID - 380 + k * 150, C + x + 180, MID - 270 + k * 150, 54)
+
+
+def weather(d):                                # météo : soleil derrière un nuage
+    d.disc(C + 190, MID + 180, 150)
+    for a in range(-30, 160, 45):
+        x, y = math.cos(math.radians(a)), math.sin(math.radians(a))
+        d.line([(C + 190 + x * 225, MID + 180 + y * 225), (C + 190 + x * 310, MID + 180 + y * 310)], 66)
+    for x, y, r in ((-230, -150, 170), (-20, -40, 210), (210, -170, 150)):
+        d.disc(C + x, MID + y, r)
+    d.box(C - 400, MID - 320, C + 360, MID - 150, 80)
+
+
+def taxi(d):
+    d.poly([(C - 440, MID - 190), (C - 440, MID + 20), (C - 270, MID + 60), (C - 170, MID + 230), (C + 170, MID + 230), (C + 270, MID + 60), (C + 440, MID + 20), (C + 440, MID - 190)])
+    d.box(C - 110, MID + 230, C + 110, MID + 340, 30)
+    for x in (-240, 240):
+        d.disc(C + x, MID - 200, 120)
+    d.poly([(C - 160, MID + 70), (C - 110, MID + 160), (C - 30, MID + 160), (C - 30, MID + 70)], True)
+    d.poly([(C + 160, MID + 70), (C + 110, MID + 160), (C + 30, MID + 160), (C + 30, MID + 70)], True)
+
+
+def photo(d):                                  # appareil photo
+    d.box(C - 430, MID - 310, C + 430, MID + 230, 90); d.box(C - 170, MID + 150, C + 170, MID + 340, 50)
+    d.disc(C, MID - 40, 205, True); d.disc(C, MID - 40, 130)
+
+
 ICONS = [("agir", hand), ("portiere", door), ("vue", camera_icon), ("klaxon", horn), ("phares", lamp), ("radio", note), ("carte", map_icon), ("pause", pause),
          ("sauter", jump), ("courir", run), ("replacer", again), ("message", bubble), ("boite", lever), ("frein_main", brake_p), ("volant", wheel),
          ("frein", lambda d: pedal(d, 200)), ("gaz", lambda d: pedal(d, 430)), ("incliner", tilt), ("amis", people), ("succes", cup), ("extincteur", extinguisher),
@@ -430,7 +473,8 @@ ICONS = [("agir", hand), ("portiere", door), ("vue", camera_icon), ("klaxon", ho
          ("autres", lambda d: [d.disc(C + k * 300, MID, 105) for k in (-1, 0, 1)]),
          ("effacer", lambda d: (d.line([(C - 460, MID), (C - 180, MID + 290), (C + 440, MID + 290), (C + 440, MID - 290), (C - 180, MID - 290)], T, True),
                                 d.line([(C - 20, MID - 120), (C + 220, MID + 120)], T), d.line([(C - 20, MID + 120), (C + 220, MID - 120)], T))),
-         ("majuscule", lambda d: d.line([(C, MID + 390), (C - 380, MID + 10), (C - 170, MID + 10), (C - 170, MID - 340), (C + 170, MID - 340), (C + 170, MID + 10), (C + 380, MID + 10)], T, True))]
+         ("majuscule", lambda d: d.line([(C, MID + 390), (C - 380, MID + 10), (C - 170, MID + 10), (C - 170, MID - 340), (C + 170, MID - 340), (C + 170, MID + 10), (C + 380, MID + 10)], T, True)),
+         ("telephone", phone), ("mallette", case), ("etiquette", tag), ("compte", coins), ("meteo", weather), ("taxi", taxi), ("photo", photo)]
 for k, (name, action) in enumerate(ICONS):
     icon(name, 0xE100 + k, action)
 # Signes d'écriture courants : toutes les machines ne les ont pas dans leur police.

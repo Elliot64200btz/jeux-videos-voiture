@@ -3,6 +3,18 @@
 La plus récente en haut. Une entrée par passage : la date, le domaine, ce que le joueur verra, les chiffres de fluidité, ce qui n'est pas vérifié,
 et ce que le passage suivant doit savoir.
 
+## 28 décembre 2026 : 0.8.0, le téléphone et vingt petits boulots (demande du joueur, hors passage)
+- Domaine : `boulots` et `reseau`.
+- Pour le joueur : un téléphone (P) avec neuf applis. Amis par numéro, messages, présence et partie rejointe d'un bouton ; annonces de pièces ;
+  taxi ; compte ; météo ; photos ; dépannage. Seize boulots de plus : fleurs, affiches, déchets, tonte, poubelles, vitrines, marché, pizzas,
+  déménagement, bois, chantier, pompe, lavage, dépannage, taxi, colis urgents.
+- Fluidité (`poids3.sh`, qui mesure maintenant la part des boulots) : 30 appels sur 874 au pire, sur la place ; 0 appel route du Lavoir.
+  D'un lancement à l'autre, circulation et passants font varier le total de 100 appels : comparer avec et sans, dans la même image.
+- Essais : `tout.sh` et `tout_pack.sh`, 45 essais, 0 échec ; `amis.sh`, `maisons.sh` et `vrai.sh` (rencontre par code) réussis. Les vingt boulots ont été photographiés.
+- Pas vérifié : le son à l'oreille, la fluidité et la chauffe sur un vrai Mac, le courrier entre deux vraies maisons.
+- À savoir : `ONLINE` passe à 0.8.0. Le courrier passe par ntfy.sh, chiffré, sans serveur à nous ; les essais utilisent `faux_courrier.gd`.
+  Un nouveau boulot = une ligne dans `job_book.gd`, une dans `Jobs.kinds`, et une base à étendre (voir `CODE.md`). Photos : `_boulots2.gd`.
+
 ## 28 décembre 2026 : 0.7.0, le début de l'histoire (demande du joueur, hors passage)
 - Domaine : `cinema` et `decor`.
 - Pour le joueur : après la création du personnage, un film (40 s, on peut le passer) : le taxi, le village, la casse. Avec 800 €, il cherche

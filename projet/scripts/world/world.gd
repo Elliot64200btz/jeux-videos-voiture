@@ -824,6 +824,7 @@ func _planter(at: Vector3) -> void:
 
 
 func _square() -> void:
+	scenery.footprint_box(Vector3(18, 0, -4), Vector3(9.4, 0.1, 6.4))       # la dalle du chantier (job_yard.gd)
 	_cobbles(-2.0, 34.0, 18.2, 46.6)
 	_house(Vector3(43, 0, 32), 14.0, 9.0, 2, -PI / 2, "stone", "shutter_blue", "MAIRIE")
 	_house(Vector3(-24, 0, 25), 10.0, 8.0, 2, PI / 2, "plaster_ochre", "shutter_red", "CAFÉ DE LA PLACE")

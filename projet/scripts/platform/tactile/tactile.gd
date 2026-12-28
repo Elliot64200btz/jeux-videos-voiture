@@ -8,7 +8,7 @@ const WAYS := ["glissiere", "volant", "incliner"]
 const WAY_NAMES := {"glissiere": "glissière sous le pouce", "volant": "volant à tourner", "incliner": "incliner l'appareil"}
 const TILT := deg_to_rad(24.0)           # inclinaison pour braquer à fond
 ## Les commandes moins fréquentes, sous le bouton « … ». Celles que le jeu n'a pas ne s'affichent pas.
-const MORE := ["lights", "horn", "radio", "blink_left", "blink_right", "gearbox", "reset", "chat"]
+const MORE := ["phone", "lights", "horn", "radio", "blink_left", "blink_right", "gearbox", "reset", "chat"]
 
 var game: Node
 var way := "glissiere"
@@ -180,7 +180,7 @@ func _process(delta: float) -> void:
 	_put_door(_gas.position.x + (_gas.size.x - smart * 1.15) * 0.5 if game.driving else _act.position.x + smart * 0.175, tall - smart * 1.15 - 12.0)
 	for t in _more:
 		var action: String = t.get_meta("action")
-		t.visible = _others.lit and (game.together() if action == "chat" else driving)
+		t.visible = _others.lit and (game.together() if action == "chat" else (driving or (action == "phone" and not game.driving)))
 	if driving:
 		_turn(delta)
 	elif not game.driving:

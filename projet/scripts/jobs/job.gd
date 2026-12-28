@@ -16,7 +16,8 @@ var limit := 0.0                         # temps donné ; 0 : on prend son temps
 var arms: Node3D                         # ce qu'on porte, tenu devant soi
 var carried := ""                        # nom de l'objet porté, montré aussi aux amis
 var center := Vector3.ZERO               # trop loin d'ici, le boulot s'arrête
-var reach := 45.0
+var reach := 45.0                        # 0 : le boulot suit la route, aussi loin qu'il faut
+var wheels := false                      # le volant fait partie du travail
 
 
 func setup(owner_: Jobs, job_id: String) -> void:
@@ -100,10 +101,24 @@ func carry(what: String, weight: float) -> Node3D:
 	if JobProps.has(what):
 		var m := JobProps.make(what)
 		arms.add_child(m)
-		m.position.y = -m.mesh.get_aabb().position.y - 0.10
+		m.position.y = grip(m)
 	game.avatar.burden = weight
 	gesture("porter")
 	return arms
+
+
+## Hauteur d'un objet tenu dans les mains : un carton par le bas, une chaise ou une plante par le milieu.
+static func grip(m: MeshInstance3D) -> float:
+	var box := m.mesh.get_aabb()
+	return -box.position.y - 0.10 - maxf(0.0, box.size.y - 0.45) * 0.7
+
+
+## Ce qu'on pousse devant soi (poubelle, tondeuse) : posé au sol, les mains sur la poignée.
+func roll(at: Vector3, yaw: float) -> void:
+	var m := arms.get_child(0) as Node3D
+	m.position = at
+	m.rotation.y = yaw
+	gesture("pousser")
 
 
 func put_down() -> void:

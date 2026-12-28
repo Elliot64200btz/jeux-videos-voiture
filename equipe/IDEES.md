@@ -16,7 +16,8 @@ L'équipe y puise chaque semaine, en ajoute et raye ce qui est fait. Les plus ut
 - Traces de boue et de poussière qui s'accumulent en roulant, puis partent au lavage.
 
 ## Choses à faire dans le jeu
-- Petits boulots : laver et revendre une voiture, aider les pompiers après un accident.
+- Petits boulots : retaper et revendre une voiture, aider les pompiers après un accident, transporter une voiture sur un plateau.
+- Boulots à plusieurs : porter le canapé à deux, une tournée de taxi chacun.
 - Un carnet d'entretien qui raconte l'histoire de chaque voiture (kilomètres, réparations, accidents).
 - Des rivaux qui se souviennent du joueur, avec leur propre voiture qui évolue.
 

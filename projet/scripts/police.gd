@@ -261,7 +261,7 @@ func _sanction(kmh: float, kept: float, limit: int, fled: bool) -> void:
 ## Prend l'argent et les points ; renvoie la phrase à afficher.
 func _charge(money: int, points: int) -> String:
 	var paid := mini(money, State.money)
-	State.add_money(-paid)
+	State.add_money(-paid, "Amendes")
 	State.points -= points
 	var text := "Amende : %d €" % money
 	if paid < money:
@@ -270,7 +270,7 @@ func _charge(money: int, points: int) -> String:
 		text += ", %d point%s en moins" % [points, "s" if points > 1 else ""]
 	if State.points <= 0:
 		var course := mini(State.money, 200)
-		State.add_money(-course)
+		State.add_money(-course, "Stage de récupération de points")
 		State.points = 6
 		text += ". Plus de points ! Stage de conduite (%d €), et tu repars avec 6 points" % course
 	elif points > 0:
