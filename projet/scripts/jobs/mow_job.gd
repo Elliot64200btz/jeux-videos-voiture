@@ -47,7 +47,7 @@ func _grow() -> void:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
-	mm.mesh = _tuft()
+	mm.mesh = _tuft(game.world.scenery.noise())
 	var cols := int(_lawn.size.x / STEP)
 	var rows := int(_lawn.size.y / STEP)
 	for i in cols:
@@ -59,7 +59,7 @@ func _grow() -> void:
 		var size := dice.randf_range(0.8, 1.25)
 		var p := ground(_at[k].x, _at[k].y)
 		mm.set_instance_transform(k, Transform3D(Basis(Vector3.UP, dice.randf() * TAU).scaled(Vector3(size, size * dice.randf_range(0.85, 1.2), size)), p))
-		mm.set_instance_color(k, Color(0.75, 0.85, 0.55).lerp(Color(1.0, 0.95, 0.70), dice.randf()))
+		mm.set_instance_color(k, Color(dice.randf(), dice.randf(), 0.0))      # lu par herbe_haute.gdshader
 	_grass = MultiMeshInstance3D.new()
 	_grass.multimesh = mm
 	_grass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -69,7 +69,7 @@ func _grow() -> void:
 
 
 ## Touffe d'herbe haute : trois plans croisés avec la même image que l'herbe du pays.
-static func _tuft() -> ArrayMesh:
+static func _tuft(noise: Texture2D) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for k in 3:
@@ -84,14 +84,12 @@ static func _tuft() -> ArrayMesh:
 			st.add_vertex(corners[i])
 	st.index()
 	var mesh := st.commit()
-	var m := StandardMaterial3D.new()
-	m.albedo_texture = load("res://assets/world/grass_tuft.png")
-	m.albedo_color = Color(0.42, 0.50, 0.24)
-	m.vertex_color_use_as_albedo = true
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	m.alpha_scissor_threshold = 0.42
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.roughness = 0.95
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/herbe_haute.gdshader")
+	m.set_shader_parameter("tuft", load("res://assets/world/grass_tuft.png"))
+	m.set_shader_parameter("lawn", load("res://assets/textures/lawn_diff.jpg"))
+	m.set_shader_parameter("dry", load("res://assets/textures/grass_diff.jpg"))
+	m.set_shader_parameter("noise", noise)
 	mesh.surface_set_material(0, m)
 	return mesh
 

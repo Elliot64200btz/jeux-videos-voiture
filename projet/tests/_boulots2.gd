@@ -59,13 +59,14 @@ func picture(id: String) -> void:
 		await snap(id)
 	elif job is HaulJob:
 		var h := job as HaulJob
-		for k in mini(5, h._loads.size() - 2):
+		var last := mini(5, h._loads.size() - 1)
+		for k in last:
 			await go(h._loads[k]["from"], 0.9)
 			await tap("interact")
 			var to: Vector3 = h._place_of(h._loads[h._hand])
 			await go(to, 1.1, to + (main.avatar.global_position - to).normalized() * 2.4)
 			await tap("interact")
-		await go(h._loads[5]["from"], 0.9)
+		await go(h._loads[last]["from"], 0.9)
 		await snap(id + "_tas", 0.4, -0.3)
 		await tap("interact")
 		var goal: Vector3 = h._place_of(h._loads[h._hand])
