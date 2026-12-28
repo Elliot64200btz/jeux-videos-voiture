@@ -229,6 +229,8 @@ static func make_stock(s: Dictionary, code := "") -> Dictionary:
 	if s.get("recent", false):           # arbres à cames déphasables, essence injectée dans le cylindre
 		e["low"] *= 0.35
 		e["spray"] = 26.0
+		if blown:                        # culasse et échappement refroidis par l'eau, mélange très brassé : il supporte sa pression
+			e["calm"] += 11.0
 	for key: String in s.get("weak", {}):
 		e[key] *= float(s["weak"][key])
 	var top: float = s["ch"][1]

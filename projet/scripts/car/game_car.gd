@@ -9,6 +9,7 @@ signal tire_burst(wheel: int)
 signal struck(at: Vector3, push: Vector3, strength: float, lost: Array)
 
 const Fit := preload("res://scripts/motor/motor_fit.gd")
+const Gearbox := preload("res://scripts/car/gearbox.gd")
 const SPRING := 0.21
 const SAG := 0.55
 ## Tôles qui peuvent s'arracher dans un gros choc.
@@ -416,10 +417,10 @@ func _tune() -> void:
 	var ratios: Array[float] = []
 	for g in info["gears"]:
 		ratios.append(float(g))
-	gear_ratios = ratios
+	gear_ratios = ratios.slice(0, Gearbox.LEFT) if Gearbox.cond(look) <= 0.0 else ratios
 	final_drive = info["final"]
 	reverse_ratio = 3.4
-	shift_time = 0.34
+	shift_time = Gearbox.shift_time(look)
 	idle_rpm = info["idle"]
 	max_rpm = EngineWear.rev_limit(info, look)
 	clutch_out_rpm = idle_rpm + 300.0
@@ -473,6 +474,15 @@ func _tune() -> void:
 	rear_locking_differential_engage_torque = 350.0
 	# report de charge au freinage : l'avant fait l'essentiel du travail
 	front_brake_bias = clampf(float(info["front_weight"]) + 0.52 * 0.85 / float(info["wheelbase"]) + 0.015, 0.6, 0.85)
+
+
+## La boîte vient de casser en roulant : les grands rapports ont disparu.
+func lose_gears() -> void:
+	gear_ratios = gear_ratios.slice(0, Gearbox.LEFT)
+	if is_shifting and requested_gear > Gearbox.LEFT:
+		requested_gear = Gearbox.LEFT
+	current_gear = mini(current_gear, Gearbox.LEFT)
+	audio.crash(6.0)
 
 
 ## Le moteur construit à l'établi remplace la fiche de la voiture : sa courbe, son régime, son poids, son inertie.

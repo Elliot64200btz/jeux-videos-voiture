@@ -5,6 +5,7 @@ extends RefCounted
 ## Le feu ne prend jamais par surprise en roulant : odeur, puis fumée, puis fumée noire, et il reste le temps de s'arrêter.
 
 const Fit := preload("res://scripts/motor/motor_fit.gd")
+const Gearbox := preload("res://scripts/car/gearbox.gd")
 
 signal warned(id: String, text: String)
 signal caught(why: String)
@@ -185,6 +186,7 @@ func _live(car: GameCar, dt: float) -> void:
 	var heat := car.temperature
 	knock = knocking(car.look, turbo, engine, heat) * smoothstep(0.40, 0.80, load)
 	misfire = missing(car.look) * (0.4 + 0.6 * push)
+	_push_box(car, dt)
 	if not car.motor.is_empty() and _push_built(car, push, heat, dt):
 		return
 	_red = _red + dt if revs > 0.955 and push > 0.4 else maxf(0.0, _red - dt * 0.7)
@@ -226,6 +228,19 @@ func _push_built(car: GameCar, push: float, heat: float, dt: float) -> bool:
 	_said.erase("casse")
 	_warn("casse", "%s Marcel peut remorquer la voiture (menu pause)." % why)
 	return true
+
+
+## La boîte de vitesses, quand le moteur est trop fort pour elle.
+func _push_box(car: GameCar, dt: float) -> void:
+	var event := Gearbox.strain(car, dt)
+	if event == "":
+		return
+	_said.erase(event)
+	_warn(event, Gearbox.SAYS[event])
+	if event == "boite_casse":
+		car.lose_gears()
+	else:
+		car.shift_time = Gearbox.shift_time(car.look)
 
 
 func _smoulder(car: GameCar, dt: float, engine: float, load: float, boost: float, heat: float) -> void:

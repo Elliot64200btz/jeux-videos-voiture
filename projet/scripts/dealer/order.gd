@@ -71,7 +71,7 @@ static func entry(o: Dictionary) -> Dictionary:
 		"stickers": [], "finish": o["finish"], "rim": (o["rim"] as Color).to_html(), "rim_style": o["rim_style"], "seat": (o["seat"] as Color).to_html(),
 		"tint": o["tint"], "rust": 0.0, "dirt": 0.0, "age": 0.0, "alignment": 0.0, "plate": CarModel.random_plate(), "impacts": [],
 		"odometer": randf_range(6.0, 14.0), "fuel": 15.0, "growth": 0.0, "leaves": 0.0, "torn": 0.0, "windows": [], "stars": [], "lost_caps": [],
-		"bent": [], "burst": [], "burnt": 0.0, "tune": {}, "extinguisher": 0.0}
+		"bent": [], "burst": [], "burnt": 0.0, "tune": {}, "extinguisher": 0.0, "box": {}}
 
 
 static func trade_value(old: Dictionary) -> int:

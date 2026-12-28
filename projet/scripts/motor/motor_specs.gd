@@ -68,12 +68,12 @@ const ENGINES := {
 		"tale": "Un bloc italien à double arbre, six fois champion du monde des rallyes. Il pousse fort et tôt."},
 	"h5ht": {"code": "H5Ht", "say": "1.3 turbo 16 soupapes", "year": 2018, "layout": "L4", "bore": 72.2, "stroke": 81.4, "rod": 129.0, "pitch": 80.0,
 		"cr": 10.6, "valves": 4, "cams": 2, "ch": [140.0, 5000.0], "nm": [260.0, 1750.0], "red": 6300.0, "idle": 800.0, "boost": 1.5, "air": "turbo",
-		"hold": 380.0, "ron": 95.0, "mass": 105.0, "block": "alu", "recent": true, "drive": "chaine", "price": 2200, "ve": 1.148, "rc": 6100.0, "tn": 2880.0, "fade": 0.93,
+		"hold": 380.0, "ron": 95.0, "mass": 105.0, "block": "alu", "recent": true, "drive": "chaine", "price": 2200, "ve": 0.948, "rc": 6500.0, "tn": 4130.0, "fade": 0.53,
 		"tale": "Un petit bloc d'aujourd'hui : injection directe et turbo minuscule. Il pousse dès 1 700 tours comme un deux litres d'autrefois."},
 	# --- Trois cylindres en ligne ---
 	"g16e": {"code": "G16E-GTS", "say": "1.6 turbo, trois cylindres", "year": 2020, "layout": "L3", "bore": 87.5, "stroke": 89.7, "rod": 147.0, "pitch": 97.0,
 		"cr": 10.5, "valves": 4, "cams": 2, "ch": [261.0, 6500.0], "nm": [360.0, 3000.0], "red": 7200.0, "idle": 900.0, "boost": 1.8, "air": "turbo",
-		"hold": 600.0, "ron": 98.0, "mass": 109.0, "block": "alu", "recent": true, "drive": "chaine", "price": 6900, "ve": 1.298, "rc": 9030.0, "tn": 3830.0, "fade": 0.62,
+		"hold": 600.0, "ron": 98.0, "mass": 109.0, "block": "alu", "recent": true, "drive": "chaine", "price": 6900, "ve": 0.982, "rc": 7740.0, "tn": 4580.0, "fade": 0.74,
 		"tale": "Trois cylindres et plus de 260 chevaux : à sa sortie, le trois cylindres de série le plus puissant du monde. Né pour les rallyes."},
 	# --- À plat ---
 	"fa24": {"code": "FA24D", "say": "2.4 atmosphérique, quatre cylindres à plat", "year": 2021, "layout": "H4", "bore": 94.0, "stroke": 86.0, "rod": 129.0, "pitch": 113.0,

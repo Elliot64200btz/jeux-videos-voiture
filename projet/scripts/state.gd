@@ -61,15 +61,16 @@ var bent: Array = []                     # roues voilées ou de travers, de 0 à
 var burst: Array = []                    # pneus éclatés (0 avant gauche, 1 avant droit, 2 et 3 derrière)
 var burnt := 0.0                         # caisse brûlée : 1, il ne reste que la tôle nue
 var tune := {}                           # réglages du moteur (voir EngineWear.RANGE)
+var box := {}                            # embrayage et boîte de vitesses (scripts/car/gearbox.gd)
 var extinguisher := 0.0                  # ce qui reste dans l'extincteur de bord (0 : aucun, ou vide)
 
 const CAR_FIELDS := ["car_id", "slots", "paint", "second", "stripes", "stickers", "finish", "rim", "rim_style", "seat", "tint",
 	"rust", "dirt", "age", "alignment", "plate", "impacts", "odometer", "fuel",
-	"growth", "leaves", "torn", "windows", "stars", "lost_caps", "bent", "burst", "burnt", "tune", "extinguisher"]
+	"growth", "leaves", "torn", "windows", "stars", "lost_caps", "bent", "burst", "burnt", "tune", "extinguisher", "box"]
 const LOOK_FIELDS := ["paint", "second", "stripes", "stickers", "finish", "rim", "rim_style", "seat", "tint", "rust", "dirt", "age",
-	"alignment", "plate", "growth", "leaves", "torn", "windows", "stars", "lost_caps", "bent", "burst", "burnt", "tune", "extinguisher"]
+	"alignment", "plate", "growth", "leaves", "torn", "windows", "stars", "lost_caps", "bent", "burst", "burnt", "tune", "extinguisher", "box"]
 ## Valeurs des voitures enregistrées avant l'arrivée de ces réglages.
-const LOOK_DEFAULTS := {"stickers": [], "growth": 0.0, "leaves": 1.0, "torn": 0.0, "windows": [], "stars": [], "lost_caps": [], "bent": [], "burst": [], "burnt": 0.0, "tune": {}, "extinguisher": 0.0}
+const LOOK_DEFAULTS := {"stickers": [], "growth": 0.0, "leaves": 1.0, "torn": 0.0, "windows": [], "stars": [], "lost_caps": [], "bent": [], "burst": [], "burnt": 0.0, "tune": {}, "extinguisher": 0.0, "box": {}}
 
 ## L'histoire de chaque épave de départ. gone : pièces disparues ; odd : panneaux venus d'une autre voiture (teinte, rouille) ;
 ## low : pièces presque mortes ; caps : roues nues ; broken : vitres brisées ; star : impact du pare-brise (x, hauteur, rayon).
@@ -196,6 +197,7 @@ func new_game(id: String, person: Dictionary) -> void:
 	burnt = 0.0
 	tune = {}
 	extinguisher = 0.0
+	box = {}
 	fuel = 20.0
 	garage = []
 	market = []
@@ -288,7 +290,7 @@ func used_car(id: String, cond: float) -> Dictionary:
 		"plate": CarModel.random_plate(), "impacts": wreck_impacts(id) if cond < 0.45 else [], "odometer": randf_range(9000.0, 95000.0) if recent else randf_range(80000.0, 260000.0),
 		"fuel": randf_range(6.0, 16.0), "growth": 0.0, "leaves": 0.0, "torn": clampf(0.85 - cond, 0.0, 0.7), "windows": [], "stars": [],
 		"lost_caps": [randi() % 4] if cond < 0.65 and randf() < 0.5 else [], "bent": [], "burst": [], "burnt": 0.0, "tune": {},
-		"extinguisher": 0.5 if id in ["rallye", "tempesta", "fourgon"] else 0.0}
+		"extinguisher": 0.5 if id in ["rallye", "tempesta", "fourgon"] else 0.0, "box": {}}
 	out["price"] = int(car_value(out) * randf_range(0.92, 1.12) / 10.0) * 10
 	return out
 
