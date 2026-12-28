@@ -360,7 +360,7 @@ func take(i: int) -> void:
 		_mine = i
 		game._put_player_car(_place_of(i))
 		_park(old)
-	State.add_money(-int(CARS[i][1]))
+	State.add_money(-int(CARS[i][1]), "Voiture de la casse")
 	Son.play("ui_argent", -4.0)
 	game.car.stubborn = 2
 	State.story["todo"] = FAULTS.keys().filter(func(f: String) -> bool: return f in CARS[i][5])

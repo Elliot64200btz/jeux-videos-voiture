@@ -506,7 +506,7 @@ func _part_card(slot: String) -> void:
 func _buy(slot: String, price: int) -> void:
 	if State.money < price:
 		return
-	State.add_money(-price)
+	State.add_money(-price, "Pièces neuves")
 	State.add_to_inventory(State.make_part(slot, "std", 1.0))
 	Son.play("ui_argent", -6.0, 1.0, "Interface")
 	say("%s : pièce neuve dans ton coffre, à toi de la monter." % Data.PARTS[slot]["name"])
@@ -975,7 +975,7 @@ func _drop_draft() -> void:
 func _pay(price: int, sound: String, text: String) -> void:
 	if State.money < price or _draft.is_empty():
 		return
-	State.add_money(-price)
+	State.add_money(-price, "Atelier et peinture")
 	if _draft.has("paint") or _draft.has("finish") or _draft.has("stripes") or _draft.has("second"):
 		for slot in Data.PANELS:                     # toute la carrosserie passe en cabine
 			var part = State.slots.get(slot)
@@ -1448,7 +1448,7 @@ func _serve(id: String) -> void:
 	var price := _service_price(id)
 	if State.money < price:
 		return
-	State.add_money(-price)
+	State.add_money(-price, "Entretien")
 	match id:
 		"burnt":
 			var helped := Blaze.rebuild(State.slots, car.look, State.money < 700)
@@ -1515,7 +1515,7 @@ func _serve(id: String) -> void:
 func _fix_panel(slot: String) -> void:
 	if State.money < 30 or State.slots.get(slot) == null:
 		return
-	State.add_money(-30)
+	State.add_money(-30, "Tôlerie")
 	var part: Dictionary = State.slots[slot]
 	part["cond"] = maxf(float(part["cond"]), 0.92)
 	part["rust"] = 0.0

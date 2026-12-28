@@ -470,7 +470,7 @@ func _contest(m: Modal) -> void:
 	rows.sort_custom(func(a, b): return a[1] > b[1] or (a[1] == b[1] and a[2]))
 	var place := rows.find_custom(func(r): return r[2]) + 1
 	var prize: int = PRIZES[mini(place, PRIZES.size()) - 1]
-	State.add_money(prize)
+	State.add_money(prize, "Concours du rassemblement")
 	var record: Dictionary = State.records.get("concours", {"wins": 0, "best": 99})
 	record["best"] = mini(int(record.get("best", 99)), place)
 	if place == 1:
@@ -504,7 +504,7 @@ func _parts_home(m: Modal) -> void:
 func _buy(m: Modal, row: Array) -> void:
 	if State.money < int(row[1]) or not _parts.has(row):
 		return
-	State.add_money(-int(row[1]))
+	State.add_money(-int(row[1]), "Achats au rassemblement")
 	State.add_to_inventory(row[0])
 	_parts.erase(row)
 	Son.play("ui_argent", -4.0, 1.0, "Interface")

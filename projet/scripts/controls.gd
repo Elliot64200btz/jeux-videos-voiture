@@ -7,7 +7,7 @@ const KEYS := {
 	"right": [KEY_D, KEY_RIGHT], "handbrake": [KEY_SPACE], "jump": [KEY_SPACE], "interact": [KEY_E], "enter": [KEY_F],
 	"camera": [KEY_C], "reset": [KEY_R], "lights": [KEY_L], "radio": [KEY_N], "map": [KEY_SEMICOLON, KEY_M], "blink_left": [KEY_Z], "blink_right": [KEY_X], "horn": [KEY_H], "gearbox": [KEY_T],
 	"shift_up": [KEY_SHIFT], "shift_down": [KEY_CTRL], "run": [KEY_SHIFT], "pause": [KEY_ESCAPE],
-	"accept": [KEY_O], "decline": [KEY_I], "chat": [KEY_ENTER, KEY_KP_ENTER], "players": [KEY_TAB],
+	"accept": [KEY_O], "decline": [KEY_I], "chat": [KEY_ENTER, KEY_KP_ENTER], "players": [KEY_TAB], "phone": [KEY_P],
 	# À pied : mêmes touches que la conduite, mais le stick gauche à la manette
 	"move_forward": [KEY_W, KEY_UP], "move_back": [KEY_S, KEY_DOWN],
 }
@@ -16,6 +16,7 @@ const BUTTONS := {
 	"reset": JOY_BUTTON_BACK, "lights": JOY_BUTTON_DPAD_UP, "horn": JOY_BUTTON_LEFT_STICK,
 	"gearbox": JOY_BUTTON_DPAD_DOWN, "radio": JOY_BUTTON_DPAD_RIGHT, "map": JOY_BUTTON_DPAD_LEFT, "shift_up": JOY_BUTTON_RIGHT_SHOULDER,
 	"shift_down": JOY_BUTTON_LEFT_SHOULDER, "run": JOY_BUTTON_LEFT_SHOULDER, "pause": JOY_BUTTON_START,
+	"phone": JOY_BUTTON_DPAD_UP,
 	"accept": JOY_BUTTON_RIGHT_STICK, "chat": JOY_BUTTON_RIGHT_STICK,
 }
 const AXES := {

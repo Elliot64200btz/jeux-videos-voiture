@@ -98,6 +98,8 @@ func _day_check() -> void:
 	var now := hour()
 	if before is float and float(before) >= 0.0 and now < float(before) - 1.0:
 		JobBook.next_day()
+		var hot := JobBook.rush()
+		game.text_from(JobBook.BOSSES[JobBook.JOBS[hot]["boss"]]["name"], "J'ai un coup de feu aujourd'hui : %s, payé moitié plus. Tu viens ?" % str(JobBook.JOBS[hot]["title"]).to_lower())
 	b["hour"] = now
 
 
@@ -161,8 +163,11 @@ func finish(quality: float, lines: Array, remark: String) -> void:
 	var total := 0
 	for l in lines:
 		total += int(l[1])
+	if job.id == JobBook.rush() and total > 1:
+		lines = lines + [["Coup de feu du jour", total / 2]]
+		total += total / 2
 	total = maxi(0, total)
-	State.add_money(total)
+	State.add_money(total, JobBook.JOBS[job.id]["title"])
 	JobBook.note_done(job.id, quality, total)
 	var stars := JobBook.stars(job.boss)
 	JobBook.add_rep(job.boss, 7.0 if quality >= 0.85 else (4.0 if quality >= 0.6 else (0.5 if quality >= 0.35 else -6.0)))
@@ -203,7 +208,7 @@ func stop(reason: String) -> void:
 	var job := current
 	var due := maxi(0, job.due())
 	if due > 0:
-		State.add_money(due)
+		State.add_money(due, JobBook.JOBS[job.id]["title"])
 		JobBook.book()["earned"] = int(JobBook.book()["earned"]) + due
 	var blame := reason in ["choix", "loin", "voiture"]
 	if blame:
@@ -273,7 +278,7 @@ func work_menu(m: Modal, boss: String) -> void:
 		if j["boss"] != boss:
 			continue
 		var why := refusal(id)
-		m.add_button("%s : %s" % [j["title"], j["gain"]] if why == "" else j["title"], _brief.bind(id), why == "" and not game.driving)
+		m.add_button("%s : %s" % [j["title"], j["gain"]] if why == "" else j["title"], brief.bind(id), why == "" and not game.driving)
 		if why != "":
 			m.add_text(why)
 	if game.driving:
@@ -283,7 +288,7 @@ func work_menu(m: Modal, boss: String) -> void:
 
 
 ## La première fois, le patron explique tout ; ensuite on y va directement.
-func _brief(id: String) -> void:
+func brief(id: String) -> void:
 	if JobBook.help(id) < 2:
 		start(id)
 		return

@@ -5,6 +5,11 @@ const MotorStand := preload("res://scripts/motor/motor_stand.gd")
 const MotorBench := preload("res://scripts/ui/motor_bench.gd")
 const Story := preload("res://scripts/story/story.gd")
 const Homes := preload("res://scripts/world/homes.gd")
+const Phone := preload("res://scripts/phone/phone.gd")
+const PhoneBook := preload("res://scripts/phone/phone_book.gd")
+const FriendPost := preload("res://scripts/phone/friend_post.gd")
+const Deals := preload("res://scripts/phone/deals.gd")
+const Taxi := preload("res://scripts/phone/taxi.gd")
 const CAR_START := Vector3(-75, 0.1, 58)
 const SETTINGS_PATH := "user://settings.cfg"
 const PASSERBY_LINES := [
@@ -64,7 +69,10 @@ var _preview_person: NPC
 var _donor := {}
 var _donor_root: Node
 var _donor_id := ""
-var jobs: Jobs                           # petits boulots à pied
+var jobs: Jobs                           # petits boulots
+var courier: FriendPost                  # numéro, amis et messages du téléphone
+var deals: Deals                         # petites annonces en cours
+var taxi: Taxi
 var _interaction := Callable()
 var _autosave := 20.0
 var _gearbox_auto := true
@@ -434,6 +442,16 @@ func _start_game(after := Callable()) -> void:
 	jobs = Jobs.new()
 	add_child(jobs)
 	jobs.setup(self)
+	courier = FriendPost.new()
+	courier.pseudo = _name
+	courier.news.connect(_on_phone_news)
+	add_child(courier)
+	deals = Deals.new()
+	add_child(deals)
+	deals.setup(self)
+	taxi = Taxi.new()
+	add_child(taxi)
+	taxi.setup(self)
 	online.pseudo = _name
 	online.badge = _badge
 	hud.put_behind(NameTags.new(online))
@@ -554,7 +572,7 @@ func _on_bumped(_other: TrafficCar, strength: float) -> void:
 	if strength > 2.0:
 		var cost := mini(State.money, int(clampf(strength * 6.0, 10.0, 120.0)))
 		if cost > 0:
-			State.add_money(-cost)
+			State.add_money(-cost, "Constat d'accident")
 		hud.toast("%s%s" % [ANGRY[randi() % ANGRY.size()], "      Constat : −%d €" % cost if cost > 0 else ""])
 
 
@@ -568,7 +586,7 @@ func _on_street_car(_who: Node3D, strength: float) -> void:
 		return
 	var cost := mini(State.money, int(clampf(strength * 7.0, 10.0, 140.0)))
 	if cost > 0:
-		State.add_money(-cost)
+		State.add_money(-cost, "Constat d'accident")
 	hud.toast("%s%s" % [NEIGHBOURS[randi() % NEIGHBOURS.size()], "      Constat : −%d €" % cost if cost > 0 else ""])
 
 
@@ -841,6 +859,8 @@ func _find_interaction() -> Array:
 	if flames != "":
 		return [flames, Callable()]
 	var work := jobs.offer(pos)
+	if work.is_empty() and jobs.current == null:
+		work = deals.offer(pos)
 	if not work.is_empty():
 		return [key + work[0], work[1]]
 	var best: Dictionary = {}
@@ -918,6 +938,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			camera.next_view()
 	elif event.is_action_pressed("reset") and driving and not events.watching:
 		_reset_car()
+	elif event.is_action_pressed("phone") and not (driving and event is InputEventJoypadButton):
+		open_phone()
 	elif event.is_action_pressed("lights") and driving:
 		car.toggle_lights()
 		Son.play("clignotant_tic", -6.0)
@@ -1315,6 +1337,8 @@ func _on_modal_closed(m: Modal) -> void:
 	get_tree().paused = false
 	hud.visible = true
 	avatar.body.visible = not driving
+	if avatar.body.gesture_kind == "telephone":
+		avatar.body.stop_gesture()
 	hands_on()
 	if race.state == "done" and not events.watching:
 		events.clear()
@@ -1359,7 +1383,7 @@ func _buy_junk(entry: Dictionary) -> void:
 		hud.toast("Il te manque %d €." % (price - State.money))
 		return
 	var part: Dictionary = entry["part"]
-	State.add_money(-price)
+	State.add_money(-price, "Pièces de la casse")
 	State.add_to_inventory(part)
 	entry["node"].queue_free()
 	junk.erase(entry)
@@ -1487,7 +1511,7 @@ func _take_car(m: Modal, index: int, where: Transform3D) -> void:
 
 func _sell_car(m: Modal, index: int, value: int) -> void:
 	State.garage.remove_at(index)
-	State.add_money(value)
+	State.add_money(value, "Vente d'une voiture")
 	Son.play("ui_argent", -4.0)
 	_save()
 	_garage_home(m)
@@ -1496,7 +1520,7 @@ func _sell_car(m: Modal, index: int, value: int) -> void:
 ## Dépannage : Marcel ramène la voiture au garage, avec un fond d'essence.
 func _tow(free := false) -> void:
 	var cost := 0 if free else mini(40, State.money)
-	State.add_money(-cost)
+	State.add_money(-cost, "Dépannage de Marcel")
 	car.teleport(Transform3D(Basis(Vector3.UP, PI), Vector3(-80, 0.12, 40)))
 	car.fuel = maxf(car.fuel, 6.0)
 	if not driving:
@@ -1521,7 +1545,7 @@ func _buy_tool(m: Modal, id: String) -> void:
 	var price: int = Data.TOOLS[id]["price"]
 	if State.money < price or State.tools.has(id):
 		return
-	State.add_money(-price)
+	State.add_money(-price, "Outils")
 	State.tools.append(id)
 	_save()
 	_garage_tools(m)
@@ -1544,7 +1568,7 @@ func _sell(m: Modal, index: int, price: int, rate: float, back: Callable) -> voi
 	if index >= State.inventory.size():
 		return
 	State.take_part(index)
-	State.add_money(price)
+	State.add_money(price, "Vente de pièces")
 	_save()
 	_sell_menu(m, rate, back)
 
@@ -1586,6 +1610,7 @@ func _pause_home(m: Modal) -> void:
 	m.clear()
 	m.add_button("Reprendre", m.close)
 	m.add_button("Partie entre amis : joueurs et code" if together() else "Jouer avec des amis", _open_online)
+	m.add_button("Sortir mon téléphone", open_phone)
 	m.add_button("Voir les commandes", _pause_controls.bind(m))
 	m.add_button("Images par seconde : %s (clique pour changer)" % ("30, mode économie" if _fps == 30 else str(_fps)), _toggle_fps.bind(m))
 	m.add_button("Qualité de l'image : %s (clique pour changer)" % Graphics.NAMES[_quality].to_lower(), _next_quality.bind(m))
@@ -1627,7 +1652,7 @@ func _pause_controls(m: Modal) -> void:
 			"Caméra : %s      Phares : %s      Klaxon : %s" % [c.call("camera"), c.call("lights"), c.call("horn")],
 			"Carte et GPS : %s      Radio : %s      Clignotants : %s et %s" % [c.call("map"), c.call("radio"), c.call("blink_left"), c.call("blink_right")],
 			"Boîte manuelle : %s, puis %s et %s      Remettre sur la route : %s" % [c.call("gearbox"), c.call("shift_up"), c.call("shift_down"), c.call("reset")],
-			"Courir à pied : %s      Pause : %s" % [c.call("run"), c.call("pause")],
+			"Courir à pied : %s      Téléphone : %s      Pause : %s" % [c.call("run"), c.call("phone"), c.call("pause")],
 			"Manette : stick gauche pour tourner et marcher, gâchettes pour accélérer et freiner, B frein à main, Y monter, A interagir."]:
 		m.add_text(line, UIKit.TEXT)
 
@@ -1736,11 +1761,38 @@ func _quit() -> void:
 func _say_goodbye() -> void:
 	var host: bool = online.hosting() and online.code() != ""
 	online.quit()
-	if host:
+	if courier.goodbye() or host:
 		await get_tree().create_timer(0.8, true, false, true).timeout
 
 
 # --- Entre amis --------------------------------------------------------------------------------------
+
+## Le téléphone du joueur. first : l'appli à ouvrir.
+func open_phone(first := "") -> void:
+	if events.active() or taxi.riding or (story != null and story.step() == "taxi"):
+		hud.toast("Pas maintenant.")
+		return
+	if driving and car.linear_velocity.length() > 1.0:
+		hud.toast("Pas de téléphone au volant ! Arrête-toi d'abord.")
+		return
+	get_tree().paused = false
+	_open_modal(Phone.new(self, first))
+	if not driving:
+		avatar.body.gesture("telephone")
+
+
+## Un message d'un habitant : il sonne, et reste dans le téléphone.
+func text_from(who: String, text: String) -> void:
+	PhoneBook.note_text(who, text)
+	_on_phone_news(who, text)
+
+
+func _on_phone_news(title: String, text: String) -> void:
+	Son.play("sonnette", -16.0, 1.6, "Interface")
+	hud.toast("%s %s : %s" % [Dessins.icon("telephone"), title, text if text.length() < 90 else text.left(88) + "…"])
+	if modal is Phone:
+		(modal as Phone).redraw()
+
 
 func together() -> bool:
 	return online != null and online.active()
@@ -1765,6 +1817,7 @@ func set_player_name(text: String) -> void:
 		_badge = Crypto.new().generate_random_bytes(8).hex_encode()
 	online.pseudo = _name
 	online.badge = _badge
+	courier.pseudo = _name
 	online.link.update_card({"nom": NetTidy.player_name(_name)})
 	_save_settings()
 
@@ -1793,6 +1846,8 @@ func doing() -> String:
 		return "bricole"
 	if modal is BigMap:
 		return "carte"
+	if modal is Phone:
+		return "telephone"
 	if _away:
 		return "absent"
 	return "menu" if modal != null else ""
@@ -1824,6 +1879,9 @@ func go_to_friend(id: int) -> void:
 
 func _update_dash() -> void:
 	hud.set_clock("%02d:%02d" % [int(world.weather.hour), int(fmod(world.weather.hour, 1.0) * 60.0)])
+	courier.room = online.code() if online.hosting() else ""
+	courier.crowd = online.players.size() + 1
+	hud.set_letters(courier.waiting() + PhoneBook.unread())
 	if not driving:
 		hud.set_dash(null)
 		return
@@ -1868,7 +1926,7 @@ func _markers() -> Array:
 		out.append([Vector2(Meet.CENTER.x, Meet.CENTER.z), Color(1.0, 0.45, 0.70), "Rassemblement", "R"])
 	if not driving and (story == null or story.step() != "choix"):
 		out.append([Vector2(car.global_position.x, car.global_position.z), Color(1.0, 0.85, 0.2), "Ta voiture", "", true])
-	return out + jobs.markers() + _friends_on_map(online.players.keys())
+	return out + jobs.markers() + deals.markers() + _friends_on_map(online.players.keys())
 
 
 func _friends_on_map(ids: Array) -> Array:
@@ -1957,6 +2015,7 @@ func _tip_once(id: String, text: String) -> void:
 		return
 	State.tips_seen.append(id)
 	hud.tip(text)
+	PhoneBook.note_text("Marcel", text, false)
 
 
 func _welcome() -> void:

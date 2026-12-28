@@ -26,6 +26,8 @@ var _dash: Dash
 var _warn: Label
 var _warn_panel: PanelContainer
 var _clock: Label
+var _letters: Label
+var _unread := 0
 
 
 func _ready() -> void:
@@ -48,6 +50,9 @@ func _ready() -> void:
 	first.add_child(_money)
 	_clock = UIKit.label("", 16, UIKit.MUTED)
 	first.add_child(_clock)
+	_letters = UIKit.label("", 16, Color(0.55, 0.85, 1.0))
+	first.add_child(_letters)
+	_letters.visible = false
 	_objective = UIKit.wrapped("", 15, UIKit.TEXT)
 	_objective.custom_minimum_size.x = 300
 	tl.add_child(_objective)
@@ -125,6 +130,14 @@ func _anchor(node: Control, root: Control, preset: int, offset: Vector2, size: V
 
 func set_money(amount: int) -> void:
 	_money.text = "%d €" % amount
+
+
+## Messages à lire sur le téléphone.
+func set_letters(count: int) -> void:
+	if count != _unread:
+		_unread = count
+		_letters.text = "  %s %d" % [Dessins.icon("telephone"), count]
+		_letters.visible = count > 0
 
 
 func set_objective(text: String) -> void:

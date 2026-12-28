@@ -7,7 +7,7 @@ const KIND := 2                          # paquet « à pied »
 const COLORS := [Color(0.42, 0.78, 1.0), Color(1.0, 0.45, 0.42), Color(0.56, 0.92, 0.46), Color(1.0, 0.60, 0.88),
 	Color(0.74, 0.64, 1.0), Color(0.36, 0.92, 0.85), Color(0.84, 0.72, 0.60), Color(0.88, 0.96, 0.45)]
 const BEHIND := 130.0                    # à pied, on le montre un peu dans le passé : son pas reste régulier
-const DOINGS := {"bricole": "bricole sa voiture", "menu": "regarde un menu", "carte": "regarde la carte", "personnage": "se change", "absent": "s'est absenté", "epreuve": "en pleine épreuve",
+const DOINGS := {"bricole": "bricole sa voiture", "menu": "regarde un menu", "carte": "regarde la carte", "personnage": "se change", "absent": "s'est absenté", "telephone": "regarde son téléphone", "epreuve": "en pleine épreuve",
 	"boulot_garage": "aide Marcel au garage", "boulot_tri": "trie les métaux", "boulot_livraison": "livre dans le village"}
 
 var id := 0

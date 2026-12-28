@@ -118,6 +118,13 @@ static func next_day() -> void:
 	b["today"] = {}
 
 
+## Le boulot qui paie moitié plus aujourd'hui.
+static func rush() -> String:
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([State.plate, day(), "coup de feu"])
+	return ORDER[r.randi() % ORDER.size()]
+
+
 static func is_open(boss: String, hour: float) -> bool:
 	return hour >= float(BOSSES[boss]["open"]) and hour < float(BOSSES[boss]["close"])
 

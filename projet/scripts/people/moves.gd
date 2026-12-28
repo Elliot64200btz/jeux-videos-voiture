@@ -2,7 +2,7 @@ class_name Moves
 extends RefCounted
 ## Mouvements réglés à la main (voir Motion) : saut, réception, franchissement d'un obstacle, et gestes de travail.
 
-const GESTURES := ["porter", "accroupi", "penche", "frotter", "ramasser", "pousser", "arroser"]
+const GESTURES := ["porter", "accroupi", "penche", "frotter", "ramasser", "pousser", "arroser", "telephone"]
 
 static var _made := {}
 
@@ -235,5 +235,11 @@ static func _gesture(kind: String) -> Array:
 				"main_d": [[0.0, [0.10, 1.02, -0.32, 0.0, 0.25, -1.3]], [1.5, [0.20, 1.02, -0.30, 0.0, -0.25, -1.3]], [3.0, [0.10, 1.02, -0.32, 0.0, 0.25, -1.3]]],
 				"main_g": [[0.0, [-0.08, 1.02, -0.50, 0.0, 0.10, 1.9]], [1.5, [0.10, 1.02, -0.52, 0.0, -0.40, 1.9]], [3.0, [-0.08, 1.02, -0.50, 0.0, 0.10, 1.9]]],
 				"prise_g": [[0.0, [0.8]]], "prise_d": [[0.0, [0.9]]]})
+			return [m, true, false]
+		"telephone":
+			m = Motion.of({
+				"dos": [[0.0, [0.06, 0, 0]], [2.0, [0.08, 0.03, 0]], [4.0, [0.06, 0, 0]]], "tete": [[0.0, [0.42, -0.10]], [2.0, [0.46, -0.06]], [4.0, [0.42, -0.10]]],
+				"main_d": [[0.0, [0.09, 1.20, -0.33, 0.55, 0.35, -1.2]], [2.0, [0.10, 1.19, -0.33, 0.55, 0.35, -1.2]], [4.0, [0.09, 1.20, -0.33, 0.55, 0.35, -1.2]]],
+				"prise_d": [[0.0, [0.55]]]})
 			return [m, true, false]
 	return []

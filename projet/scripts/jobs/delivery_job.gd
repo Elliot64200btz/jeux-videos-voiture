@@ -6,26 +6,8 @@ extends Job
 const GOODS := {
 	"baguette": ["baguette", "baguettes"], "boule": ["boule de campagne", "boules de campagne"], "sachet": ["sachet de croissants", "sachets de croissants"],
 	"journal": ["journal", "journaux"], "colis_petit": ["petit colis", "petits colis"], "colis_moyen": ["gros colis", "gros colis"], "colis_long": ["colis long", "colis longs"]}
-## Les habitants : nom, femme ou non, âge, manie, et ce qu'ils disent en ouvrant (pain, puis colis).
-const PEOPLE := [
-	["Mme Perrin", 1, 0.95, "sourd", "« Vous dites ? Le pain ? Oui, oui, comme d'habitude ! »", "« Un colis ? Parlez plus fort, mon petit. »"],
-	["M. Colas", 0, 0.7, "", "« Ah, le journal. Voyons si mon canard a encore perdu la course. »", "« C'est mon rétroviseur ! Le troisième. Cette rue est trop étroite. »"],
-	["Mme Diallo", 1, 0.35, "", "« Parfait, les enfants ont fini hier soir ce que j'avais gardé pour ce matin. »", "« Ah, les plaquettes ! Mon mari dit qu'il les montera dimanche. Lequel, il ne dit pas. »"],
-	["M. Vasseur", 0, 0.55, "chien", "« N'ayez pas peur, il aboie mais il n'a plus de dents. »", "« Rex ! Laisse le monsieur ! Pardon. C'est pour moi, ça ? »"],
-	["Mlle Marchetti", 1, 0.15, "", "« Chut, je révise. Merci, tu me sauves mon petit-déjeuner. »", "« Mon pommeau de vitesse ! Enfin une vraie priorité dans ma vie. »"],
-	["M. Nguyen", 0, 0.5, "", "« Croustillante ? Faites voir… Oui. Vous pouvez partir. »", "« Vous êtes à l'heure. Notez-le, ça n'arrive jamais. »"],
-	["Mme Roussel", 1, 0.6, "bavard", "« Entrez, entrez ! Enfin non, restez là, j'ai lavé. Vous savez ce que m'a dit la voisine ? »", "« Posez ça là. Non, là. Non… là. Voilà. Je vous ai parlé de mon genou ? »"],
-	["M. Lemaire", 0, 0.85, "absent", "", ""],
-	["M. Garcia", 0, 0.3, "", "« Je rentre du boulot, moi. Alors bonne nuit, et merci. »", "« Le filtre à air ! Elle va respirer, ma vieille. »"],
-	["Mme Schmitt", 1, 0.75, "", "« Vous êtes le nouveau ? L'ancien écrasait les croissants. »", "« Josiane emballe toujours comme si ça partait sur la Lune. »"],
-	["M. Benali", 0, 0.4, "", "« Hé, tu es celui qui retape l'épave de Marcel ! Respect. »", "« Des bougies ! Avec ça, elle démarre au quart de tour. Enfin, j'espère. »"],
-	["Mme Fournier", 1, 0.5, "absent", "", ""],
-	["M. Petit", 0, 0.65, "", "« Je fais deux mètres et je m'appelle Petit. Allez-y, riez. »", "« Merci. Et le joint aussi ? Non ? Bon. On attendra le joint. »"],
-	["Mme Da Silva", 1, 0.45, "", "« Merci ! Tenez, gardez la monnaie, vous avez couru. »", "« Ah, mon essuie-glace. Il a plu trois semaines, évidemment il arrive au soleil. »"],
-	["Dr Morel", 0, 0.6, "", "« Vite, j'ai un patient. Enfin, il est patient, lui. »", "« Un colis ? Pas des radiographies, j'espère. »"],
-	["Mme Lambert", 1, 0.25, "", "« Le bébé vient de s'endormir. Merci de ne pas avoir… bon, il est réveillé. »", "« C'est le siège enfant ! Enfin son attache. Merci ! »"],
-]
 const WRONG := ["« Ah non, je n'ai rien demandé. Regardez le numéro ! »", "« Ce n'est pas ici. Mais ça sent bon. »", "« Vous vous trompez de porte, jeune gens. »"]
+const Village := preload("res://scripts/jobs/village.gd")
 const START := Jobs.PAULETTE
 
 var _doors: Array = []                   # toutes les portes : {at, yaw, number, street, who, sill}
@@ -92,41 +74,26 @@ func _angle(p: Vector3) -> float:
 
 # --- Les portes ---------------------------------------------------------------------------------------------------
 
-## Numérote les portes du village, rue par rue, et y pose une plaque bleue. Chaque habitant garde sa maison.
+## Pose la plaque bleue à côté de chaque porte (voir Village : chaque habitant garde sa maison).
 func _number_doors() -> void:
-	var rows := {"rue Principale": [], "rue du Lavoir": [], "rue Basse": []}
-	for d: Array in game.world.doors:
-		var p: Vector3 = d[0]
-		if p.z > 2.0 and p.z < 6.0 and p.x > -84.0 and p.x < -24.0:
-			rows["rue Principale"].append(d)
-		elif absf(p.x - 64.75) < 1.5 and p.z > 20.0 and p.z < 75.0:
-			rows["rue du Lavoir"].append(d)
-		elif absf(p.z - 71.0) < 1.5 and p.x > -36.0 and p.x < 52.0:
-			rows["rue Basse"].append(d)
+	_doors = Village.doors(game.world)
 	var blue := JobProps.paint(Color(0.02, 0.07, 0.24), 0.25)
 	var white := JobProps.paint(Color(0.85, 0.86, 0.86), 0.3)
 	var mb := MeshBuilder.new()
-	var who := 0
-	for street: String in rows:
-		var list: Array = rows[street]
-		list.sort_custom(func(a: Array, b: Array) -> bool: return a[0].x + a[0].z < b[0].x + b[0].z)
-		var number := 1
-		for d: Array in list:
-			var face := Basis(Vector3.UP, d[1])
-			var plate: Vector3 = d[0] + face * Vector3(-0.86, 1.66, 0.03)
-			mb.box(white, plate, Vector3(0.25, 0.19, 0.016), d[1])
-			mb.box(blue, plate + face * Vector3(0, 0, 0.004), Vector3(0.232, 0.172, 0.016), d[1])
-			JobProps.text(self, str(number), plate + face * Vector3(0, 0, 0.014), float(d[1]) + PI, 0.15, Color(0.95, 0.96, 0.97), 30.0, "large")
-			_doors.append({"at": d[0] + face * Vector3(0, 0, 0.75), "sill": d[0], "yaw": d[1], "number": number, "street": street, "who": PEOPLE[who % PEOPLE.size()]})
-			who += 1
-			number += 2
+	for d: Dictionary in _doors:
+		var yaw: float = d["yaw"]
+		var face := Basis(Vector3.UP, yaw)
+		var plate: Vector3 = d["sill"] + face * Vector3(-0.86, 1.66, 0.03)
+		mb.box(white, plate, Vector3(0.25, 0.19, 0.016), yaw)
+		mb.box(blue, plate + face * Vector3(0, 0, 0.004), Vector3(0.232, 0.172, 0.016), yaw)
+		JobProps.text(self, str(d["number"]), plate + face * Vector3(0, 0, 0.014), yaw + PI, 0.15, Color(0.95, 0.96, 0.97), 30.0, "large")
 	var holder := Node3D.new()
 	add_child(holder)
 	mb.commit(holder)
 
 
 func _address(door: Dictionary) -> String:
-	return "%s, au %d %s" % [door["who"][0], door["number"], door["street"]]
+	return "%s, au %s" % [door["who"][0], Village.address(door)]
 
 
 func _stop_at(door: Dictionary) -> Dictionary:

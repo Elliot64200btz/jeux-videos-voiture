@@ -307,7 +307,7 @@ func pay(price: int) -> bool:
 		Son.play("ui_clic", -8.0, 0.7, "Interface")
 		return false
 	if price != 0:
-		State.add_money(-price)
+		State.add_money(-price, "Moteur du banc")
 		Son.play("ui_argent", -9.0, 1.0, "Interface")
 		show_money()
 	return true

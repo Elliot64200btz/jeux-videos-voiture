@@ -39,6 +39,13 @@ const ICONS := {
 	"autres": 0xE11B,
 	"effacer": 0xE11C,
 	"majuscule": 0xE11D,
+	"telephone": 0xE11E,
+	"mallette": 0xE11F,
+	"etiquette": 0xE120,
+	"compte": 0xE121,
+	"meteo": 0xE122,
+	"taxi": 0xE123,
+	"photo": 0xE124,
 }
 
 
