@@ -6,9 +6,9 @@ extends Job
 const BINS := ["alu", "cuivre", "acier", "rebut"]
 const BIN_NAMES := {"alu": "ALU", "cuivre": "CUIVRE", "acier": "ACIER", "rebut": "À JETER"}
 const BIN_COLORS := {"alu": Color(0.32, 0.42, 0.50), "cuivre": Color(0.52, 0.20, 0.07), "acier": Color(0.10, 0.22, 0.42), "rebut": Color(0.20, 0.21, 0.20)}
-const BIN_X := {"alu": 28.2, "cuivre": 30.5, "acier": 32.8, "rebut": 35.1}
-const BIN_Z := -3.5
-const SCALE := Vector3(25.9, 0.012, -3.9)
+const BIN_X := {"alu": 84.2, "cuivre": 86.5, "acier": 88.8, "rebut": 91.1}
+const BIN_Z := 291.0
+const SCALE := Vector3(81.9, Scrapyard.Y, 290.6)
 ## objet : nom, matière, poids en kilos, et ce que l'œil peut voir
 const THINGS := {
 	"culasse": ["Une culasse", "alu", 11.0, "gris clair, légère pour sa taille"],
@@ -25,9 +25,9 @@ const THINGS := {
 	"pare_chocs": ["Un pare-chocs", "rebut", 4.0, "ça plie sous les doigts : du plastique"],
 }
 ## Coins de la casse où traînent les objets (à pied sec, jamais dans un tas).
-const SPOTS := [[30.6, -12.6], [36.4, -12.2], [46.2, -8.6], [51.2, -6.4], [46.0, -13.4], [54.4, -13.0], [62.3, -12.4], [70.4, -8.0],
-	[38.2, -21.8], [30.6, -20.0], [46.3, -21.4], [62.2, -20.6], [54.2, -31.0], [44.0, -32.6], [35.6, -32.0], [28.0, -33.4],
-	[25.6, -25.4], [66.8, -31.4], [73.8, -13.6], [59.0, -7.2], [24.4, -16.4], [40.6, -37.6], [58.0, -36.4], [78.2, -20.8]]
+const SPOTS := [[78.7, 265.6], [75.8, 235.4], [116.0, 299.8], [145.1, 265.2], [74.5, 295.5], [88.8, 264.9], [127.1, 291.6], [77.3, 241.7],
+	[117.5, 252.4], [120.0, 263.3], [134.4, 270.7], [119.6, 270.3], [82.4, 244.9], [100.0, 266.3], [90.3, 256.1], [82.9, 257.0],
+	[88.8, 275.3], [72.6, 316.9], [128.6, 297.5], [148.0, 230.6], [74.9, 303.3], [111.5, 262.9], [76.7, 259.5], [78.6, 280.9]]
 
 var _items: Array = []                   # {id, node, at, state 0 au sol | 1 porté | 2 jeté, bin}
 var _hand := -1
@@ -62,7 +62,7 @@ static func rates() -> Dictionary:
 ## Bennes et balance, à demeure près de l'entrée de la casse.
 static func dress(parent: Node3D) -> void:
 	for id: String in BINS:
-		var at := Vector3(BIN_X[id], 0.012, BIN_Z)
+		var at := Vector3(BIN_X[id], Scrapyard.Y, BIN_Z)
 		var bin := JobProps.put(parent, "benne", at, 0.0, 70.0)
 		JobProps.tint(bin, "vert", BIN_COLORS[id], 0.6)
 		JobProps.text(parent, BIN_NAMES[id], at + Vector3(0, 0.62, -0.60), 0.0, 0.30, Color(0.94, 0.93, 0.88), 40.0, "pochoir")
@@ -72,9 +72,9 @@ static func dress(parent: Node3D) -> void:
 
 
 func begin() -> void:
-	center = Vector3(50, 0, -22)
-	reach = 62.0
-	limit = 330.0
+	center = Vector3(108, 0, 268)
+	reach = 78.0
+	limit = 420.0
 	_rates = rates()
 	_screen = JobProps.text(self, "", SCALE + Vector3(0, 1.30, 0.50), 0.0, 0.085, Color(0.55, 1.0, 0.62), 14.0, "course")
 	_screen.shaded = false
@@ -138,7 +138,7 @@ func _closest(at: Vector3) -> int:
 
 
 func _near_bin(at: Vector3) -> String:
-	if at.z > -4.2 or at.z < -7.4:
+	if at.z > 290.3 or at.z < 287.1:
 		return ""
 	for id: String in BINS:
 		if absf(at.x - BIN_X[id]) < 1.05:
@@ -223,7 +223,7 @@ func _throw() -> void:
 	n.global_position = from
 	var good := power >= zone.x and power <= zone.y
 	var x := float(BIN_X[_bin])
-	var to := Vector3(x + randf_range(-0.4, 0.4), 0.55, BIN_Z + randf_range(-0.15, 0.2))
+	var to := Vector3(x + randf_range(-0.4, 0.4), Scrapyard.Y + 0.55, BIN_Z + randf_range(-0.15, 0.2))
 	if not good:
 		to = ground(x + randf_range(-0.3, 0.3), BIN_Z - (1.25 if power < zone.x else 1.7))
 	_items[i]["state"] = 3                    # en l'air
@@ -247,7 +247,7 @@ func _arrive(i: int, good: bool, to: Vector3, short: bool) -> void:
 		_said = "Trop court ! Ça rebondit sur le bord." if short else "Trop fort ! Ça tape le fond et ça revient."
 		return
 	_items[i]["state"] = 2
-	n.position.y = 0.35 + 0.05 * _thrown()
+	n.position.y = Scrapyard.Y + 0.35 + 0.05 * _thrown()
 	var kind: String = THINGS[_items[i]["id"]][1]
 	Son.play_at("choc_moyen_1" if kind != "rebut" else "choc_leger_0", to, -2.0, {"alu": 1.35, "cuivre": 1.1, "acier": 0.8, "rebut": 1.0}[kind])
 	if kind == _items[i]["bin"]:

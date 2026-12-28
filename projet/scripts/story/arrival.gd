@@ -6,8 +6,8 @@ signal over
 
 const Riding := preload("res://scripts/people/riding.gd")
 const Said := preload("res://scripts/cine/cinema.gd")
-const DROP := Vector3(38.06, 0.0, 14.92)         # où le taxi s'arrête
-const CURB := Vector3(40.3, 0.0, 18.0)           # où j'attends, mon sac au pied
+const DROP := Vector3(47.92, 0.25, 267.65)         # où le taxi s'arrête
+const CURB := Vector3(56.6, 0.0, 269.8)          # où j'attends, mon sac au pied
 
 var ride: Ride
 
@@ -144,10 +144,11 @@ class Ride extends CineFilm:
 				"says": [[0.3, "Toi", "Oui. Mais il me faut une voiture. J'ai 800 euros."]]},
 			{"act": "route", "at": 18.0, "for": 4.6, "cam": "chauffeur", "fov": 40.0, "shake": 0.22, "name": "chauffeur", "inside": true, "near": 0.03,
 				"says": [[0.3, "Le chauffeur", "800 ? Ha ! Alors je te dépose chez Gérard."]]},
-			{"act": "route", "at": 22.6, "for": 5.2, "cam": "trepied", "pos": Vector3(46.5, 0.75, 19.3), "look": Vector3(0, 0.6, 0), "fov": [34.0, 46.0], "shake": 0.2, "lead": 0.05, "name": "arrivee"},
-			{"act": "route", "at": 36.4, "for": 8.6, "cam": "rail", "sol": false, "pos": [Vector3(41.7, 1.75, 23.6), Vector3(41.5, 1.62, 22.0)], "look": [Vector3(40.6, 1.35, 8.0), Vector3(41.0, 2.1, -2.0)], "fov": [46.0, 42.0], "shake": 0.2, "name": "trottoir",
+			{"act": "route", "at": 46.0, "for": 5.0, "cam": "ciel", "pos": [Vector3(7, 4.0, 15), Vector3(6, 7.5, 12)], "look": Vector3(-9, 0.5, -30), "fov": 50.0, "shake": 0.15, "name": "avenue"},
+			{"act": "route", "at": 52.4, "for": 5.4, "cam": "trepied", "pos": Vector3(42.0, 1.15, 263.0), "look": Vector3(0, 0.7, 0), "fov": [36.0, 50.0], "shake": 0.2, "lead": 0.05, "name": "arrivee"},
+			{"act": "route", "at": 69.6, "for": 8.0, "cam": "rail", "sol": false, "pos": [Vector3(42.6, 1.75, 264.6), Vector3(44.6, 1.65, 265.4)], "look": [Vector3(54.0, 1.2, 268.8), Vector3(60.0, 2.6, 271.0)], "fov": [50.0, 44.0], "shake": 0.2, "name": "trottoir",
 				"says": [[0.5, "Le chauffeur", "Bon courage ! Et vérifie les freins avant de partir."]]},
-			{"act": "route", "at": 49.0, "for": 6.0, "cam": "rail", "sol": false, "pos": [Vector3(38.2, 1.5, -3.2), Vector3(43.5, 5.4, -2.6)], "look": [Vector3(41.0, 0.9, -10.4), Vector3(42.4, 0.0, -13.0)], "fov": [56.0, 62.0], "shake": 0.12, "name": "rangee", "end": true},
+			{"act": "route", "at": 76.0, "for": 6.4, "cam": "rail", "sol": false, "pos": [Vector3(73.0, 2.2, 270.5), Vector3(82.0, 15.0, 268.5)], "look": [Vector3(110.0, 3.0, 266.0), Vector3(140.0, 1.0, 268.0)], "fov": [56.0, 62.0], "shake": 0.12, "name": "casse", "end": true},
 		]
 
 	func _outfit(p: Dictionary, _place_: int) -> Dictionary:
@@ -166,7 +167,7 @@ class Ride extends CineFilm:
 		walker.build(look)
 		walker.stand_still()
 		walker.position = Vector3(CURB.x, world.ground_at(CURB.x, CURB.z), CURB.z)
-		walker.rotation.y = 0.12
+		walker.rotation.y = -PI / 2 + 0.12
 		walker.visible = false
 		_screen = CanvasLayer.new()
 		_screen.layer = 30
@@ -225,7 +226,7 @@ class Ride extends CineFilm:
 		var inside: bool = s.get("inside", false)
 		car.model.closer().open_cabin(inside)
 		_sign.visible = not inside
-		person.visible = not s["name"] in ["trottoir", "rangee"]
+		person.visible = not s["name"] in ["trottoir", "casse"]
 		walker.visible = s["name"] == "trottoir"
 		match s["name"]:
 			"trottoir":

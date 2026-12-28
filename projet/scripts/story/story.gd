@@ -1,5 +1,6 @@
 extends Node3D
-## Le début de l'histoire : le taxi me dépose à la casse, je choisis une épave, je la fais démarrer, je la ramène chez moi.
+## Le début de l'histoire : le taxi me dépose à la casse. Je fouille entre les montagnes de carcasses, j'examine ce que je trouve,
+## j'essaie la clé, j'en prends une, je la répare un peu, elle démarre, et je la ramène chez moi.
 ## L'étape est gardée dans State.story ; une partie sans histoire (anciennes parties, essais) n'a pas ce nœud.
 
 const Arrival := preload("res://scripts/story/arrival.gd")
@@ -7,30 +8,49 @@ const Homes := preload("res://scripts/world/homes.gd")
 
 const MONEY := 800
 const HOUR := 8.4
-## Les épaves à choisir, de gauche à droite : [modèle, prix, ce qu'en dit Gérard].
-const ROW := [
-	["fourgon", 300, "Un diesel : ça fume, ça traîne, mais ça repart toujours."],
-	["citadine", 350, "Légère, simple, des pièces partout. Parfaite pour débuter."],
-	["berline", 450, "La plus confortable. Il lui manque juste… un peu de tout."],
-	["moineau", 550, "Un petit turbo méchant. Elle a mal vieilli, mais elle mord encore."],
-	["coupe", 650, "Propulsion et turbo. Une vraie voiture de drift, sous la mousse."]]
-const FIRST := Vector3(35.6, 0.05, -10.4)
-const GAP := 3.15
-const ENTRY := Vector3(41.0, 0.05, 1.6)
-const BATTERY := Vector3(26.7, 0.014, -8.45)
-const CAN := Vector3(24.6, 0.02, -7.2)
+## Les voitures encore réparables, dispersées dans la casse : modèle, prix, x, z, orientation, pannes, ce qu'en dit Gérard.
+const CARS := [
+	["fourgon", 300, 122.0, 300.0, 0.5, ["batterie", "demarreur", "essence"], "Un diesel : ça fume, ça traîne, mais ça repart toujours."],
+	["citadine", 350, 109.0, 256.0, 2.4, ["batterie", "bougies", "essence"], "Légère, simple, des pièces partout. Parfaite pour débuter."],
+	["berline", 450, 146.0, 270.0, 1.9, ["batterie", "fils", "essence"], "La plus confortable. Il lui manque juste… un peu de tout."],
+	["moineau", 550, 172.0, 259.0, -0.6, ["batterie", "bougies", "pneu"], "Un petit turbo méchant. Elle a mal vieilli, mais elle mord encore."],
+	["coupe", 650, 213.0, 264.0, 2.2, ["batterie", "bougies", "essence"], "Propulsion et turbo. Une vraie voiture de drift, sous la mousse."],
+	["kompakt", 400, 192.0, 303.0, -1.1, ["fils", "pneu", "essence"], "Du solide. Les souris y ont fait leur nid, c'est tout."],
+	["griffe", 500, 116.0, 225.0, 0.9, ["batterie", "bougies", "pneu"], "Petite, légère, nerveuse. Celle-là, on me la demande souvent."],
+	["levant", 700, 179.0, 227.0, 2.7, ["batterie", "demarreur", "essence"], "Une japonaise à propulsion. Je l'avais oubliée, au fond, là-bas."],
+	["sechs", 750, 242.0, 262.0, 0.2, ["batterie", "fils", "bougies"], "Six cylindres ! La plus belle du tas. Et la plus loin de la sortie."]]
+const ENTRY := Vector3(64.4, 0.33, 272.0)
+## Les pannes, dans l'ordre où on les découvre : ce qu'on voit en examinant, ce que donne la clé, le geste, la durée, le son.
+const FAULTS := {
+	"batterie": ["Batterie : disparue, il ne reste que les cosses.", "Rien. Pas un voyant : elle n'a plus de batterie.", "Poser et brancher la batterie", "penche", 3.0, "cliquet"],
+	"fils": ["Câbles : rongés par les souris, sous le volant.", "Les voyants clignotent, puis tout s'éteint : un faux contact.", "Réparer les fils rongés", "penche", 3.4, "tournevis"],
+	"demarreur": ["Démarreur : collé par la rouille.", "Clac ! Le démarreur est bloqué, le moteur ne tourne pas.", "Débloquer le démarreur au marteau", "accroupi", 2.8, "marteau"],
+	"bougies": ["Bougies : noires comme du charbon.", "Le moteur tourne, mais aucune étincelle : les bougies sont mortes.", "Démonter et nettoyer les bougies", "frotter", 3.6, "cliquet"],
+	"pneu": ["Pneu avant droit : à plat.", "Le moteur tousse, elle n'est pas loin de partir !", "Regonfler le pneu", "accroupi", 3.2, "pompe"],
+	"essence": ["Réservoir : à sec.", "Le moteur tourne, tourne… mais le réservoir est vide.", "Verser l'essence", "arroser", 3.4, "pompe"]}
+## Ce que dit Gérard quand on en arrive à cette panne.
+const HINTS := {
+	"batterie": "Je t'ai posé une batterie d'occasion à côté. Prends-la et branche-la : cadeau de la maison.",
+	"fils": "Les souris ont mangé les fils, sous le volant. Un peu de ruban adhésif et ça repart.",
+	"demarreur": "Le démarreur est collé. Un petit coup de marteau dessus, pas trop fort, et il se réveille.",
+	"bougies": "Maintenant les bougies. Après dix ans, elles sont noires : démonte-les et frotte-les.",
+	"pneu": "Et tu comptes rouler avec un pneu à plat ? Voilà la pompe à pied. Allez, du nerf !",
+	"essence": "Et dans le réservoir ? Je t'ai laissé un jerrican vert à côté. Verse, c'est du bon."}
+## Les carcasses trop abîmées : elles ne repartiront jamais.
+const DEAD := ["Plus de moteur, plus de boîte : il ne reste que la coquille.", "Le plancher est percé, elle se casserait en deux.", "Le châssis est plié. Bonne pour la presse.",
+	"Le moteur est soudé par la rouille. Rien à en tirer.", "Quelqu'un est déjà passé : tout a été démonté."]
 const TURN_ON := ["Le démarreur peine… Laisse-lui une seconde, et recommence.", "Elle a toussé ! Encore une fois !"]
 
 var game: Node
-var _heaps: Array = []                       # voitures de la rangée : ParkedCar, ou null pour la mienne
-var _tags: Array = []
-var _mine := -1                              # place de la voiture courante dans la rangée
+var _heaps: Array = []                       # les voitures à trouver : ParkedCar, ou null pour la mienne
+var _mine := -1                              # numéro de la voiture courante dans CARS
 var _arms: Node3D
 var _busy := 0.0
 var _then := Callable()
-var _battery: Node3D
+var _goods := {}                             # batterie et jerrican posés près de ma voiture : nom -> objet
 var _tries := 0
 var _leaving := 0.0
+var _glance := 0.0
 var filming := false
 
 
@@ -50,76 +70,89 @@ static func pending() -> bool:
 	return str(State.story.get("step", "fini")) != "fini"
 
 
-## Une partie toute neuve : l'épave se choisira à la casse. En attendant, la voiture courante est celle du milieu.
+## Une partie toute neuve : l'épave se choisira à la casse. En attendant, la voiture courante est l'une d'elles.
 static func begin(look: Dictionary) -> void:
 	State.set_aside()
 	State.new_game("berline", look)
 	State.money = MONEY
 	State.clock = HOUR
-	State.story = {"step": "taxi"}
-	_ruin()
-	var at := _spot(2)
-	State.car_transform = [at.x, at.y, at.z, PI]
+	State.story = {"step": "taxi", "seen": [], "tried": []}
+	_ruin(2)
+	var at := _place_of(2)
+	State.car_transform = [at.origin.x, at.origin.y, at.origin.z, CARS[2][4]]
 	State.save_game()
 
 
-## Plus de batterie, réservoir à sec, bougies encrassées : aucune ne démarre toute seule.
-static func _ruin() -> void:
-	State.slots["battery"] = null
-	(State.slots["spark_plugs"] as Dictionary)["cond"] = 0.06
-	State.fuel = 0.0
+## Applique les pannes : aucune ne démarre toute seule.
+static func _ruin(i: int) -> void:
+	var todo: Array = CARS[i][5]
+	if "batterie" in todo:
+		State.slots["battery"] = null
+	if "bougies" in todo:
+		(State.slots["spark_plugs"] as Dictionary)["cond"] = 0.06
+	if "pneu" in todo:
+		State.burst = [1]
+	State.fuel = 0.0 if "essence" in todo else 9.0
 
 
-static func _spot(i: int) -> Vector3:
-	return FIRST + Vector3(GAP * i, 0, 0)
+static func _place_of(i: int) -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, CARS[i][4]), Vector3(CARS[i][2], Scrapyard.Y + 0.04, CARS[i][3]))
+
+
+func _todo() -> Array:
+	return State.story.get("todo", [])
 
 
 func setup(main: Node) -> void:
 	game = main
-	for i in ROW.size():
-		if ROW[i][0] == State.car_id:
+	for i in CARS.size():
+		if CARS[i][0] == State.car_id:
 			_mine = i
-	if step() in ["taxi", "choix"]:
-		_line_up()
-	elif step() in ["cle", "batterie", "bougies", "essence", "contact"]:
-		_line_up()
+	if step() in ["taxi", "choix", "reparer", "contact"]:
+		for i in CARS.size():
+			_heaps.append(null)
+			if i != _mine:
+				_park(i)
+	if step() in ["reparer", "contact"]:
 		game.car.stubborn = 2
-	if step() == "batterie" or step() == "cle":
-		_lay_battery()
-
-
-## Les épaves alignées face à l'entrée, chacune avec son prix sur le pare-brise.
-func _line_up() -> void:
-	for i in ROW.size():
-		_heaps.append(null)
-		_tags.append(null)
-		if i != _mine:
-			_park(i)
-		_tag(i)
+		_lay_goods()
 
 
 func _park(i: int) -> void:
-	var id: String = ROW[i][0]
+	var id: String = CARS[i][0]
 	var c := ParkedCar.new()
 	add_child(c)
-	c.setup(id, State.wreck_slots(id), State.wreck_look(id), State.wreck_impacts(id), [0.0, 0.3, -0.2, 0.0, 0.35][i])
-	c.global_transform = Transform3D(Basis(Vector3.UP, PI + [0.05, -0.04, 0.0, 0.05, -0.06][i]), _spot(i))
+	var look: Dictionary = State.wreck_look(id)
+	if "pneu" in CARS[i][5]:
+		look["burst"] = [1]
+	c.setup(id, State.wreck_slots(id), look, State.wreck_impacts(id), [0.0, 0.3, -0.2][i % 3])
+	c.global_transform = _place_of(i)
 	_heaps[i] = c
 
 
-func _tag(i: int) -> void:
-	if step() != "taxi" and step() != "choix":
-		return
-	var info: Dictionary = Data.CARS[ROW[i][0]]
-	var at := _spot(i) + Vector3(0.0, float(info["cowl"][0]) + 0.16, -float(info["cowl"][1]) + 0.16)
-	_tags[i] = JobProps.text(self, "%d €" % ROW[i][1], at, PI, 0.20, Color(0.98, 0.97, 0.92), 30.0, "large")
+## Gérard apporte la batterie et le jerrican : posés à côté de ma voiture, là où il y a de la place.
+func _lay_goods() -> void:
+	var car: GameCar = game.car
+	var long: float = car.info["half_length"]
+	var spots: Array = []
+	for local: Vector3 in [Vector3(1.75, 0, -0.9), Vector3(1.75, 0, 0.2), Vector3(-1.9, 0, -1.2), Vector3(-1.9, 0, 1.4), Vector3(0.5, 0, -long - 0.8), Vector3(-0.5, 0, -long - 0.8),
+			Vector3(0.5, 0, long + 0.8), Vector3(-0.5, 0, long + 0.8)]:
+		var at := car.global_transform * local
+		if Scrapyard.open_at(at.x, at.z, 0.35):
+			spots.append(Vector3(at.x, Scrapyard.Y + 0.004, at.z))
+	for what: String in ["batterie", "essence"]:
+		if what in _todo() and not spots.is_empty():
+			var thing := _battery_box() if what == "batterie" else _can()
+			add_child(thing)
+			thing.global_position = spots.pop_front()
+			thing.rotation.y = car.rotation.y + 0.4
+			_goods[what] = thing
 
 
-## La batterie d'occasion, posée devant le bureau.
-func _lay_battery() -> void:
-	_battery = _battery_box()
-	add_child(_battery)
-	_battery.global_position = BATTERY
+func _can() -> Node3D:
+	var can: Node3D = game.world.scenery.prop("metal_jerrycan_green", Vector3.ZERO, 0.0)
+	can.get_parent().remove_child(can)
+	return can
 
 
 func _battery_box() -> Node3D:
@@ -156,18 +189,23 @@ func open(after := Callable()) -> void:
 func arrive() -> void:
 	_go("choix")
 	_place()
-	say("Gérard", "Entre, entre ! Celles de la rangée sont à vendre. Elles ne roulent plus… mais il suffit parfois de pas grand-chose. Fais le tour, regarde les prix.")
-	game._tip_once("a_pied", "À pied : %s %s %s %s pour marcher, la souris pour regarder. Approche-toi d'une voiture et appuie sur %s." % [Controls.label("throttle"), Controls.label("left"), Controls.label("brake"), Controls.label("right"), Controls.label("interact")])
+	say("Gérard", "Entre, entre ! Là-dedans, il reste %d voitures qu'on peut encore sauver, cachées entre les tas. Trouve-les, examine-les, essaie la clé. Celle qui te plaît, on en parle." % CARS.size())
+	game._tip_once("a_pied", "À pied : %s %s %s %s pour marcher, la souris pour regarder. Approche-toi d'une voiture et appuie sur %s pour l'examiner." % [Controls.label("throttle"), Controls.label("left"), Controls.label("brake"), Controls.label("right"), Controls.label("interact")])
 
 
-## À pied, à l'entrée de la casse, face à la rangée.
+## À pied : au portail, ou près de ma voiture si je l'ai déjà choisie.
 func _place() -> void:
 	if step() == "rentrer":
 		return
 	var avatar: PlayerAvatar = game.avatar
+	var yaw := -PI / 2
 	avatar.global_position = ENTRY
-	avatar.body.rotation.y = 0.0
-	game.camera.yaw = 0.0
+	if step() in ["reparer", "contact"]:
+		avatar.global_position = game._exit_spot()
+		var to: Vector3 = game.car.global_position - avatar.global_position
+		yaw = atan2(-to.x, -to.z)
+	avatar.body.rotation.y = yaw
+	game.camera.yaw = yaw
 	game.camera.pitch = -0.12
 	game.camera.snap()
 
@@ -185,32 +223,30 @@ func offer(pos: Vector3, driving: bool) -> Array:
 	var key := "[%s] " % Controls.label("interact")
 	if _busy > 0.0:
 		return ["…", Callable()]
-	var car: GameCar = game.car
-	var near: bool = pos.distance_to(car.global_position) < float(car.info["half_length"]) + 1.3
 	match step():
 		"choix":
 			var i := _closest(pos)
 			if i >= 0:
-				var row: Array = ROW[i]
-				return [key + "Regarder la %s — %d €" % [Data.CARS[row[0]]["name"], row[1]], _show.bind(i)]
-		"cle":
-			if near:
-				return [key + "Essayer la clé", _try_key]
-		"batterie":
-			if _arms == null and _battery != null and pos.distance_to(Vector3(BATTERY.x, pos.y, BATTERY.z)) < 1.9:
-				return [key + "Prendre la batterie d'occasion", _take.bind("batterie")]
-			if _arms != null and near:
-				return [key + "Poser et brancher la batterie", _work.bind("penche", 3.2, "cliquet", _fit_battery)]
-		"essence":
-			if _arms == null and pos.distance_to(Vector3(CAN.x, pos.y, CAN.z)) < 1.9:
-				return [key + "Prendre le jerrican", _take.bind("jerrican")]
-			if _arms != null and near:
-				return [key + "Verser l'essence", _work.bind("arroser", 3.6, "pompe", _pour)]
-		"bougies":
-			if near:
-				return [key + "Démonter et nettoyer les bougies", _work.bind("frotter", 4.0, "cliquet", _clean_plugs)]
-	if step() == "choix" or _arms != null or near and step() != "contact" and step() != "rentrer":
-		return ["", Callable()]                           # pas d'atelier tant qu'on n'a pas fini
+				var known: bool = _in("seen", i)
+				return [key + ("Revoir la fiche : %s" if known else "Examiner la voiture : %s") % Data.CARS[CARS[i][0]]["name"], _show.bind(i) if known else _examine.bind(i)]
+			for k in Scrapyard.LOOSE.size():
+				var spot: Array = Scrapyard.LOOSE[k]
+				if Vector2(pos.x - spot[0], pos.z - spot[1]).length() < 2.9:
+					return [key + "Examiner cette carcasse", _dead.bind(k)]
+			return ["", Callable()]
+		"reparer":
+			var car: GameCar = game.car
+			var next: String = _todo()[0]
+			if _arms == null and _goods.has(next):
+				var o: Vector3 = _goods[next].global_position
+				if Vector2(pos.x - o.x, pos.z - o.z).length() < 1.7:
+					return [key + ("Prendre la batterie" if next == "batterie" else "Prendre le jerrican"), _take.bind(next)]
+			if pos.distance_to(car.global_position) < float(car.info["half_length"]) + 1.3:
+				if _goods.has(next):
+					return ["La batterie est posée à côté" if next == "batterie" else "Le jerrican est posé à côté", Callable()]
+				var how: Array = FAULTS[next]
+				return [key + str(how[2]), _work.bind(how[3], how[4], how[5], _fixed.bind(next), car.global_position)]
+			return ["", Callable()]
 	return []
 
 
@@ -218,44 +254,92 @@ func offer(pos: Vector3, driving: bool) -> Array:
 func refusal() -> String:
 	match step():
 		"taxi", "choix":
-			return "Choisis d'abord ta voiture."
-		"cle":
-			return "Essaie d'abord la clé, avec %s." % Controls.label("interact")
-		"batterie":
-			return "Sans batterie, elle ne démarrera pas."
-		"bougies":
-			return "Nettoie d'abord les bougies."
-		"essence":
-			return "Le réservoir est vide."
+			return "Trouve d'abord une voiture à réparer."
+		"reparer":
+			return "Elle n'est pas prête : %s" % objective().to_lower()
 	return ""
+
+
+func _in(list: String, i: int) -> bool:
+	return (State.story.get(list, []) as Array).any(func(k: Variant) -> bool: return int(k) == i)
+
+
+func _note(list: String, i: int) -> void:
+	if not _in(list, i):
+		State.story[list] = (State.story.get(list, []) as Array) + [i]
+		game._save()
 
 
 func _closest(pos: Vector3) -> int:
 	var best := -1
 	var far := 3.4
-	for i in ROW.size():
-		var d := Vector2(pos.x - _spot(i).x, (pos.z - _spot(i).z) * 0.62).length()
+	for i in CARS.size():
+		var local := _place_of(i).affine_inverse() * pos
+		var d := Vector2(local.x, local.z * 0.62).length()
 		if d < far:
 			far = d
 			best = i
 	return best
 
 
-# --- Choisir ------------------------------------------------------------------------------------------------------
+# --- Examiner, essayer la clé, choisir ----------------------------------------------------------------------------
+
+func _examine(i: int) -> void:
+	_work("penche", 2.2, "frottement", func() -> void:
+		_note("seen", i)
+		game._update_objective()
+		_show(i), _place_of(i).origin)
+
+
+func _dead(k: int) -> void:
+	var spot: Array = Scrapyard.LOOSE[k]
+	_work("penche", 1.4, "choc_leger_1", func() -> void: game.hud.toast(DEAD[k % DEAD.size()]), Vector3(spot[0], 0, spot[1]))
+
 
 func _show(i: int) -> void:
-	var row: Array = ROW[i]
+	var row: Array = CARS[i]
 	var info: Dictionary = Data.CARS[row[0]]
-	var m := Modal.new(info["name"], "", 600.0, 330.0)
+	var todo: Array = row[5]
+	var good := Color(0.55, 0.88, 0.58)
+	var m := Modal.new(info["name"], "", 660.0, 470.0)
 	game._open_modal(m)
-	m.set_subtitle("Gérard : « %s »" % row[2])
-	m.add_text("%s · %d ch quand elle était neuve · %d kg" % [info["kind"], info["power"], int(info["mass"])])
-	m.add_text(info["desc"])
+	m.set_subtitle("%s · %d ch quand elle était neuve · %d kg" % [info["kind"], info["power"], int(info["mass"])])
+	m.add_text("Moteur : il tourne à la main, il n'est pas grippé.", good)
+	m.add_text("Châssis : de la rouille, mais il est droit.", good)
+	for id: String in FAULTS:
+		if id in todo:
+			m.add_text(FAULTS[id][0], UIKit.ORANGE)
 	var gone: Array = (State.WRECKS.get(row[0], {}).get("gone", []) as Array).map(func(slot: String) -> String: return (Data.PARTS[slot]["name"] as String).to_lower())
-	m.add_text("Il lui manque : %s, la batterie et de l'essence." % ", ".join(gone), UIKit.ORANGE)
-	m.add_text("Prix : %d €. Il te restera %d €." % [row[1], State.money - int(row[1])])
-	m.add_button("C'est elle ! L'acheter %d €" % row[1], _choose.bind(m, i))
-	m.add_button("Regarder les autres", m.close)
+	m.add_text("Carrosserie : il manque %s." % ", ".join(gone), UIKit.ORANGE)
+	if _in("tried", i):
+		m.add_text("Essai de la clé : %s" % _symptom(todo))
+	m.add_text("Gérard en veut %d €. « %s »" % [row[1], row[6]])
+	if not _in("tried", i):
+		m.add_button("Essayer la clé", _try_key.bind(m, i))
+	m.add_button("La prendre pour %d € (il te restera %d €)" % [row[1], State.money - int(row[1])], _choose.bind(m, i))
+	m.add_button("Chercher encore", m.close)
+
+
+## Ce que répond la voiture au premier tour de clé : la première panne qui l'arrête.
+static func _symptom(todo: Array) -> String:
+	for id: String in FAULTS:
+		if id in todo:
+			return FAULTS[id][1]
+	return ""
+
+
+func _try_key(m: Modal, i: int) -> void:
+	m.close()
+	var at := _place_of(i).origin
+	var todo: Array = CARS[i][5]
+	var sound := "clignotant_tic"
+	if not "batterie" in todo and not "fils" in todo:
+		sound = "choc_leger_0" if "demarreur" in todo else "demarreur_faible"
+	Son.play_at(sound, at + Vector3.UP * 0.6, 2.0)
+	_work("penche", 1.6, "ui_survol", func() -> void:
+		_note("tried", i)
+		game.hud.toast(_symptom(todo))
+		_show(i), at)
 
 
 func _choose(m: Modal, i: int) -> void:
@@ -266,53 +350,37 @@ func _choose(m: Modal, i: int) -> void:
 func take(i: int) -> void:
 	if step() != "choix":
 		return
-	var id: String = ROW[i][0]
+	var id: String = CARS[i][0]
 	if i != _mine:
 		var old := _mine
 		State.take_wreck(id)
-		_ruin()
+		_ruin(i)
 		_heaps[i].queue_free()
 		_heaps[i] = null
 		_mine = i
-		game._put_player_car(Transform3D(Basis(Vector3.UP, PI), _spot(i)))
+		game._put_player_car(_place_of(i))
 		_park(old)
-	for t: Variant in _tags:
-		if t != null:
-			(t as Node).queue_free()
-	_tags.clear()
-	State.add_money(-int(ROW[i][1]))
+	State.add_money(-int(CARS[i][1]))
 	Son.play("ui_argent", -4.0)
 	game.car.stubborn = 2
-	_lay_battery()
-	_go("cle")
+	State.story["todo"] = FAULTS.keys().filter(func(f: String) -> bool: return f in CARS[i][5])
+	_lay_goods()
+	_go("reparer")
 	game._spawn_junk()
-	say("Gérard", "Tope là ! Elle dort ici depuis dix ans, hein. Tiens, voilà la clé : essaie toujours.")
+	say("Gérard", "Tope là, elle est à toi ! Dix ans qu'elle dort ici. %s" % HINTS[_todo()[0]])
 
 
 # --- La faire démarrer --------------------------------------------------------------------------------------------
-
-func _try_key() -> void:
-	_work("penche", 1.6, "clignotant_tic", func() -> void:
-		_go("batterie")
-		say("Gérard", "Pas un bruit ? Normal, on lui a pris sa batterie. J'en ai une d'occasion devant le bureau bleu, sur la caisse. Cadeau de la maison."))
-
 
 func _take(what: String) -> void:
 	_drop()
 	_arms = Node3D.new()
 	game.avatar.body.add_child(_arms)
 	_arms.position = Job.HANDS
-	if what == "batterie":
-		var box := _battery_box()
-		box.position.y = -0.10
-		_arms.add_child(box)
-		if _battery != null:
-			_battery.queue_free()
-			_battery = null
-	else:
-		var can: Node3D = game.world.scenery.prop("metal_jerrycan_green", Vector3.ZERO, 0.0)
-		can.reparent(_arms, false)
-		can.position = Vector3(0, -0.26, 0)
+	var thing: Node3D = _goods[what]
+	_goods.erase(what)
+	thing.reparent(_arms, false)
+	thing.transform = Transform3D(Basis(), Vector3(0, -0.10 if what == "batterie" else -0.26, 0))
 	game.avatar.burden = 0.45
 	game.avatar.body.gesture("porter")
 	Son.play("vis_tombe", -8.0)
@@ -327,12 +395,12 @@ func _drop() -> void:
 
 
 ## Un geste qui prend quelques secondes, puis son effet.
-func _work(kind: String, seconds: float, sound: String, done: Callable) -> void:
+func _work(kind: String, seconds: float, sound: String, done: Callable, at: Vector3) -> void:
 	if _busy > 0.0:
 		return
 	_drop()
 	var avatar: PlayerAvatar = game.avatar
-	var to: Vector3 = game.car.global_position - avatar.global_position
+	var to := at - avatar.global_position
 	avatar.body.rotation.y = atan2(-to.x, -to.z)
 	avatar.enabled = false
 	avatar.body.gesture(kind, seconds)
@@ -341,26 +409,29 @@ func _work(kind: String, seconds: float, sound: String, done: Callable) -> void:
 	_then = done
 
 
-func _fit_battery() -> void:
+## Une panne de moins : son effet sur la voiture, puis la suivante.
+func _fixed(what: String) -> void:
 	var car: GameCar = game.car
-	car.slots["battery"] = State.make_part("battery", "std", 0.42)
-	car.refresh_parts()
-	Son.play("tournevis", -4.0)
-	_go("bougies")
-	say("Gérard", "Voilà du courant ! Maintenant les bougies. Après dix ans, elles sont noires comme du charbon : démonte-les et frotte-les.")
-
-
-func _clean_plugs() -> void:
-	var car: GameCar = game.car
-	(car.slots["spark_plugs"] as Dictionary)["cond"] = 0.38
-	car.refresh_parts()
-	_go("essence")
-	say("Gérard", "Presque propre. Et dans le réservoir ? Il y a un jerrican vert à côté du bureau. Prends-le, c'est du bon.")
-
-
-func _pour() -> void:
-	game.car.fuel = 12.0
-	State.fuel = 12.0
+	match what:
+		"batterie":
+			car.slots["battery"] = State.make_part("battery", "std", 0.42)
+			car.refresh_parts()
+		"bougies":
+			(car.slots["spark_plugs"] as Dictionary)["cond"] = 0.38
+			car.refresh_parts()
+		"pneu":
+			car.fix_tires()
+		"essence":
+			car.fuel = 12.0
+			State.fuel = 12.0
+	var left := _todo().duplicate()
+	left.erase(what)
+	State.story["todo"] = left
+	Son.play("tournevis", -6.0)
+	if not left.is_empty():
+		_go("reparer")
+		say("Gérard", HINTS[left[0]])
+		return
 	_tries = 0
 	_go("contact")
 	say("Gérard", "C'est le moment de vérité. Monte avec %s, et insiste avec %s si elle se fait prier !" % [Controls.label("enter"), Controls.label("throttle")])
@@ -381,6 +452,13 @@ func _process(delta: float) -> void:
 			if done.is_valid():
 				done.call()
 	var car: GameCar = game.car
+	_glance -= delta
+	if _glance <= 0.0 and not _heaps.is_empty():     # derrière les montagnes, on ne les voit pas : inutile de les dessiner
+		_glance = 0.4
+		var eye: Vector3 = game._player_position()
+		for c: Variant in _heaps:
+			if c != null:
+				(c as Node3D).visible = eye.distance_to((c as Node3D).global_position) < 62.0
 	match step():
 		"contact":
 			if 2 - car.stubborn > _tries:
@@ -389,7 +467,7 @@ func _process(delta: float) -> void:
 			if car.engine_running:
 				_alive()
 		"rentrer":
-			if not _heaps.is_empty() and car.global_position.distance_to(_spot(2)) > 75.0:
+			if not _heaps.is_empty() and not Scrapyard.ZONE.grow(40.0).has_point(Vector2(car.global_position.x, car.global_position.z)):
 				for c: Variant in _heaps:
 					if c != null:
 						(c as Node).queue_free()
@@ -435,11 +513,9 @@ func finish() -> void:
 ## Où mène le GPS.
 func target() -> Array:
 	match step():
-		"cle", "bougies", "contact":
+		"reparer", "contact":
 			var o: Vector3 = game.car.global_position
 			return ["Ta voiture", Vector2(o.x, o.z)]
-		"batterie", "essence":
-			return ["Le bureau de Gérard", Vector2(25.5, -8.4)]
 		"rentrer":
 			var at := Homes.bay(game.home()).origin
 			return ["Chez toi", Vector2(at.x, at.z)]
@@ -449,15 +525,11 @@ func target() -> Array:
 func objective() -> String:
 	match step():
 		"choix":
-			return "Choisis ton épave dans la rangée, avec %s." % Controls.label("interact")
-		"cle":
-			return "Approche-toi de ta voiture et essaie la clé."
-		"batterie":
-			return "Prends la batterie d'occasion devant le bureau bleu et pose-la dans ta voiture."
-		"bougies":
-			return "Nettoie les bougies de ta voiture."
-		"essence":
-			return "Prends le jerrican vert à côté du bureau et verse-le dans le réservoir."
+			var seen: int = (State.story.get("seen", []) as Array).size()
+			return "Fouille la casse et examine les voitures avec %s : %s." % [Controls.label("interact"), "%d encore réparables, cachées entre les tas" % CARS.size() if seen == 0 else "%d réparable%s trouvée%s sur %d" % [seen, "s" if seen > 1 else "", "s" if seen > 1 else "", CARS.size()]]
+		"reparer":
+			return {"batterie": "Prends la batterie posée près de ta voiture et branche-la.", "fils": "Répare les fils rongés de ta voiture.", "demarreur": "Débloque le démarreur de ta voiture.",
+				"bougies": "Nettoie les bougies de ta voiture.", "pneu": "Regonfle le pneu de ta voiture.", "essence": "Verse le jerrican dans le réservoir."}[_todo()[0]]
 		"contact":
 			return "Monte avec %s et démarre avec %s. Insiste !" % [Controls.label("enter"), Controls.label("throttle")]
 		"rentrer":

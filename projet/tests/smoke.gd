@@ -177,6 +177,13 @@ func _ready() -> void:
 
 	# Casse
 	var count: int = main.junk.size()
+	var buried: int = main.junk.filter(func(e: Dictionary) -> bool: return e["node"] == null).size()
+	check("des pièces en vue et d'autres enfouies", count == 24 and buried == 18, "%d dont %d enfouies" % [count, buried])
+	check("la pièce qui manque est en vue", main.junk.any(func(e: Dictionary) -> bool: return e["part"]["type"] == "headlight_r" and e["node"] != null))
+	var walking: bool = not main.driving
+	main._dig(0)
+	await wait(2.8)
+	check("fouiller un tas fait sortir une pièce", main.junk.filter(func(e: Dictionary) -> bool: return e["node"] == null).size() == 17 and not main._digging and walking == (not main.driving))
 	var money: int = State.money
 	main._buy_junk(main.junk[0])
 	check("achat à la casse", main.junk.size() == count - 1 and State.money < money, "%d pièces, %d €" % [count, money - State.money])

@@ -7,7 +7,7 @@ const BOARD := Vector3(-62.4, 0.035, 53.2)
 const BOARD_YAW := 1.85
 const PAULETTE := Vector3(-18.3, 0.08, 41.6)
 const LIFT := Vector3(-72.9, 0.045, 38.0)         # entre les deux colonnes du pont
-const PLACES := {"garage": Vector3(-70.5, 0, 33.0), "scrap": Vector3(24.5, 0, -6.2), "bread": PAULETTE, "parcels": PAULETTE}
+const PLACES := {"garage": Vector3(-70.5, 0, 33.0), "scrap": Scrapyard.GERARD, "bread": PAULETTE, "parcels": PAULETTE}
 const POSES := ["porter", "accroupi", "penche", "frotter", "ramasser", "pousser", "arroser"]
 
 static var kinds := {"garage": GarageJob, "scrap": ScrapJob, "bread": DeliveryJob, "parcels": DeliveryJob}

@@ -12,7 +12,7 @@ const RING := [Vector3(-95, 0, 90), Vector3(-30, 0, 90), Vector3(40, 0, 90), Vec
 const GarageDecor := preload("res://scripts/world/garage_decor.gd")
 const Homes := preload("res://scripts/world/homes.gd")
 const GARAGE_ZONE := Rect2(-101, 24, 42, 44)
-const JUNKYARD_ZONE := Rect2(14, -52, 91, 50)
+const JUNKYARD_ZONE := Scrapyard.ZONE
 const START_POINT := Vector3(-30, 0, 90)
 
 var race_path := PackedVector3Array()
@@ -20,7 +20,7 @@ var start_index := 0
 var traffic_path := PackedVector3Array()
 var walk_paths: Array = []
 var minimap_roads: Array = []
-var part_spots: Array = []
+var yard: Scrapyard                        # la casse
 var environment: Environment
 var sun: DirectionalLight3D
 var scenery: Scenery
@@ -79,7 +79,7 @@ func build() -> void:
 	_village()
 	_square()
 	_garage()
-	_junkyard()
+	_stadium()
 	_start_area()
 	_trees()
 	_lamps()
@@ -249,6 +249,8 @@ func _make_materials() -> void:
 		"rust": _textured("rust", 0.5),
 		"white": _flat(Color(0.86, 0.86, 0.84), 0.6),
 		"neon": _glowing(Color(0.95, 0.97, 1.0), 3.0),
+		"pitch_a": _textured("lawn", 0.35, Color(0.72, 0.86, 0.56), 1.0),
+		"pitch_b": _textured("lawn", 0.35, Color(0.92, 1.06, 0.70), 1.0),
 		"line": _flat(Color(0.82, 0.82, 0.8), 0.7),
 		"window": _windows(),
 		"frame": _flat(Color(0.82, 0.81, 0.78), 0.6),
@@ -332,7 +334,7 @@ func _reflections() -> void:
 	for spot in [[Vector3(-80, 2.6, 36), Vector3(31.6, 5.6, 20.6), true],
 			[Vector3(14, 5, 32), Vector3(60, 14, 46), false],
 			[Vector3(-70, 5, 12), Vector3(92, 14, 46), false],
-			[Vector3(58, 5, -27), Vector3(94, 14, 52), false],
+			[Vector3(84, 5, 272), Vector3(34, 13, 44), false],
 			[Vector3(-20, 5, 92), Vector3(130, 14, 40), false]]:
 		var probe := ReflectionProbe.new()
 		probe.position = spot[0]
@@ -947,75 +949,72 @@ func _garage() -> void:
 		_solid_box(solid[0], solid[1])
 
 
-func _junkyard() -> void:
+## Le stade municipal, à la place de l'ancienne casse : pelouse tondue en bandes, buts, tribune, vestiaires.
+func _stadium() -> void:
 	_deco.state = -475613024211093025        # la position des caisses ne dépend pas du détail des maisons
-	_slab("gravel", 14, 105, -52, -2, 0.012, "dirt")
+	var x0 := 17.0
+	var x1 := 101.0
+	var z0 := -49.0
+	var z1 := -7.0
+	for i in 12:
+		var a := lerpf(x0, x1, i / 12.0)
+		_slab("pitch_a" if i % 2 == 0 else "pitch_b", a, lerpf(x0, x1, (i + 1) / 12.0), z0, z1, 0.016, "dirt")
+	_slab("gravel", 14, 105, z1, -2, 0.014, "dirt")
 	_slab("gravel", 36, 46, -2, 8.4, 0.022, "dirt")
-	var fence := func(a: Vector3, b: Vector3) -> void:
-		var length := a.distance_to(b)
-		var yaw := atan2(-(b.z - a.z), b.x - a.x)
-		var count := int(length / 2.5) + 1
-		for i in count:
-			var p := a.lerp(b, (i + 0.5) / count)
-			var height := _rng.randf_range(2.0, 2.4)
-			var mat := "rust" if _rng.randf() < 0.22 else "metal"
-			_mb.box(_mats[mat], p + Vector3(0, height / 2, 0), Vector3(length / count - 0.04, height, 0.08), yaw)
-		_solid_box((a + b) / 2 + Vector3(0, 1.1, 0), Vector3(length, 2.2, 0.2), yaw)
-	fence.call(Vector3(14, 0, -52), Vector3(105, 0, -52))
-	fence.call(Vector3(105, 0, -52), Vector3(105, 0, -2))
-	fence.call(Vector3(14, 0, -52), Vector3(14, 0, -2))
-	fence.call(Vector3(14, 0, -2), Vector3(36, 0, -2))
-	fence.call(Vector3(46, 0, -2), Vector3(105, 0, -2))
-	for px in [36.0, 46.0]:
-		_block("steel", Vector3(px, 2.0, -2), Vector3(0.25, 4.0, 0.25))
-	_block("rust", Vector3(41, 4.1, -2), Vector3(10.4, 0.9, 0.12), 0.0, false)
-	_sign_text("CASSE GÉRARD", Vector3(41, 4.1, -1.9), 0.0, 0.0085)
-	# Bureau (conteneur)
-	_block("blue", Vector3(21, 1.3, -9), Vector3(6.0, 2.6, 2.6))
-	_mb.box(_mats["window"], Vector3(22.2, 1.5, -7.62), Vector3(1.4, 0.9, 0.05))
-	_mb.box(_mats["door"], Vector3(19.6, 1.05, -7.62), Vector3(0.95, 2.1, 0.05))
-	for k in 24:                             # tôle ondulée, sauf devant la porte et la fenêtre
-		var x := 18.14 + k * 0.249
-		_mb.box(_mats["blue"], Vector3(x, 1.3, -10.33), Vector3(0.12, 2.3, 0.06))
-		if absf(x - 19.6) > 0.55 and absf(x - 22.2) > 0.80:
-			_mb.box(_mats["blue"], Vector3(x, 1.3, -7.67), Vector3(0.12, 2.3, 0.06))
-		if k < 10:
-			for side: float in [17.97, 24.03]:
-				_mb.box(_mats["blue"], Vector3(side, 1.3, -10.12 + k * 0.249), Vector3(0.06, 2.3, 0.12))
-	for z: float in [-10.32, -7.68]:         # longerons rouillés
-		for y: float in [0.08, 2.54]:
-			_mb.box(_mats["rust"], Vector3(21, y, z), Vector3(6.12, 0.14, 0.10))
-	_sign_text("BUREAU", Vector3(19.6, 2.30, -7.60), 0.0, 0.0028)
-	# Piles de pneus
-	for p in [Vector3(30, 0, -44), Vector3(31, 0, -43), Vector3(29, 0, -43), Vector3(96, 0, -12), Vector3(97.2, 0, -13), Vector3(52, 0, -47)]:
-		var count := _rng.randi_range(3, 6)
-		for k in count:
-			var shift := Vector3(_rng.randf_range(-0.06, 0.06), 0.1 + k * 0.175, _rng.randf_range(-0.06, 0.06))
-			scenery.prop("old_tyre", p + shift, _deco.randf() * TAU, Vector3(PI / 2, 0, 0), 1.1)
-		_solid_box(p + Vector3(0, 0.6, 0), Vector3(0.7, 1.2, 0.7))
-	_junk_props()
-	var yard := Scrapyard.new()
-	add_child(yard)
-	yard.setup(self)
-	part_spots = yard.spots
-	_rng.state = 5512854937075994309          # la suite (les arbres) ne dépend pas du nombre d'épaves
-
-
-func _junk_props() -> void:
-	for entry in [["barrel_03", Vector3(26, 0, -48)], ["Barrel_01", Vector3(26.8, 0, -47.4)], ["barrel_03", Vector3(25.4, 0, -47.1)],
-			["Barrel_01", Vector3(90, 0, -7)], ["barrel_03", Vector3(91.1, 0, -6.3)], ["Barrel_01", Vector3(16.6, 0, -43.5)],
-			["barrel_03", Vector3(88.5, 0, -33)], ["wooden_crate_02", Vector3(36.6, 0, -21.5)], ["wooden_crate_02", Vector3(70.5, 0, -22.5)],
-			["old_military_crate", Vector3(26.4, 0, -9.6)]]:
-		scenery.prop(entry[0], entry[1] + Vector3(0, 0.012, 0), _deco.randf() * TAU, Vector3.ZERO, 1.0, true)
-	for spot in [Vector3(18.1, 0, -7.2), Vector3(17.3, 0, -8.1), Vector3(93, 0, -23)]:
-		scenery.prop("trashbag", spot, _deco.randf() * TAU)
-	for spot in [Vector3(24.6, 0, -7.2), Vector3(25.1, 0, -7.5)]:
-		scenery.prop("metal_jerrycan_green", spot, _deco.randf() * TAU)
-	for spot in [Vector3(46.5, 0.09, -21), Vector3(62, 0.09, -35), Vector3(31, 0.09, -12), Vector3(80, 0.09, -37)]:
-		scenery.prop("rusted_wheel_rim_01", spot, _deco.randf() * TAU, Vector3(PI / 2, 0, 0))
-	for spot in [Vector3(54, 0.1, -37), Vector3(55, 0.1, -36.4), Vector3(23, 0.1, -38), Vector3(86, 0.1, -20)]:
-		scenery.prop("old_tyre", spot, _deco.randf() * TAU, Vector3(PI / 2 + _deco.randf_range(-0.1, 0.1), 0, 0), 1.1)
-	scenery.prop("covered_car", Vector3(91, 0.012, -46), PI / 2 + 0.15, Vector3.ZERO, 1.0, true)
+	var c := Vector3((x0 + x1) * 0.5, 0.022, (z0 + z1) * 0.5)
+	var stripe := func(ax: float, bx: float, az: float, bz: float) -> void: _flat_quad("line", ax, bx, az, bz, 0.022)
+	var gx0 := x0 + 3.0
+	var gx1 := x1 - 3.0
+	var gz0 := z0 + 2.5
+	var gz1 := z1 - 2.5
+	for z: float in [gz0, gz1]:
+		stripe.call(gx0, gx1, z - 0.06, z + 0.06)
+	for x: float in [gx0, c.x, gx1]:
+		stripe.call(x - 0.06, x + 0.06, gz0, gz1)
+	for side: float in [-1.0, 1.0]:
+		var goal := gx0 if side < 0.0 else gx1
+		for box: Array in [[11.0, 13.0], [4.0, 6.5]]:          # surfaces de réparation et de but
+			var edge := goal - side * float(box[0])
+			stripe.call(edge - 0.06, edge + 0.06, c.z - box[1], c.z + box[1])
+			for z: float in [c.z - float(box[1]), c.z + float(box[1])]:
+				stripe.call(minf(goal, edge), maxf(goal, edge), z - 0.06, z + 0.06)
+		for z: float in [-3.66, 3.66]:
+			_block("white", Vector3(goal, 1.22, c.z + z), Vector3(0.12, 2.44, 0.12))
+			_mb.beam(_mats["steel"], Vector3(goal, 2.40, c.z + z), Vector3(goal + side * 1.9, 0.05, c.z + z), 0.05)
+		_block("white", Vector3(goal, 2.44, c.z), Vector3(0.12, 0.12, 7.44), 0.0, false)
+		_mb.beam(_mats["steel"], Vector3(goal + side * 1.9, 0.05, c.z - 3.66), Vector3(goal + side * 1.9, 0.05, c.z + 3.66), 0.05)
+	for k in 40:                                          # rond central
+		var a := TAU * k / 40.0
+		var b := TAU * (k + 1) / 40.0
+		var p := Vector3(cos(a), 0, sin(a))
+		var q := Vector3(cos(b), 0, sin(b))
+		_mb.quad(_mats["line"], c + p * 7.44, c + p * 7.56, c + q * 7.56, c + q * 7.44)
+	# main courante autour du terrain, ouverte côté rue
+	for run: Array in [[Vector3(14, 0, -52), Vector3(105, 0, -52)], [Vector3(105, 0, -52), Vector3(105, 0, -2)], [Vector3(14, 0, -52), Vector3(14, 0, -2)],
+			[Vector3(14, 0, -2), Vector3(36, 0, -2)], [Vector3(46, 0, -2), Vector3(105, 0, -2)]]:
+		var a: Vector3 = run[0]
+		var b: Vector3 = run[1]
+		var count := int(a.distance_to(b) / 3.0)
+		for i in count + 1:
+			_mb.box(_mats["white"], a.lerp(b, float(i) / count) + Vector3(0, 0.5, 0), Vector3(0.07, 1.0, 0.07))
+		_mb.beam(_mats["white"], a + Vector3(0, 1.0, 0), b + Vector3(0, 1.0, 0), 0.07)
+		_solid_box((a + b) * 0.5 + Vector3(0, 0.55, 0), Vector3(a.distance_to(b), 1.1, 0.12), atan2(-(b.z - a.z), b.x - a.x))
+	# vestiaires et petite tribune, le long de la rue
+	_block("plaster_white", Vector3(25, 1.5, -4.6), Vector3(14, 3.0, 4.2))
+	_block("roof", Vector3(25, 3.1, -4.6), Vector3(14.8, 0.22, 5.0), 0.0, false)
+	for x: float in [20.6, 25.0, 29.4]:
+		_mb.box(_mats["door"], Vector3(x, 1.05, -2.47), Vector3(0.95, 2.1, 0.06))
+	_sign_text("STADE MUNICIPAL", Vector3(25, 2.62, -2.44), 0.0, 0.0046, Color(0.10, 0.13, 0.22))
+	for step_ in 3:
+		_block("concrete", Vector3(66, 0.22 + step_ * 0.22, -5.9 + step_ * 0.85), Vector3(30, 0.44 + step_ * 0.44, 0.85))
+	for k in 6:
+		_block("steel", Vector3(52.0 + k * 5.6, 1.9, -3.0), Vector3(0.12, 3.8, 0.12), 0.0, false)
+	_mb.box(_mats["metal"], Vector3(66, 3.75, -4.4), Vector3(30.6, 0.10, 4.0))
+	for z: float in [-50.4, -3.6]:
+		for x: float in [15.6, 103.4]:
+			_block("zinc", Vector3(x, 6.0, z), Vector3(0.22, 12.0, 0.22))
+			_mb.box(_mats["steel"], Vector3(x, 12.0, z), Vector3(1.8, 0.9, 0.25), atan2(c.x - x, c.z - z))
+	_rng.state = 5512854937075994309          # la suite (les arbres) ne dépend pas de ce qu'il y a ici
 
 
 func _start_area() -> void:

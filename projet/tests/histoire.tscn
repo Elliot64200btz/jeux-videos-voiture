@@ -2,5 +2,5 @@
 
 [ext_resource type="Script" path="res://tests/histoire.gd" id="1"]
 
-[node name="Histoire" type="Node"]
+[node name="Histoire" type="Node" unique_id=2114057905]
 script = ExtResource("1")

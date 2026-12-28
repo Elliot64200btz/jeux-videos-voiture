@@ -2,5 +2,5 @@
 
 [ext_resource type="Script" path="res://tests/_taxi_vue.gd" id="1"]
 
-[node name="Vue" type="Node3D"]
+[node name="Vue" type="Node3D" unique_id=1654510283]
 script = ExtResource("1")

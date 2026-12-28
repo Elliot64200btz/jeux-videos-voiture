@@ -55,53 +55,70 @@ func _ready() -> void:
 		await get_tree().process_frame
 	check(film.ride != null and film.ride.running, "le film du taxi tourne")
 	var length: float = film.ride.length()
-	check(length > 30.0 and length < 50.0, "il dure %.0f s" % length)
+	check(length > 30.0 and length < 52.0, "il dure %.0f s" % length)
 	check(State.character == mine and film.ride.person.gender() == main.avatar.body.gender() and film.ride.person.gender() != film.ride.driver_of(0).gender(), "le passager est mon personnage")
 	var seen := {}
 	var spent := 0.0
-	while is_instance_valid(film) and film.ride != null and film.ride.running and spent < 60.0:
+	while is_instance_valid(film) and film.ride != null and film.ride.running and spent < 62.0:
 		seen[film.ride.index] = true
 		await get_tree().process_frame
 		spent += get_process_delta_time()
-	check(seen.size() == 7, "les sept plans passent (%d)" % seen.size())
+	check(seen.size() == 8, "les huit plans passent (%d)" % seen.size())
 	await wait(0.3)
 	check(main.story.step() == "choix" and main.hud.visible and main.avatar.visible, "je me retrouve à pied à la casse")
 	check(main.avatar.global_position.distance_to(main.story.ENTRY) < 1.0, "à l'entrée")
 	main._toggle_vehicle()
 	check(not main._boarding, "impossible de monter avant d'avoir choisi")
-	var spot: Vector3 = main.story._spot(pick)
-	await walk(spot + Vector3(0, 0, 3.0))
-	check(use("Regarder"), "je regarde une épave")
-	check(main.modal != null, "sa fiche s'ouvre")
+	var row: Array = main.story.CARS[pick]
+	var place: Transform3D = main.story._place_of(pick)
+	var side: Vector3 = place * Vector3(-1.7, 0, 0)
+	for i in main.story.CARS.size():         # chacune est accessible à pied, et le GPS sait en sortir
+		var o: Vector3 = main.story._place_of(i).origin
+		var out: PackedVector2Array = main.guide.way(Vector2(o.x, o.z), Vector2(-80, 40))
+		var worst := 0.0
+		for k in range(1, out.size()):
+			for u in 5:
+				var q: Vector2 = out[k - 1].lerp(out[k], u / 5.0)
+				if Scrapyard.ZONE.has_point(q) and q.distance_to(Vector2(o.x, o.z)) > 4.0:
+					for hill: Array in Scrapyard.HILLS:
+						worst = maxf(worst, float(hill[2]) - q.distance_to(Vector2(hill[0], hill[1])))
+		check(out.size() > 10 and worst < 0.5, "%s : le GPS la sort de la casse sans traverser un tas (%d points, %.1f m)" % [main.story.CARS[i][0], out.size(), worst])
+	var lone: Array = Scrapyard.LOOSE[9]
+	await walk(Vector3(lone[0], 0.4, lone[1]) + Basis(Vector3.UP, lone[2]) * Vector3(1.6, 0, 0))
+	check(use("carcasse"), "j'examine une carcasse")
+	await wait(2.0)
+	check(main.story.step() == "choix" and main.modal == null, "elle est irrécupérable")
+	await walk(side)
+	check(use("Examiner la voiture"), "j'examine une voiture entière")
+	await wait(2.8)
+	check(main.modal != null and main.story._in("seen", pick), "sa fiche s'ouvre avec le diagnostic")
+	main.story._try_key(main.modal, pick)
+	await wait(2.2)
+	check(main.modal != null and main.story._in("tried", pick), "j'essaie la clé : elle répond, la fiche revient")
+	main.modal.close()
+	await get_tree().process_frame
+	check(use("Revoir"), "je peux relire sa fiche")
 	main.modal.close()
 	await get_tree().process_frame
 	main.story.take(pick)
 	await wait(0.4)
-	var row: Array = main.story.ROW[pick]
 	check(State.car_id == row[0] and main.car.car_id == row[0] and State.money == 800 - int(row[1]), "achetée : %s, il reste %d euros" % [row[0], State.money])
-	check(main.car.global_position.distance_to(spot) < 0.6, "elle est à sa place")
-	check(main.car.start_engine() != "", "elle ne démarre pas")
-	var door: Vector3 = main.car.global_transform * Vector3(-1.7, 0, 0)
-	await walk(door)
-	check(use("clé"), "j'essaie la clé")
-	await wait(2.0)
-	check(main.story.step() == "batterie", "il faut une batterie")
-	await walk(Vector3(26.4, 0.05, -8.4))
-	check(use("Prendre la batterie"), "je prends la batterie")
-	await walk(door)
-	State.save_game()
-	check(use("Poser"), "je la pose")
-	await wait(3.6)
-	check(main.story.step() == "bougies" and main.car.has_part("battery"), "du courant")
-	check(use("bougies"), "je nettoie les bougies")
-	await wait(4.4)
-	check(main.story.step() == "essence", "il faut de l'essence")
-	await walk(Vector3(24.6, 0.05, -5.9))
-	check(use("jerrican"), "je prends le jerrican")
-	await walk(door)
-	check(use("Verser"), "je verse")
-	await wait(4.0)
-	check(main.story.step() == "contact" and main.car.fuel > 8.0, "le plein de courage")
+	check(main.car.global_position.distance_to(place.origin) < 0.6, "elle est à sa place")
+	main._toggle_vehicle()
+	check(not main._boarding, "pas prête : je ne monte pas encore")
+	var faults: Array = main.story._todo().duplicate()
+	check(faults.size() == 3, "trois petites pannes : %s" % str(faults))
+	for what: String in faults:
+		check(main.story._todo()[0] == what, "au tour de : %s" % what)
+		if what in ["batterie", "essence"]:
+			check(main.story._goods.has(what), "Gérard l'a posée à côté")
+			await walk((main.story._goods[what] as Node3D).global_position + Vector3(0, 0.05, 0))
+			check(use("Prendre"), "je la prends")
+		State.save_game()
+		await walk(main.car.global_transform * Vector3(-1.7, 0, 0))
+		check(use(main.story.FAULTS[what][2]), main.story.FAULTS[what][2])
+		await wait(float(main.story.FAULTS[what][4]) + 0.4)
+	check(main.story.step() == "contact" and main.car.fuel > 8.0 and main.car.has_part("battery") and not main.car.burst(1), "tout est réparé")
 	# la partie reprise ici doit repartir au même point
 	main._save()
 	var kept: Dictionary = JSON.parse_string(Plateforme.service.read(State.save_path))

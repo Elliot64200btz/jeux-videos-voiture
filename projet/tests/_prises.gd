@@ -458,10 +458,10 @@ const TAXI := {"paint": Color(0.80, 0.80, 0.77), "second": Color(0.03, 0.03, 0.0
 	"seat": Color(0.16, 0.13, 0.10), "tint": 0.12, "rust": 0.0, "dirt": 0.14, "age": 0.16, "alignment": 0.0, "plate": "3107 TX 90"}
 const DRIVER := {"gender": 0, "skin": 1, "eyes": 0, "hair": 4, "hair_style": 1, "outfit": 1, "top": 2, "bottom": 0, "brows": 1, "beard": 2, "glasses": 1,
 	"shapes": {"age": 0.65, "corpulence": 0.45, "ventre": 0.5}}
-const DROP := 38.0                         # où il s'arrête, en face de la casse
+const DROP := 268.0                        # où il s'arrête sur l'avenue, en face du portail de la casse
 
 
-## Le taxi du début : la nationale, l'entrée du village, la rue principale, l'arrêt devant la casse, puis il repart.
+## Le taxi du début : la nationale, l'entrée du village, la rue principale, l'avenue de la Gare, l'arrêt devant la casse, puis il repart.
 func _taxi() -> void:
 	_start(60.0)
 	GameWheel.wet = 0.0
@@ -472,17 +472,24 @@ func _taxi() -> void:
 		way.remove_at(way.size() - 1)
 	way = way.slice(maxi(0, way.size() - 260))
 	var x := way[-1].x + 3.0
-	while x < 126.0:
+	while x < 46.0:
 		way.append(Vector3(x, 0.03, 12.0))
 		x += 3.0
+	for k in 6:                              # à droite après la boulangerie : rue, puis avenue de la Gare
+		var a := (k + 0.5) / 6.0 * PI / 2
+		way.append(Vector3(46.0 + sin(a) * 9.0, 0.04, 21.0 - cos(a) * 9.0))
+	for z: float in [24.0, 28.0, 32.0, 36.0, 40.0, 44.0, 48.0, 52.0, 56.0, 60.0, 64.0, 68.0, 72.0, 76.0, 80.0, 84.0, 88.0]:
+		way.append(Vector3(lerpf(55.0, 58.0, smoothstep(50.0, 88.0, z)), 0.05, z))
+	for p: Vector3 in world.region.roads["sud"].points:
+		way.append(p)
 	var line := PackedVector3Array()
 	for i in way.size():
 		var ahead := (way[mini(i + 1, way.size() - 1)] - way[maxi(i - 1, 0)]).normalized()
-		var side := 2.0 + 0.85 * smoothstep(DROP - 26.0, DROP - 6.0, way[i].x) * (1.0 - smoothstep(DROP + 6.0, DROP + 26.0, way[i].x)) * float(absf(way[i].z - 12.0) < 1.0)
+		var side := 2.0 + 0.75 * smoothstep(DROP - 26.0, DROP - 6.0, way[i].z) * (1.0 - smoothstep(DROP + 6.0, DROP + 26.0, way[i].z))
 		line.append(way[i] + ahead.cross(Vector3.UP).normalized() * side)
 	var total := 0.0
 	var from := line.size() - 1
-	while from > 1 and total < 470.0:
+	while from > 1 and total < 930.0:
 		total += line[from].distance_to(line[from - 1])
 		from -= 1
 	var look := TAXI.duplicate(true)
@@ -493,12 +500,12 @@ func _taxi() -> void:
 	ai.active = true
 	car.linear_velocity = -car.global_basis.z * 19.0
 	var box := [0.0, -1.0, 0]                # [arrêté depuis, reparti à, étape]
-	await _roll(51.0, func(t: float) -> void:
+	await _roll(76.0, func(t: float) -> void:
 		var at := car.global_position
 		var village := clampf((-128.0 - at.x) / 40.0, 0.0, 1.0)
-		var top := lerpf(12.0, 20.5, village)
+		var top := lerpf(12.0 if at.z < 90.0 else 15.0, 20.5, village)
 		if box[1] < 0.0:
-			var left := DROP - at.x
+			var left := DROP - at.z
 			top = minf(top, sqrt(maxf(0.0, 2.0 * 1.35 * (left - 0.2))) + 0.25)
 			if left < 0.35 or (left < 2.0 and car.linear_velocity.length() < 0.25):
 				ai.active = false

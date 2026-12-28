@@ -72,10 +72,10 @@ func _ready() -> void:
 	await shot("04_habitacle")
 	main.camera.car_view = 0
 
-	main.car.teleport(Transform3D(Basis(Vector3.UP, PI), Vector3(41, 0.1, -6)))
+	main.car.teleport(Transform3D(Basis(Vector3.UP, PI), Vector3(84, 0.4, 268)))
 	await wait(0.5)
 	main._set_driving(false)
-	main.avatar.global_position = Vector3(46, 0.1, -12)
+	main.avatar.global_position = Vector3(88, 0.4, 272)
 	main.camera.yaw = 0.3
 	main.camera.pitch = -0.3
 	await wait(0.6)

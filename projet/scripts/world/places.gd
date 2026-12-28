@@ -32,6 +32,7 @@ func setup(owner_world: World) -> void:
 	_place("Belvedere", _belvedere)
 	_place("Carriere", _quarry)
 	_place("Granges", _hamlet)
+	_place("Casse", _scrapyard)
 	_place("Bords", _roadside)
 	_bales()
 	world._commit_surface(_flat_faces, "Road")
@@ -426,6 +427,14 @@ func _quarry() -> void:
 		solid_box(p + Vector3(0, 0.25, 0), Vector3(0.75, 0.5, 0.75))
 	for p in [Vector3(-30, 0, 30), Vector3(30, 0, 30), Vector3(0, 0, -36)]:
 		mast(c + p, 8.0)
+
+
+# --- La casse de Gérard --------------------------------------------------------------------------
+
+func _scrapyard() -> void:
+	world.yard = Scrapyard.new()
+	_root.add_child(world.yard)
+	world.yard.setup(world, self)
 
 
 # --- Les Granges ----------------------------------------------------------------------------------

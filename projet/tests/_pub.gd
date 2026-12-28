@@ -192,7 +192,7 @@ func _peinture() -> void:
 	main.avatar.visible = false
 	main.car.teleport(Transform3D(Basis.IDENTITY, Vector3(-60, 0.1, 160)))
 	main.car.visible = false
-	var where := Transform3D(Basis.looking_at(Vector3(-0.90, 0, 0.43), Vector3.UP), Vector3(60, 0.02, -35))
+	var where := Transform3D(Basis.looking_at(Vector3(-0.90, 0, 0.43), Vector3.UP), Opening.WRECK)
 	var clean := State.entry_look(State.used_car("coupe", 1.0))
 	clean["rust"] = 0.0
 	clean["dirt"] = 0.0

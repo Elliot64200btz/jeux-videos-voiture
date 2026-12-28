@@ -79,6 +79,14 @@ const WRECKS := {
 		"caps": [0, 1], "broken": [], "star": [0.22, 0.34, 0.34], "rust": 0.90, "dirt": 0.9, "age": 1.0},
 	"moineau": {"gone": ["headlight_r", "bumper_r"], "odd": {"hood": ["6f7376", 0.4]}, "low": {"bumper_f": 0.14, "taillight_r": 0.14, "door_r": 0.26},
 		"caps": [1, 3], "broken": [3], "star": [0.10, 0.36, 0.32], "rust": 0.92, "dirt": 0.85, "age": 0.95},
+	"kompakt": {"gone": ["headlight_r", "bumper_f"], "odd": {"door_r": ["7a1d18", 0.4]}, "low": {"bumper_r": 0.14, "taillight_l": 0.14, "hood": 0.26},
+		"caps": [0], "broken": [4], "star": [0.28, 0.34, 0.34], "rust": 0.90, "dirt": 0.88, "age": 0.95},
+	"griffe": {"gone": ["headlight_r", "bumper_r"], "odd": {"fender_l": ["2b2d30", 0.4]}, "low": {"bumper_f": 0.14, "taillight_r": 0.14, "door_l": 0.26},
+		"caps": [2, 3], "broken": [2], "star": [0.16, 0.30, 0.32], "rust": 0.92, "dirt": 0.85, "age": 0.95},
+	"levant": {"gone": ["headlight_r", "hood"], "odd": {"door_l": ["8d8f90", 0.4]}, "low": {"bumper_r": 0.14, "bumper_f": 0.18, "taillight_l": 0.14},
+		"caps": [1], "broken": [3], "star": [0.30, 0.36, 0.30], "rust": 0.94, "dirt": 0.9, "age": 0.95},
+	"sechs": {"gone": ["headlight_r", "bumper_f"], "odd": {"trunk": ["24303c", 0.4]}, "low": {"bumper_r": 0.14, "door_r": 0.24, "taillight_r": 0.14},
+		"caps": [0, 2], "broken": [4], "star": [0.14, 0.38, 0.34], "rust": 0.88, "dirt": 0.9, "age": 0.95},
 }
 
 

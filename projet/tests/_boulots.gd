@@ -201,7 +201,7 @@ func outside_photos() -> void:
 	jobs.stop("quitte")
 	jobs.start("scrap")
 	var sj := jobs.current as ScrapJob
-	look_at_point(Vector3(31.6, 0, -9.0), Vector3(31.0, 0, -3.5), -0.12)
+	look_at_point(Vector3(87.6, 0.3, 285.5), Vector3(87.0, 0.3, 291.0), -0.12)
 	await shot("d09_bennes", 0.5)
 	var at: Vector3 = sj._items[0]["at"]
 	look_at_point(at + Vector3(1.1, 0, 0.4), at, -0.35)

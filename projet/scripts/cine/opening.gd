@@ -4,7 +4,7 @@ extends CineFilm
 ## Le montage tombe sur la musique : 126 temps par minute, une mesure dure 1,905 s.
 
 const BAR := 60.0 / 126.0 * 4.0
-const WRECK := Vector3(60, 0.02, -35)
+const WRECK := Vector3(104, Scrapyard.Y + 0.01, 270)
 const TITLE := "ROUILLE & GOMME"
 
 var wreck: GameCar
@@ -30,7 +30,7 @@ func _init() -> void:
 	}
 	shots = [
 		# --- Éveil : 6 mesures
-		{"act": "eveil", "for": 2.0 * BAR, "cam": "rail", "pos": [Vector3(47.5, 1.25, -29.5), Vector3(50.5, 0.95, -31.0)], "look": [Vector3(62, 1.1, -36), Vector3(61, 0.75, -35.4)], "fov": [38.0, 34.0], "shake": 0.12, "name": "brume"},
+		{"act": "eveil", "for": 2.0 * BAR, "cam": "rail", "pos": [WRECK + Vector3(-12.5, 0.64, 5.5), WRECK + Vector3(-9.5, 0.34, 4.0)], "look": [WRECK + Vector3(2, 0.5, -1), WRECK + Vector3(1, 0.15, -0.4)], "fov": [38.0, 34.0], "shake": 0.12, "name": "brume"},
 		{"act": "eveil", "for": BAR, "cam": "epave", "pos": [Vector3(-0.95, 1.18, -1.75), Vector3(-0.35, 1.10, -1.95)], "look": [Vector3(0.0, 0.72, -1.15), Vector3(0.55, 0.70, -1.25)], "fov": 40.0, "shake": 0.10, "sharp": 1.6, "name": "rouille"},
 		{"act": "eveil", "for": BAR, "cam": "epave", "pos": [Vector3(0.12, 1.02, 0.42), Vector3(0.10, 1.02, 0.34)], "look": Vector3(-0.32, 0.78, -0.75), "fov": 46.0, "shake": 0.10, "name": "tableau", "inside": true},
 		{"act": "eveil", "for": BAR, "cam": "epave", "pos": [Vector3(-1.45, 0.62, -2.95), Vector3(-1.25, 0.60, -2.75)], "look": Vector3(-0.50, 0.56, -2.0), "fov": 36.0, "shake": 0.10, "name": "phare"},

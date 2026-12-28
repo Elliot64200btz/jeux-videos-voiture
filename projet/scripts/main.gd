@@ -49,6 +49,7 @@ var marcel: NPC
 var story: Node                          # le début de l'histoire ; null une fois terminé
 var stand: MotorStand                    # le banc moteur, dans le garage
 var gerard: NPC
+var _digging := false
 var junk: Array = []
 var debris: Array = []                   # pièces arrachées, à ramasser à pied
 var modal: Modal
@@ -522,7 +523,7 @@ func _spawn_people() -> void:
 	stand.position = MotorStand.PLACE
 	add_child(stand)
 	marcel = _npc("Marcel", Humanoid.known("Marcel"), Vector3(-69, 0.05, 30.2), PI)
-	gerard = _npc("Gérard", Humanoid.known("Gérard"), Vector3(24.5, 0.02, -6.2), PI)
+	gerard = _npc("Gérard", Humanoid.known("Gérard"), Scrapyard.GERARD, 0.0)
 	for i in world.walk_paths.size():
 		var path: PackedVector3Array = world.walk_paths[i]
 		for k in 2:
@@ -571,11 +572,14 @@ func _on_street_car(_who: Node3D, strength: float) -> void:
 	hud.toast("%s%s" % [NEIGHBOURS[randi() % NEIGHBOURS.size()], "      Constat : −%d €" % cost if cost > 0 else ""])
 
 
-# --- Casse : pièces posées sur les palettes --------------------------------------------------
+# --- Casse : pièces à fouiller dans les tas ---------------------------------------------------
+
+const HEAP_NAMES := ["en face de l'entrée", "près des bennes", "à gauche du portail", "au milieu de l'allée", "plus loin dans l'allée", "tout au fond"]
 
 func _spawn_junk() -> void:
 	for entry in junk:
-		entry["node"].queue_free()
+		if entry["node"] != null:
+			entry["node"].queue_free()
 	junk.clear()
 	var types: Array = ["headlight_r", "spark_plugs", "air_filter", "battery"]
 	var others: Array = ["exhaust", "alternator", "radiator", "headlight_l", "hood", "bumper_f", "bumper_r",
@@ -587,9 +591,15 @@ func _spawn_junk() -> void:
 			types.append(slot)
 			others.erase(slot)
 	types.append_array(others)
-	var spots := world.part_spots.duplicate()
-	spots.shuffle()
-	for i in spots.size():
+	# une pièce est visible au pied de chaque tas (d'abord ce qui manque à ta voiture), les autres sont dessous
+	var tops: Array = []
+	var under: Array = []
+	for i in world.yard.spots.size():
+		(under if i % 4 else tops).append(i)
+	tops.shuffle()
+	under.shuffle()
+	var order := tops + under
+	for i in order.size():
 		var type: String = types[i % types.size()]
 		var sport: bool = randf() < 0.18 and Data.PARTS[type].has("sport")
 		var cond := randf_range(0.6, 0.9) if type == "headlight_r" else randf_range(0.3, 0.92)
@@ -598,10 +608,48 @@ func _spawn_junk() -> void:
 			part["paint"] = (Data.PAINT_COLORS.values().pick_random() as Color).to_html(false)
 			part["rust"] = snappedf(randf_range(0.10, 0.62), 0.01)
 		var price := Data.part_price(type, part["tier"], part["cond"])
-		var node := _part_visual(part, price)
-		node.position = spots[i]
-		add_child(node)
-		junk.append({"part": part, "price": price, "node": node})
+		junk.append({"part": part, "price": price, "node": null, "at": world.yard.spots[order[i]], "heap": world.yard.heap_of[order[i]]})
+		if i < tops.size():
+			_unearth(junk[-1])
+
+
+func _unearth(entry: Dictionary) -> void:
+	var node := _part_visual(entry["part"], entry["price"])
+	node.position = entry["at"]
+	add_child(node)
+	entry["node"] = node
+
+
+## Le tas de pièces à portée de main, -1 sinon.
+func _heap_near(pos: Vector3, reach: float) -> int:
+	for i in Scrapyard.HEAPS.size():
+		var h: Array = Scrapyard.HEAPS[i]
+		if Vector2(pos.x - h[0], pos.z - h[1]).length() < float(h[2]) + reach:
+			return i
+	return -1
+
+
+func _dig(heap: int) -> void:
+	if _digging:
+		return
+	_digging = true
+	var h: Array = Scrapyard.HEAPS[heap]
+	avatar.enabled = false
+	avatar.body.rotation.y = atan2(avatar.global_position.x - h[0], avatar.global_position.z - h[1])
+	avatar.body.gesture("accroupi", 2.4)
+	Son.play("frottement", -8.0)
+	get_tree().create_timer(1.1).timeout.connect(Son.play.bind("vis_tombe", -8.0))
+	await get_tree().create_timer(2.4).timeout
+	_digging = false
+	avatar.body.stop_gesture()
+	avatar.enabled = modal == null and not driving
+	var hidden := junk.filter(func(e: Dictionary) -> bool: return e["heap"] == heap and e["node"] == null)
+	if hidden.is_empty():
+		return
+	var found: Dictionary = hidden[0]
+	_unearth(found)
+	Son.play("choc_leger_0", -6.0)
+	hud.toast("Trouvé : %s (%s), %d €" % [Data.part_label(found["part"]).to_lower(), Data.condition_word(found["part"]["cond"]), JobBook.price("gerard", found["price"])])
 
 
 func _donor_mesh(part_name: String) -> MeshInstance3D:
@@ -785,7 +833,7 @@ func _find_interaction() -> Array:
 			return [key + service[0], service[1]]
 		if car.global_position.distance_to(marcel.global_position) < 9.0:
 			return [key + "Parler à Marcel", _open_garage]
-		if car.global_position.distance_to(gerard.global_position) < 11.0:
+		if story == null and (car.global_position.distance_to(gerard.global_position) < 11.0 or _heap_near(car.global_position, 6.0) >= 0):
 			return ["[%s] Descendre pour fouiller la casse" % Controls.label("enter"), Callable()]
 		return none
 	var pos := avatar.global_position
@@ -798,6 +846,8 @@ func _find_interaction() -> Array:
 	var best: Dictionary = {}
 	var best_d := 1.9
 	for entry in junk:
+		if entry["node"] == null:
+			continue
 		var node: Node3D = entry["node"]
 		var d := Vector2(pos.x - node.position.x, pos.z - node.position.z).length()
 		if d < best_d:
@@ -807,6 +857,13 @@ func _find_interaction() -> Array:
 		var part: Dictionary = best["part"]
 		return [key + "Acheter : %s (%s) — %d €" % [Data.part_label(part), Data.condition_word(part["cond"]), JobBook.price("gerard", best["price"])],
 			_buy_junk.bind(best)]
+	var heap := _heap_near(pos, 1.7)
+	if heap >= 0:
+		if _digging:
+			return ["…", Callable()]
+		if junk.any(func(e: Dictionary) -> bool: return e["heap"] == heap and e["node"] == null):
+			return [key + "Fouiller le tas", _dig.bind(heap)]
+		return ["Plus rien d'utile dans ce tas pour l'instant", Callable()]
 	if home() >= 0 and pos.distance_to(Homes.doorstep(home())) < 1.8:
 		return [key + "Rentrer chez toi", _open_home]
 	if pos.distance_to(marcel.global_position) < 2.6:
@@ -1502,7 +1559,16 @@ func _open_junk_dealer() -> void:
 func _junk_home(m: Modal) -> void:
 	m.clear()
 	m.set_subtitle("Argent : %d €" % State.money)
-	m.add_text("Gérard : « Regarde sur les palettes, le prix est sur chaque pièce. L'occasion, c'est moins cher, mais ça a vécu. »", UIKit.TEXT)
+	m.add_text("Gérard : « Les pièces sont dans les gros tas. Fouille, le prix est marqué dessus. L'occasion, c'est moins cher, mais ça a vécu. »", UIKit.TEXT)
+	var lost: Array = []
+	for entry in junk:
+		var type: String = entry["part"]["type"]
+		if not car.has_part(type) and Data.car_slots(State.car_id).has(type) and not type in ["turbo", "spoiler"] and lost.size() < 3:
+			var word := "%s : tas %s" % [(Data.PARTS[type]["name"] as String).to_lower(), HEAP_NAMES[entry["heap"]]]
+			if not word in lost:
+				lost.append(word)
+	if not lost.is_empty():
+		m.add_text("« Pour ta voiture, j'ai vu passer ça : %s. »" % ", ".join(lost), UIKit.ORANGE)
 	m.add_button("Vendre des pièces de ton coffre (un tiers du prix)", _sell_menu.bind(m, 0.35, _junk_home.bind(m)))
 	m.add_button("Petits boulots : trier les métaux", jobs.boss_page.bind(m, "gerard", _junk_home.bind(m)))
 
@@ -1785,7 +1851,7 @@ func _update_dash() -> void:
 func _markers() -> Array:
 	var out: Array = [
 		[Vector2(-80, 40), Color(0.45, 0.70, 1.0), "Garage de Marcel", "G", true],
-		[Vector2(41, -20), Color(1.0, 0.62, 0.20), "Casse de Gérard", "C", true],
+		[Vector2(84, 272), Color(1.0, 0.62, 0.20), "Casse de Gérard", "C", true],
 		[Vector2(320, 426), Color(0.95, 0.90, 0.40), "Relais 107", "E"],
 		[Vector2(738, -384), Color(0.80, 0.62, 1.0), "Auto-Pièces 107 et occasions", "P"],
 	]
@@ -1858,7 +1924,7 @@ func _target() -> Array:
 		if car.has_part("headlight_r"):
 			return ["Kévin", Vector2(Events.CAST["course"].at.x, Events.CAST["course"].at.z)]
 		if not State.inventory.any(func(p): return p["type"] == "headlight_r"):
-			return ["Casse de Gérard", Vector2(24.5, -4.0)]
+			return ["Casse de Gérard", Vector2(80.0, 280.0)]
 		return []
 	for id in Events.CAST:
 		if int(State.records.get(id, {}).get("wins", 0)) == 0:
@@ -1907,7 +1973,7 @@ func _context_tips() -> void:
 	if not driving and p.distance_to(Jobs.BOARD) < 8.0:
 		_tip_once("boulots", "À court d'argent ? Ce tableau propose des petits boulots à pied : un coup de main au garage, le tri à la casse, la tournée du pain. Lis-le avec %s." % Controls.label("interact"))
 	if World.JUNKYARD_ZONE.has_point(Vector2(p.x, p.z)) and not driving:
-		_tip_once("junkyard", "Chez Gérard, le prix est affiché sur chaque pièce. Une pièce usée coûte moins cher, mais elle rend moins bien.")
+		_tip_once("junkyard", "Les pièces de Gérard sont dans les gros tas : fouille-les avec %s, il y en a toujours sous les autres. Une pièce usée coûte moins cher, mais elle rend moins bien." % Controls.label("interact"))
 	if driving and not State.tips_seen.has("radar") and police.radar_ahead(car):
 		_tip_once("radar", "Attention, radar ! Au-dessus de la limite, c'est une amende et des points de permis en moins. Les gendarmes, eux, changent de place.")
 	if driving and World.GARAGE_ZONE.has_point(Vector2(p.x, p.z)) and State.tips_seen.has("bought"):

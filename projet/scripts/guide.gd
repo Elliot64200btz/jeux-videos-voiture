@@ -42,6 +42,39 @@ func _init(world: World) -> void:
 			if not cells.has(cell):
 				cells[cell] = []
 			cells[cell].append([id, r, p])
+	_yard(next)
+
+
+## Les allées de la casse, entre les tas, reliées à l'avenue par le portail.
+func _yard(next: int) -> void:
+	var gate := Vector2(Scrapyard.GATE.x, Scrapyard.GATE.z)
+	var road := _star.get_closest_point(gate - Vector2(17, 0))
+	var corner := gate - Vector2(8, 72)       # cases de 2 m
+	var size := Vector2i(94, 72)
+	var open := {}
+	for x in size.x:
+		for z in size.y:
+			var p := corner + Vector2(x, z) * 2.0
+			if Scrapyard.open_at(p.x, p.y, 1.25):
+				open[Vector2i(x, z)] = p
+	# on part du portail et on ne garde que ce qu'on peut atteindre
+	var start := Vector2i(4, 36)
+	var ids := {start: next}
+	_star.add_point(next, corner + Vector2(start) * 2.0, 1.6)      # un peu plus « long » : on ne traverse pas la casse pour rien
+	_star.connect_points(next, road)
+	var queue: Array[Vector2i] = [start]
+	while not queue.is_empty():
+		var here: Vector2i = queue.pop_front()
+		for by: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]:
+			var there := here + by
+			if not open.has(there) or by.x * by.y != 0 and not (open.has(here + Vector2i(by.x, 0)) and open.has(here + Vector2i(0, by.y))):
+				continue
+			if not ids.has(there):
+				next += 1
+				ids[there] = next
+				_star.add_point(next, open[there], 1.6)
+				queue.append(there)
+			_star.connect_points(ids[here], ids[there])
 
 
 func way(from: Vector2, to: Vector2) -> PackedVector2Array:

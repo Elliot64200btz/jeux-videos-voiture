@@ -86,7 +86,8 @@ ROADS = {
 PRIORITY = ["nationale", "zone", "col", "sud", "piste", "carriere", "belvedere", "hameau"]
 # Aires planes : centre, demi-tailles (ou rayon), altitude
 PADS = [("zone", 760.0, -440.0, 128.0, 108.0, 14.0), ("station", 320.0, 432.0, 46.0, 24.0, 0.55), ("belvedere", -474.0, -900.0, 27.0, 27.0, 121.0),
-        ("carriere", -300.0, 262.0, 62.0, 62.0, 1.6), ("hameau", -640.0, 60.0, 40.0, 34.0, 14.4)]
+        ("carriere", -300.0, 262.0, 62.0, 62.0, 1.6), ("hameau", -640.0, 60.0, 40.0, 34.0, 14.4), ("casse", 158.0, 272.0, 90.0, 72.0, 0.30)]
+TARDIVES = {"casse"}            # ajoutées après coup : elles aplanissent leur terrain sans déplacer les collines d'à côté
 # Points de relief hors des routes
 RELIEF = [(-480, -780, 128), (-520, -960, 168), (-640, -880, 165), (-700, -700, 135), (-760, -520, 105), (-560, -1130, 185), (-300, -1140, 165), (-100, -1130, 140),
           (150, -1100, 118), (400, -1080, 100), (700, -1100, 95), (1000, -1180, 120), (1000, -800, 75), (980, -500, 45), (1000, -200, 40), (1010, 100, 34), (1000, 400, 34),
@@ -211,7 +212,9 @@ def main():
     pts = list(RELIEF)
     for r in ROADS.values():
         pts += [p for p in r["points"][::2]]
-    for _, x, z, hx, hz, h in PADS:
+    for name, x, z, hx, hz, h in PADS:
+        if name in TARDIVES:
+            continue
         pts += [(x, z, h), (x - hx, z - hz, h), (x + hx, z - hz, h), (x + hx, z + hz, h), (x - hx, z + hz, h)]
     m = 129
     cx, cz = np.meshgrid(np.linspace(xs[0], xs[-1], m), np.linspace(zs[0], zs[-1], m))

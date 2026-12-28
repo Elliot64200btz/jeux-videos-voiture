@@ -21,8 +21,9 @@ func _ready() -> void:
 	row.set_process(false)
 	row._mine = -1
 	add_child(row)
-	row._line_up()
-	row._lay_battery()
+	for i in Story.CARS.size():
+		row._heaps.append(null)
+		row._park(i)
 	var film: CineFilm = Arrival.Ride.new()
 	add_child(film)
 	film.setup(world)
