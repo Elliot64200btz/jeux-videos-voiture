@@ -251,7 +251,7 @@ func _furnish(i: int) -> void:
 	var bench := JobProps.solid(_inside, Vector3(0.55, 0.47, -half.y + 0.24), Vector3(2.5, 0.94, 0.48))
 	bench.name = "Etabli"
 	var p := plot(i)
-	_name = JobProps.text(_inside, "Chez moi", basis_.affine_inverse() * (p * _box_front(p)), 0.0, 0.055, Color(0.96, 0.95, 0.90), 12.0, "large")
+	_name = JobProps.text(_inside, "Chez moi", basis_.affine_inverse() * (p * _box_front(p)), PI, 0.055, Color(0.96, 0.95, 0.90), 12.0, "large")
 
 
 ## Une voiture sous la porte ? Elle ne doit pas se refermer dessus.
@@ -268,7 +268,7 @@ func name_neighbours(names: Dictionary) -> void:
 	for i: int in names:
 		if i != mine:
 			var p := plot(i)
-			_neighbours.append(JobProps.text(self, str(names[i]).left(14), p * _box_front(p), p.basis.get_euler().y, 0.055, Color(0.96, 0.95, 0.90), 12.0, "large"))
+			_neighbours.append(JobProps.text(self, str(names[i]).left(14), p * _box_front(p), p.basis.get_euler().y + PI, 0.055, Color(0.96, 0.95, 0.90), 12.0, "large"))
 
 
 static func _box_front(p: Transform3D) -> Vector3:

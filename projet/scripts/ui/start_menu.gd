@@ -6,6 +6,7 @@ signal selection_changed(car_id: String, look: Dictionary)      # car_id vide : 
 signal new_game(look: Dictionary)
 signal resume_game
 signal with_friends(look: Dictionary)
+signal other_game
 signal quit_game
 signal edit_person(look: Dictionary)
 signal person_changed(look: Dictionary)  # le personnage de ma partie, à enregistrer
@@ -45,7 +46,10 @@ func _ready() -> void:
 		box.add_child(UIKit.button("Mon personnage : visage, silhouette, tenue", _edit, true, 16))
 		box.add_child(HSeparator.new())
 	_desc = UIKit.wrapped("")
-	_desc.text = "Tout repart de zéro : argent, pièces et voitures." if mine else \
+	var other := State.other_game() if mine else {}
+	if not other.is_empty():
+		box.add_child(UIKit.button("Changer de partie : %s, %d €" % [other["car"], other["money"]], func(): other_game.emit(), true, 16))
+	_desc.text = ("Ta partie actuelle sera gardée de côté." if other.is_empty() else "Elle remplacera la partie mise de côté (%s, %d €)." % [other["car"], other["money"]]) if mine else \
 		"Tu arrives en taxi avec 800 € en poche et les clés de la maison de ta grand-mère. Il te faut une voiture… et le taxi connaît une casse."
 	if not mine:
 		box.add_child(_desc)
@@ -91,7 +95,7 @@ func set_look(edited: Dictionary) -> void:
 func _new_pressed() -> void:
 	if State.has_save() and not _confirm:
 		_confirm = true
-		Plateforme.write(_new_button, "Effacer l'ancienne partie ? Clique encore")
+		Plateforme.write(_new_button, "Recommencer une partie ? Clique encore")
 		return
 	_away()
 	new_game.emit(look)

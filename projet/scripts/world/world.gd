@@ -972,8 +972,20 @@ func _junkyard() -> void:
 	_sign_text("CASSE GÉRARD", Vector3(41, 4.1, -1.9), 0.0, 0.0085)
 	# Bureau (conteneur)
 	_block("blue", Vector3(21, 1.3, -9), Vector3(6.0, 2.6, 2.6))
-	_mb.box(_mats["window"], Vector3(22.2, 1.5, -7.66), Vector3(1.4, 0.9, 0.05))
-	_mb.box(_mats["door"], Vector3(19.6, 1.05, -7.66), Vector3(0.95, 2.1, 0.05))
+	_mb.box(_mats["window"], Vector3(22.2, 1.5, -7.62), Vector3(1.4, 0.9, 0.05))
+	_mb.box(_mats["door"], Vector3(19.6, 1.05, -7.62), Vector3(0.95, 2.1, 0.05))
+	for k in 24:                             # tôle ondulée, sauf devant la porte et la fenêtre
+		var x := 18.14 + k * 0.249
+		_mb.box(_mats["blue"], Vector3(x, 1.3, -10.33), Vector3(0.12, 2.3, 0.06))
+		if absf(x - 19.6) > 0.55 and absf(x - 22.2) > 0.80:
+			_mb.box(_mats["blue"], Vector3(x, 1.3, -7.67), Vector3(0.12, 2.3, 0.06))
+		if k < 10:
+			for side: float in [17.97, 24.03]:
+				_mb.box(_mats["blue"], Vector3(side, 1.3, -10.12 + k * 0.249), Vector3(0.06, 2.3, 0.12))
+	for z: float in [-10.32, -7.68]:         # longerons rouillés
+		for y: float in [0.08, 2.54]:
+			_mb.box(_mats["rust"], Vector3(21, y, z), Vector3(6.12, 0.14, 0.10))
+	_sign_text("BUREAU", Vector3(19.6, 2.30, -7.60), 0.0, 0.0028)
 	# Piles de pneus
 	for p in [Vector3(30, 0, -44), Vector3(31, 0, -43), Vector3(29, 0, -43), Vector3(96, 0, -12), Vector3(97.2, 0, -13), Vector3(52, 0, -47)]:
 		var count := _rng.randi_range(3, 6)

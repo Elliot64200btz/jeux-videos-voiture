@@ -207,6 +207,9 @@ func _open_menu() -> void:
 	_menu.resume_game.connect(_on_resume)
 	_menu.with_friends.connect(_on_with_friends)
 	_menu.quit_game.connect(func(): get_tree().quit())
+	_menu.other_game.connect(func() -> void:
+		if State.swap_games():
+			get_tree().reload_current_scene())
 	_menu.edit_person.connect(_edit_in_menu)
 	_menu.person_changed.connect(func(edited: Dictionary) -> void:
 		State.character = edited.duplicate(true)

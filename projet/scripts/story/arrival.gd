@@ -217,7 +217,7 @@ class Ride extends CineFilm:
 		mb.box(JobProps.paint(Color(0.95, 0.93, 0.86), 0.35, 0.0, 0.35), Vector3(0, 0.125, 0), Vector3(0.40, 0.14, 0.13))
 		mb.commit(root)
 		for side: float in [0.0, PI]:
-			JobProps.text(root, "TAXI", Vector3(0, 0.125, 0.068 if side == 0.0 else -0.068), side, 0.105, Color(0.08, 0.08, 0.09), 60.0, "large")
+			JobProps.text(root, "TAXI", Vector3(0, 0.125, -0.068 if side == 0.0 else 0.068), side, 0.105, Color(0.08, 0.08, 0.09), 60.0, "large")
 		return root
 
 	func _changed(s: Dictionary) -> void:
@@ -243,7 +243,7 @@ class Ride extends CineFilm:
 			var c := clock
 			cam.global_basis = cam.global_basis * Basis.from_euler(Vector3(_noise.get_noise_2d(c * 1.7, 3.0), _noise.get_noise_2d(c * 1.6, 41.0), 0.0) * 0.035 * float(s.get("shake", 0.2)))
 		for smoke: Node in car._tire_smoke:                       # un taxi ne fait pas crisser ses pneus
-			smoke.set("emitting", false)
+			smoke.set("visible", false)
 		seat.glance = move_toward(seat.glance, 0.75 if s["name"] == "passager" and _shot_time < 3.6 and _shot_time > 0.9 else -0.35, real * 1.6)
 		var words := ""
 		var speaker := ""

@@ -317,6 +317,42 @@ func has_save() -> bool:
 	return Plateforme.service.exists(save_path)
 
 
+# --- Une deuxième partie, mise de côté ----------------------------------------------------------
+
+func _aside(name_: String) -> String:
+	return "%s_%s.json" % [save_path.get_basename(), name_]
+
+
+## Ce qu'il faut pour reconnaître la partie mise de côté ; vide s'il n'y en a pas.
+func other_game() -> Dictionary:
+	var path := _aside("autre")
+	if not Plateforme.service.exists(path):
+		return {}
+	var d: Variant = JSON.parse_string(Plateforme.service.read(path))
+	if not (d is Dictionary and d.get("car") is Dictionary and Data.CARS.has(d["car"].get("car_id", ""))):
+		return {}
+	return {"car": Data.CARS[d["car"]["car_id"]]["name"], "money": int(d.get("money", 0))}
+
+
+## Garde la partie enregistrée de côté avant d'en commencer une autre.
+func set_aside() -> void:
+	if has_save():
+		Plateforme.service.write(_aside("autre"), Plateforme.service.read(save_path))
+
+
+## Échange la partie en cours et celle mise de côté. Une copie de secours reste au cas où l'ordinateur s'éteindrait au milieu.
+func swap_games() -> bool:
+	if other_game().is_empty():
+		return false
+	var now := Plateforme.service.read(save_path)
+	var then := Plateforme.service.read(_aside("autre"))
+	if not Plateforme.service.write(_aside("secours"), now):
+		return false
+	Plateforme.service.write(save_path, then)
+	Plateforme.service.write(_aside("autre"), now)
+	return true
+
+
 func save_game() -> void:
 	var data := {"version": 2, "car": pack_car(), "garage": garage, "money": money, "inventory": inventory,
 		"tools": tools, "wins": wins, "races": races, "tips_seen": tips_seen, "character": character,

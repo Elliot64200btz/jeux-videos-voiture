@@ -17,7 +17,7 @@ const ROW := [
 const FIRST := Vector3(35.6, 0.05, -10.4)
 const GAP := 3.15
 const ENTRY := Vector3(41.0, 0.05, 1.6)
-const BATTERY := Vector3(26.4, 0.56, -9.6)
+const BATTERY := Vector3(26.7, 0.014, -8.45)
 const CAN := Vector3(24.6, 0.02, -7.2)
 const TURN_ON := ["Le démarreur peine… Laisse-lui une seconde, et recommence.", "Elle a toussé ! Encore une fois !"]
 
@@ -52,6 +52,7 @@ static func pending() -> bool:
 
 ## Une partie toute neuve : l'épave se choisira à la casse. En attendant, la voiture courante est celle du milieu.
 static func begin(look: Dictionary) -> void:
+	State.set_aside()
 	State.new_game("berline", look)
 	State.money = MONEY
 	State.clock = HOUR
@@ -111,10 +112,10 @@ func _tag(i: int) -> void:
 		return
 	var info: Dictionary = Data.CARS[ROW[i][0]]
 	var at := _spot(i) + Vector3(0.0, float(info["cowl"][0]) + 0.16, -float(info["cowl"][1]) + 0.16)
-	_tags[i] = JobProps.text(self, "%d €" % ROW[i][1], at, 0.0, 0.17, Color(0.98, 0.97, 0.92), 30.0, "large")
+	_tags[i] = JobProps.text(self, "%d €" % ROW[i][1], at, PI, 0.20, Color(0.98, 0.97, 0.92), 30.0, "large")
 
 
-## La batterie d'occasion, posée sur la caisse devant le bureau.
+## La batterie d'occasion, posée devant le bureau.
 func _lay_battery() -> void:
 	_battery = _battery_box()
 	add_child(_battery)

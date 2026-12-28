@@ -11,7 +11,7 @@ func saved() -> Dictionary:
 
 
 func words() -> String:
-	return str(main._menu._new_button.text)
+	return " | ".join(main._menu.find_children("*", "Button", true, false).map(func(b: Button) -> String: return b.text)) + " | " + main._menu._desc.text
 
 
 ## Clique sur le bouton de l'accueil dont le texte contient ces mots.
@@ -67,7 +67,7 @@ func _run() -> void:
 	await open()
 	is_mine("en arrivant")
 	await click("Nouvelle partie")
-	check("« Nouvelle partie » demande confirmation", "Effacer" in words() and not main.playing, words())
+	check("« Nouvelle partie » demande confirmation", "Clique encore" in words() and "gardée de côté" in words() and not main.playing, words())
 	is_mine("ma voiture reste affichée")
 	check("la partie n'a pas bougé d'un octet", FileAccess.get_file_as_string(SAVE) == before)
 
@@ -95,13 +95,25 @@ func _run() -> void:
 
 	print("--- recommencer")
 	await click("Nouvelle partie")
-	await click("Effacer")
+	await click("Recommencer")
 	check("l'ancienne partie est encore là tant que le personnage n'est pas choisi", int(saved()["money"]) == 4321)
 	editor = main._modal_layer.get_child(-1)
 	editor._finish()
 	await wait(0.5)
 	check("la nouvelle partie commence par l'histoire", main.playing and main.story != null and State.money == 800 and State.garage.is_empty() and State.slots["headlight_r"] == null)
 	check("avec mon personnage", int(State.character["gender"]) == 1 and int(State.character["top"]) == 3)
-	Plateforme.service.erase(SAVE)
+	print("--- deux parties")
+	check("l'ancienne est gardée de côté", State.other_game().get("money", 0) == 4321, str(State.other_game()))
+	main._back_to_menu()
+	await wait(2.0)
+	main = get_tree().current_scene
+	check("l'accueil propose d'en changer", "Changer de partie" in words() and "4321" in words(), words())
+	await click("Changer de partie")
+	await wait(2.0)
+	main = get_tree().current_scene
+	check("mon ancienne partie revient entière", State.money == 4321 and State.car_id == "kompakt" and State.garage.size() == 1 and State.other_game().get("money", 0) == 800)
+	is_mine("avec ma voiture")
+	for path: String in [SAVE, State._aside("autre"), State._aside("secours")]:
+		Plateforme.service.erase(path)
 	print("--- %d échec(s) ---" % failures)
 	OS.kill(OS.get_process_id())
