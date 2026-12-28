@@ -14,6 +14,7 @@ const STOPS := [
 	["Auto-Pièces 107", Vector3(738.0, 0, -380.0), 0.0],
 	["Grandval, place de la République", Vector3(462.0, 0, 211.5), PI],
 	["Grandval, tour Horizon", Vector3(476.0, 0, 193.5), 0.0],
+	["Grandval, concession automobile", Vector3(647.0, 0, 293.6), PI],
 	["Grandval, parc Pasteur", Vector3(560.0, 0, 280.5), PI],
 ]
 

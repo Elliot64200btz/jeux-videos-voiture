@@ -1012,7 +1012,7 @@ func animate_cockpit(steer: float, kmh: float, rpm: float, delta: float) -> void
 
 # --- Roues --------------------------------------------------------------------------------------
 
-static func _rim_mesh(style: String) -> Mesh:
+static func rim_mesh(style: String) -> Mesh:
 	if _rims.is_empty():
 		var root: Node = load("res://assets/cars/jantes.glb").instantiate()
 		for m in root.find_children("*", "MeshInstance3D", true, false):
@@ -1065,7 +1065,7 @@ func _paint_wheel(holder: Node3D) -> void:
 	var index := int(holder.get_meta("roue", 0))
 	# enjoliveur perdu, ou roue de secours en tôle : la jante nue, rouillée
 	var naked: bool = (look.get("lost_caps", []) as Array).any(func(i: Variant) -> bool: return int(i) == index)
-	rim.mesh = _rim_mesh("tole" if naked else look.get("rim_style", info.get("rim", "tole")))
+	rim.mesh = rim_mesh("tole" if naked else look.get("rim_style", info.get("rim", "tole")))
 	if naked and not _mats.has("rim_naked"):
 		_mats["rim_naked"] = _shader("car_part")
 		_mats["rim_naked"].set_shader_parameter("albedo", Color(0.075, 0.072, 0.070))
@@ -1123,6 +1123,10 @@ func add_static_wheels(steer := 0.0) -> void:
 			wheel.rotation.y += steer
 		add_child(wheel)
 		_static_wheels.append(wheel)
+
+
+func static_wheels() -> Array:
+	return _static_wheels
 
 
 ## Fait tourner et braquer ces roues-là, pour une voiture qu'un script déplace.

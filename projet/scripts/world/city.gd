@@ -7,8 +7,10 @@ const Block := preload("res://scripts/world/city_block.gd")
 
 const Life := preload("res://scripts/world/city_life.gd")
 const Tower := preload("res://scripts/world/city_tower.gd")
+const Showroom := preload("res://scripts/world/city_showroom.gd")
 
 const LAMP_STEP := 27.0
+const HALL_END := 669.5                    # à l'ouest, le hall de la concession (city_showroom.gd)
 ## Portes de la ville, côté extérieur du boulevard : le trottoir s'y ouvre.
 const GATES := {"n": 430.0, "e": 202.0, "s": 525.0}
 
@@ -21,6 +23,7 @@ var beacon: StandardMaterial3D             # balises rouges
 var signs: ShaderMaterial
 var spots: Array = []                      # places de stationnement le long des trottoirs : [position, cap]
 var tower: Tower                           # belvédère de la tour Horizon
+var showroom: Showroom                     # hall de la concession, sur le parking Gambetta
 var life: Life                             # passants et voitures garées
 var clock := 0.0                           # horloge des feux
 var shared := Callable()                   # entre amis : l'horloge commune, sinon -1
@@ -67,6 +70,9 @@ func build(w: World) -> void:
 	tower = Tower.new()
 	tower.position.y = -Plan.Y
 	add_child(tower)
+	showroom = Showroom.new()
+	showroom.position.y = -Plan.Y
+	add_child(showroom)
 
 
 func _materials() -> void:
@@ -578,18 +584,19 @@ func _car_park(p: Rect2) -> void:
 	var n := int((p.size.x - 8.0) / 2.6)
 	for row: Array in [[p.position.y + 0.6, 1.0], [p.end.y - 0.6, -1.0]]:
 		for k in n + 1:
+			if float(row[1]) < 0.0 and p.position.x + 4.0 + k * 2.6 < HALL_END:
+				continue                          # le hall de la concession occupe ce coin
 			_quad_on_road(Vector3(p.position.x + 4.0 + k * 2.6, 0, row[0]) + y, Vector3(0.1, 0, 0), Vector3(0, 0, 5.0 * row[1]))
 			if k < n and k % 3 != 1:
 				spots.append([Vector3(p.position.x + 5.3 + k * 2.6, Plan.Y + Plan.TOP, float(row[0]) + 2.5 * row[1]), 0.0 if row[1] > 0.0 else PI])
-	for k in 3:
-		var at := Vector3(p.position.x + p.size.x * (k + 0.5) / 3.0, Plan.TOP, p.get_center().y)
-		_lamp_post(at, Vector3.BACK)
-		_lamp_post(at + Vector3(0, 0, -0.3), Vector3.FORWARD)
+	var at := Vector3((HALL_END + p.end.x) * 0.5, Plan.TOP, p.get_center().y)
+	_lamp_post(at, Vector3.BACK)
+	_lamp_post(at + Vector3(0, 0, -0.3), Vector3.FORWARD)
 
 
 ## Reflets du décor sur les carrosseries, au cœur de la ville.
 func _probes() -> void:
-	for spot: Array in [[Vector3(525, 6, 202), Vector3(46, 16, 150)], [Vector3(478, 6, 237), Vector3(72, 16, 52)], [Vector3(662, 6, 302), Vector3(70, 14, 50)]]:
+	for spot: Array in [[Vector3(525, 6, 202), Vector3(46, 16, 150)], [Vector3(478, 6, 237), Vector3(72, 16, 52)], [Vector3(682, 6, 302), Vector3(30, 14, 50)]]:
 		var probe := ReflectionProbe.new()
 		probe.position = spot[0]
 		probe.size = spot[1]

@@ -48,6 +48,7 @@ var barn := 0
 var motor := {}                          # moteurs du joueur, étagère, records du banc (voir motor/motor_yard.gd)
 var jobs := {}                           # petits boulots : réputation, travail du jour (voir jobs/job_book.gd)
 var phone := {}                          # téléphone : messages reçus, comptes, annonces (voir phone/phone_book.gd)
+var trial := {}                          # essai en cours : {"index": ma voiture dans garage, "at": où elle attend}
 var points := 12                         # permis de conduire
 var growth := 0.0                        # herbe, mousse et lierre des voitures abandonnées (1 : envahie)
 var leaves := 1.0                        # feuilles mortes encore posées dessus
@@ -202,6 +203,7 @@ func new_game(id: String, person: Dictionary) -> void:
 	jobs = {}
 	phone = {}
 	motor = {}
+	trial = {}
 	points = 12
 	records = {}
 	clock = 10.0
@@ -266,7 +268,10 @@ func _leftovers() -> Array:
 ## Une voiture d'occasion, sous la même forme que celles du garage, avec son prix.
 func used_car(id: String, cond: float) -> Dictionary:
 	var c: Dictionary = Data.CARS[id]
-	var parts := stock_slots(id, cond, 0.22)
+	var recent: bool = c.get("new", false)
+	if recent:                                # trop jeune pour être en ruine
+		cond = maxf(cond, 0.74)
+	var parts := stock_slots(id, cond, 0.12 if recent else 0.22)
 	if cond < 0.6:
 		for slot in ["headlight_l", "bumper_r", "air_filter", "taillight_r"]:
 			if randf() < 0.16:
@@ -276,9 +281,9 @@ func used_car(id: String, cond: float) -> Dictionary:
 	paints.append(c["paint"])
 	var out := {"car_id": id, "slots": parts, "paint": (paints.pick_random() as Color).to_html(), "second": Color(0.85, 0.85, 0.83).to_html(),
 		"stripes": 0, "stickers": _leftovers(), "finish": ["verni", "metal"].pick_random(), "rim": Color(0.55, 0.56, 0.58).to_html(), "rim_style": c["rim"],
-		"seat": Color(0.10, 0.09, 0.09).to_html(), "tint": 0.28, "rust": clampf(0.95 - cond + randf_range(-0.15, 0.05), 0.0, 0.75),
+		"seat": Color(0.10, 0.09, 0.09).to_html(), "tint": 0.28, "rust": 0.0 if recent else clampf(0.95 - cond + randf_range(-0.15, 0.05), 0.0, 0.75),
 		"dirt": randf_range(0.05, 0.4), "age": clampf(1.0 - cond, 0.0, 0.9), "alignment": randf_range(-0.35, 0.35) * (1.0 - cond),
-		"plate": CarModel.random_plate(), "impacts": wreck_impacts(id) if cond < 0.45 else [], "odometer": randf_range(80000.0, 260000.0),
+		"plate": CarModel.random_plate(), "impacts": wreck_impacts(id) if cond < 0.45 else [], "odometer": randf_range(9000.0, 95000.0) if recent else randf_range(80000.0, 260000.0),
 		"fuel": randf_range(6.0, 16.0), "growth": 0.0, "leaves": 0.0, "torn": clampf(0.85 - cond, 0.0, 0.7), "windows": [], "stars": [],
 		"lost_caps": [randi() % 4] if cond < 0.65 and randf() < 0.5 else [], "bent": [], "burst": [], "burnt": 0.0, "tune": {},
 		"extinguisher": 0.5 if id in ["rallye", "tempesta", "fourgon"] else 0.0}
@@ -298,6 +303,9 @@ func car_value(entry: Dictionary) -> float:
 		n += 1
 		sum += float(p["cond"]) * (1.3 if p["tier"] == "sport" else 1.0)
 	var value := float(Data.CARS[entry["car_id"]]["price"]) * (0.22 + 0.78 * sum / maxi(1, n)) * (1.0 - 0.28 * float(entry["rust"]))
+	if Data.CARS[entry["car_id"]].get("new", false):         # une voiture récente perd vite sa cote, puis au fil des kilomètres
+		var km := float(entry["odometer"])
+		value *= 1.0 if km < 60.0 else 0.82 * exp(-km / 190000.0)
 	var motor_: Variant = entry["slots"].get("engine")
 	if motor_ is Dictionary and motor_.has("build"):         # moteur construit à l'établi : il compte pour ce qu'il vaut
 		value += float(load("res://scripts/motor/motor_yard.gd").worth(motor_["build"]))
@@ -370,7 +378,7 @@ func save_game() -> void:
 		"tools": tools, "wins": wins, "races": races, "tips_seen": tips_seen, "character": character,
 		"car_transform": car_transform, "records": records, "clock": clock, "points": points,
 		"market": market, "market_stamp": market_stamp, "barn": barn, "jobs": jobs, "phone": phone, "motor": motor,
-		"home": home, "story": story}
+		"home": home, "story": story, "trial": trial}
 	Plateforme.service.write(save_path, JSON.stringify(data, "\t"))
 
 
@@ -418,8 +426,24 @@ func load_game() -> bool:
 		else:
 			character[key] = int(person[key])
 	car_transform = d.get("car_transform", [])
+	trial = d["trial"] if d.get("trial") is Dictionary else {}
+	give_back()
 	changed.emit()
 	return true
+
+
+## Le jeu s'est fermé pendant un essai : la voiture prêtée repart, la mienne revient où elle attendait.
+func give_back() -> void:
+	if trial.is_empty():
+		return
+	var index := int(trial.get("index", -1))
+	var at: Variant = trial.get("at")
+	trial = {}
+	if index < 0 or index >= garage.size():
+		return
+	unpack_car(garage[index])
+	garage.remove_at(index)
+	car_transform = at if at is Array and at.size() == 4 else []
 
 
 ## Partie de la version 0.1 : une seule voiture, pas de tôlerie détachable.

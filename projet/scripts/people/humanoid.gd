@@ -89,6 +89,8 @@ const KNOWN := {
 		"shapes": {"age": 0.72, "corpulence": 0.85, "ventre": 1.0, "joues": 0.9, "visage_large": 0.7, "nez_large": 0.9, "nez_pointe": 0.4, "machoire": 0.6, "taille": 0.2, "epaules": 0.6}},
 	"Josiane": {"gender": 1, "skin": 1, "eyes": 1, "hair": 3, "hair_style": 1, "outfit": 1, "top": 5, "bottom": 1, "brows": 0, "beard": 0, "glasses": 2,
 		"shapes": {"age": 0.74, "corpulence": 0.3, "joues": 0.3, "pommettes": 0.5, "levres": 0.4, "bouche_large": 0.4, "nez_pointe": 0.5, "sourcils": 0.6, "taille": 0.1}},
+	"Solène": {"gender": 1, "skin": 2, "eyes": 1, "hair": 1, "hair_style": 3, "outfit": 6, "top": 0, "bottom": 1, "brows": 0, "beard": 0, "glasses": 0,
+		"shapes": {"age": 0.25, "corpulence": -0.1, "pommettes": 0.5, "levres": 0.4, "nez_pointe": 0.2, "sourcils": 0.2, "yeux_taille": 0.2, "taille": 0.2}},
 	"Firmin": {"gender": 0, "skin": 1, "eyes": 2, "hair": 4, "hair_style": 8, "outfit": 2, "top": 4, "bottom": 2, "brows": 1, "beard": 1, "glasses": 0, "grease": 0.35,
 		"shapes": {"age": 1.0, "corpulence": -0.4, "joues": -0.8, "pommettes": 0.7, "nez_long": 0.9, "nez_bosse": 0.8, "oreilles": 1.0, "menton": 0.3, "visage_long": 0.6, "taille": 0.5}},
 	"Kévin": {"gender": 0, "skin": 2, "eyes": 2, "hair": 3, "hair_style": 0, "outfit": 0, "top": 5, "bottom": 1, "brows": 3, "beard": 1, "glasses": 0,

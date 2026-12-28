@@ -27,6 +27,15 @@ func setup(id: String, slots: Dictionary, look: Dictionary, dents := [], steer :
 	Graphics.set_moving(self)
 
 
+## Change ses pièces et son apparence sans la refabriquer (essais de peinture à la concession).
+func dress(slots: Dictionary, look: Dictionary) -> void:
+	model.slots = slots
+	model.look = look
+	model.refresh_look()
+	model.refresh_parts()
+	model.refresh_wheels(model.static_wheels())
+
+
 func _hull(size: Vector3, at: Vector3) -> void:
 	var cs := CollisionShape3D.new()
 	var shape := BoxShape3D.new()

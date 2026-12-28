@@ -141,6 +141,8 @@ func free_spot(at: Vector3, radius: float) -> bool:
 ## Pourquoi on ne peut pas commencer ; vide si tout va bien.
 func refusal(id: String) -> String:
 	var boss: String = JobBook.JOBS[id]["boss"]
+	if game.trial.active():
+		return "Rends d'abord la voiture que tu essaies."
 	if not JobBook.is_open(boss, hour()):
 		return "C'est fermé. Reviens entre %s." % JobBook.hours_text(boss).replace(" à ", " et ")
 	if JobBook.left(id) == 0:

@@ -206,7 +206,7 @@ static func target_of(car: GameCar, difficulty: int) -> float:
 
 ## Tire au sort un pilote et sa voiture, sans rien construire : ces lignes peuvent partir chez un ami.
 func _pilot(title: String, person: Dictionary, event: String, n: int, target: float, taken: Array, paint: Variant = null) -> Dictionary:
-	var ids: Array = Data.CARS.keys().filter(func(id): return not id in taken and (id != "fourgon" or event == "arene"))
+	var ids: Array = Data.CARS.keys().filter(func(id): return not id in taken and (not Data.CARS[id].get("new", false) if event == "arene" else id != "fourgon"))
 	ids.sort_custom(func(a, b): return absf(punch(a) - target) < absf(punch(b) - target))
 	var id: String = ids[randi() % 3]
 	taken.append(id)
@@ -218,7 +218,7 @@ func _pilot(title: String, person: Dictionary, event: String, n: int, target: fl
 		deco = CAST[event].deco                    # l'organisateur garde sa décoration
 	elif event == "arene":
 		deco = ["derby", 0]
-	var dress := look(id, paint if paint is Color else PAINTS[randi() % PAINTS.size()], randf_range(0.3, 0.8), deco)
+	var dress := look(id, paint if paint is Color else PAINTS[randi() % PAINTS.size()], randf_range(0.3, 0.8) if not Data.CARS[id].get("new", false) else 0.0, deco)
 	if event == "arene":
 		dress["rust"] = randf_range(0.35, 0.8)
 		dress["dirt"] = 0.7

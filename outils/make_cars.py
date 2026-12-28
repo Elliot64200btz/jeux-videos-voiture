@@ -386,6 +386,12 @@ def build_wheel_house(car, body, way):
             body.quad([(inner, y0, z0), (x0, y0, z0), (x1, y1, z1), (inner, y1, z1)], "liner",
                       toward=(way * 0.7, ay, c["wheel_r"]))
             body.quad([hub, (inner, y0, z0), (inner, y1, z1)], "liner", toward=(way * 9, ay, c["wheel_r"]))
+            if car.k.get("modern") and ay > 0 and max(y0, y1) < c["windshield"]["base"][0] + 0.02:
+                # voitures à cabine avancée : l'arrière du passage de roue se voit depuis les pieds du passager
+                side, up = inner - way * 0.006, (ay, c["wheel_r"])
+                q0, q1 = [(up[0] + (y - up[0]) * 1.012, up[1] + (z - up[1]) * 1.012) for y, z in ((y0, z0), (y1, z1))]
+                body.quad([(side, *q0), (x0, *q0), (x1, *q1), (side, *q1)], "liner", toward=(way * 0.7, ay - 9, c["wheel_r"] + 2))
+                body.quad([(side, ay, c["wheel_r"]), (side, *q0), (side, *q1)], "liner", toward=(0, ay, c["wheel_r"]))
 
 
 def build_lights(car):

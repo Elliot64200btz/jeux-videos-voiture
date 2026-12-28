@@ -11,6 +11,8 @@ const PhoneBook := preload("res://scripts/phone/phone_book.gd")
 const FriendPost := preload("res://scripts/phone/friend_post.gd")
 const Deals := preload("res://scripts/phone/deals.gd")
 const Taxi := preload("res://scripts/phone/taxi.gd")
+const Dealership := preload("res://scripts/dealer/dealership.gd")
+const Trial := preload("res://scripts/dealer/trial.gd")
 const CAR_START := Vector3(-75, 0.1, 58)
 const SETTINGS_PATH := "user://settings.cfg"
 const PASSERBY_LINES := [
@@ -74,6 +76,8 @@ var jobs: Jobs                           # petits boulots
 var courier: FriendPost                  # numéro, amis et messages du téléphone
 var deals: Deals                         # petites annonces en cours
 var taxi: Taxi
+var trial: Trial                         # essai d'une voiture prêtée
+var dealership: Dealership
 var _interaction := Callable()
 var _autosave := 20.0
 var _gearbox_auto := true
@@ -458,6 +462,12 @@ func _start_game(after := Callable()) -> void:
 	taxi = Taxi.new()
 	add_child(taxi)
 	taxi.setup(self)
+	trial = Trial.new()
+	add_child(trial)
+	trial.setup(self)
+	dealership = Dealership.new()
+	add_child(dealership)
+	dealership.setup(self, world.city.showroom)
 	online.pseudo = _name
 	online.badge = _badge
 	hud.put_behind(NameTags.new(online))
@@ -844,6 +854,9 @@ func _find_interaction() -> Array:
 	if driving:
 		if car.blaze.alight:
 			return ["[%s] Sortir vite !" % Controls.label("enter"), Callable()]
+		if trial.active():
+			var back := trial.offer()
+			return [key + str(back[0]), back[1]] if back[0] != "" else none
 		if car.linear_velocity.length() > 3.0:
 			return none
 		var ride := events.offer(car.global_position, 13.0)
@@ -872,6 +885,9 @@ func _find_interaction() -> Array:
 	var lift: Array = world.city.tower.offer(pos) if jobs.current == null else []
 	if not lift.is_empty():
 		return [key + lift[0], lift[1]]
+	var sale := dealership.offer(pos) if jobs.current == null else []
+	if not sale.is_empty():
+		return [key + sale[0], sale[1]]
 	var best: Dictionary = {}
 	var best_d := 1.9
 	for entry in junk:
@@ -974,6 +990,8 @@ func _toggle_vehicle() -> void:
 		hud.toast(story.refusal())
 	elif events.active():
 		hud.toast("Pas pendant l'épreuve !")
+	elif trial.active():
+		trial.finish()
 	elif driving:
 		if car.linear_velocity.length() > (6.0 if car.blaze.alight else 2.0):
 			hud.toast("Arrête-toi avant de descendre.")
@@ -1926,6 +1944,7 @@ func _markers() -> Array:
 		[Vector2(320, 426), Color(0.95, 0.90, 0.40), "Relais 107", "E"],
 		[Vector2(738, -384), Color(0.80, 0.62, 1.0), "Auto-Pièces 107 et occasions", "P"],
 		[Vector2(476, 191), Color(0.62, 0.86, 1.0), "Tour Horizon, belvédère", "H"],
+		[Vector2(647, 296), Color(0.98, 0.55, 0.45), "Concession de Grandval", "N"],
 	]
 	if home() >= 0:
 		var house := Homes.plot(home()).origin
