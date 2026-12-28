@@ -263,7 +263,7 @@ func _answer() -> void:
 		_said = "Un mot sur la porte : « Parti au jardin. Laissez tout sur le seuil, merci ! »"
 		return
 	var scene := DoorScene.new()
-	scene.open(self, d, who[0], Village.face_of(who))
+	scene.open(self, d, Village.face_of(who))
 	_open = {"door": d, "scene": scene, "time": 0.0}
 	if s.is_empty():
 		_wrong += 1

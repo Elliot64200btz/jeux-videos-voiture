@@ -129,10 +129,11 @@ func picture(id: String) -> void:
 
 
 func snap_car(n: String, side: float) -> void:
-	main.camera.mode = "libre"
+	main.camera.set_process(false)
+	var lens: Camera3D = main.camera.cam
 	var c: GameCar = main.car
-	main.camera.global_position = c.global_position + Basis(Vector3.UP, side) * Vector3(0, 1.7, 5.2)
-	main.camera.look_at(c.global_position + Vector3.UP * 0.8)
+	lens.global_position = c.global_position + Basis(Vector3.UP, side) * Vector3(0, 1.7, 5.2)
+	lens.look_at(c.global_position + Vector3.UP * 0.8)
 	await wait(0.1)
 	main.world.visible = true
 	RenderingServer.render_loop_enabled = true
@@ -141,4 +142,5 @@ func snap_car(n: String, side: float) -> void:
 	get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [out, n], 0.92)
 	RenderingServer.render_loop_enabled = false
 	main.world.visible = false
+	main.camera.set_process(true)
 	print("photo ", n, " ", Time.get_ticks_msec())

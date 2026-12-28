@@ -7,7 +7,7 @@ var _yaw := 0.0
 
 
 ## door : une porte de Village.doors (place du seuil et orientation).
-func open(job: Job, door: Dictionary, title: String, look: Dictionary) -> void:
+func open(job: Job, door: Dictionary, look: Dictionary) -> void:
 	job.add_child(self)
 	_yaw = door["yaw"]
 	var face := Basis(Vector3.UP, _yaw)
@@ -22,7 +22,7 @@ func open(job: Job, door: Dictionary, title: String, look: Dictionary) -> void:
 	_leaf = JobProps.put(self, "battant", door["sill"] + face * Vector3(-0.52, 0.02, 0.03), _yaw)
 	_leaf.create_tween().tween_property(_leaf, "rotation:y", _yaw - 1.75, 0.5).set_trans(Tween.TRANS_SINE)
 	Son.play_at("porte_ouvre", door["at"], -4.0, 0.8)
-	npc = job.person(title, look, door["sill"] + face * Vector3(0.05, 0.10, 0.22), _yaw + PI)
+	npc = job.person("", look, door["sill"] + face * Vector3(0.05, 0.10, 0.22), _yaw + PI)
 	npc.converse(3.0)
 
 
