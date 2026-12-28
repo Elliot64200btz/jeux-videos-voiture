@@ -2,6 +2,8 @@ extends "res://tests/boulots.gd"
 ## Voitures entre particuliers : places libres, vices réels et trouvables, négociation, essai, achat, et vendre la sienne.
 
 const Private := preload("res://scripts/dealer/private.gd")
+const JobYard := preload("res://scripts/jobs/job_yard.gd")
+const ChoreJob := preload("res://scripts/jobs/chore_job.gd")
 
 
 func _ready() -> void:
@@ -63,6 +65,11 @@ func places() -> void:
 		q.exclude = mine
 		var hits: Array = space.intersect_shape(q, 4).map(func(h: Dictionary) -> String: return str(h["collider"]))
 		var road: float = main.world.region.road_distance(at.origin.x, at.origin.z)
+		var spot := Vector2(at.origin.x, at.origin.z)
+		var works: bool = JobYard.LAWNS.all(func(r: Rect2) -> bool: return not r.grow(3.2).has_point(spot))
+		works = works and ChoreJob.CORNERS.all(func(c: Array) -> bool: return Vector2(c[0], c[1]).distance_to(spot) > 3.0) \
+			and JobYard.FLOWERS.all(func(f: Array) -> bool: return Vector2(f[0].x, f[0].z).distance_to(spot) > 3.5)
+		check("ne gêne aucun petit boulot : %s" % Private.SPOTS[i][5], works, spot)
 		check("place libre : %s" % Private.SPOTS[i][5], hits.is_empty() and road > 1.5, "%s, route à %.1f m, sol %.2f" % [hits, road, at.origin.y])
 
 

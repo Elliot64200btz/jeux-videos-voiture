@@ -121,6 +121,11 @@ Un joueur ouvre la partie et relaie tout ; pas de serveur. Chacun calcule sa voi
 - Petits boulots : `scripts/jobs/`. Liste, horaires et réputation dans `job_book.gd`, départ et fin dans `jobs.gd`, patrons et chantier dans
   `job_yard.gd`. Bases à étendre : `hold_job.gd` (maintenir la touche), `haul_job.gd` (porter), `road_job.gd` (en voiture). Objets :
   `outils/objets_boulots.py` et `objets_boulots2.py`. Affiches : `outils/annonces.py`.
+- Acheter et trouver des voitures : `scripts/dealer/`. La concession (`dealership.gd`, hall dans `world/city_showroom.gd`), le bon de commande
+  (`order.gd`), les annonces entre particuliers (`private.gd` : le tirage, l'état réel et le vice caché d'une voiture), et les six voitures oubliées
+  (`finds.gd`, étapes gardées dans `State.finds`) dans les trois lieux abandonnés bâtis par `world/ruins.gd`.
+- Boîte de vitesses : `scripts/car/gearbox.gd` (couple tenu, usure, casse), gardée dans `look["box"]`.
+- Jamais plus de huit sondes de reflet (`ReflectionProbe`) dans tout le jeu : la neuvième arrête le programme. `tests/ruines.gd` les compte.
 - Téléphone : `scripts/phone/`. Une appli par fichier `page_*.gd` ; amis et messages chiffrés dans `friend_post.gd` et `sealed_box.gd`, déposés
   sur ntfy.sh ; essais avec le faux service `tests/faux_courrier.gd`, jamais avec le vrai.
   Essais : `tests/boulots.tscn` (garage, tri, livraison).

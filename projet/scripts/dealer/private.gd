@@ -6,7 +6,7 @@ const PhoneBook := preload("res://scripts/phone/phone_book.gd")
 
 ## Où la voiture attend : [x, z, cap, vendeur (0 homme, 1 femme), prénom, adresse].
 const SPOTS := [
-	[36.0, 43.5, 0.0, 1, "Mireille", "Place du village"], [686.7, 317.8, PI, 0, "Yanis", "Grandval, parking Gambetta"],
+	[25.0, 28.5, 0.5, 1, "Mireille", "Place du village"], [686.7, 317.8, PI, 0, "Yanis", "Grandval, parking Gambetta"],
 	[292.0, 447.0, 1.2, 0, "Régis", "Relais 107, au fond du parking"], [-628.0, 47.0, -1.0, 1, "Odile", "Les Granges, cour de la ferme"],
 	[684.0, -430.0, 0.4, 0, "Thierry", "Zone industrielle, grand parking"],
 ]
