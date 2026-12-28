@@ -32,7 +32,7 @@ var age := 0.0
 var _wobble := 0.0
 var _air := 0.05                         # filet d'air du ralenti
 var _pop_wait := 0.0
-var _last_gas := 0.0
+var _pushed := false                     # le turbo vient de souffler, pied au plancher
 var _rng := RandomNumberGenerator.new()
 
 
@@ -117,7 +117,6 @@ func tick(delta: float) -> void:
 	_heat(delta, now["heat"])
 	_stress(delta)
 	_pops(delta)
-	_last_gas = gas
 
 
 ## Le moteur prend-il ? Mélange, étincelle et distribution doivent être à peu près justes.
@@ -153,8 +152,12 @@ func _turbo(delta: float) -> void:
 	if t.is_empty():
 		puff = 0.0
 		return
-	if gas < 0.15 and _last_gas > 0.5 and puff > 0.15:
-		blew_off.emit(clampf(puff, 0.2, 1.5))
+	if gas > 0.5:
+		_pushed = true
+	elif gas < 0.15 and _pushed:
+		_pushed = false
+		if puff > 0.15:
+			blew_off.emit(clampf(puff, 0.2, 1.5))
 	var goal := Sim.puff_goal(e, maxf(rpm, 300.0), 1.0 if cutting > 0.0 and armed else gas, puff)
 	if armed and rpm > limit() * 0.93 and gas > 0.8:         # au départ, l'allumage retardé garde le turbo lancé
 		goal = maxf(goal, minf(at_launch(), float(e["gate"])))

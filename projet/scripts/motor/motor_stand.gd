@@ -7,6 +7,7 @@ const Build := preload("res://scripts/motor/motor_build.gd")
 const Run := preload("res://scripts/motor/motor_run.gd")
 const Dyno := preload("res://scripts/motor/motor_dyno.gd")
 const Yard := preload("res://scripts/motor/motor_yard.gd")
+const Sound := preload("res://scripts/motor/motor_sound.gd")
 
 signal broke(slot: String)
 signal popped(force: float)
@@ -19,6 +20,7 @@ const SHOWN := ["coupe", "face", "eclate"]       # vues où l'on ralentit le mou
 const EMPTY := {"code": "e7f", "parts": {}}
 
 var rig: Rig
+var sound: Sound
 var b := {}                              # le moteur posé dessus ; vide : le banc attend
 var run: Run
 var dyno: Dyno
@@ -59,6 +61,9 @@ func _ready() -> void:
 	rig = Rig.new()
 	rig.position.y = -Rig.FLOOR
 	add_child(rig)
+	sound = Sound.new()
+	sound.position.y = 0.9
+	add_child(sound)
 	_effects()
 	show_engine(Yard.current())
 
@@ -66,6 +71,7 @@ func _ready() -> void:
 ## Pose ce moteur sur le banc (vide : le bâti seul).
 func show_engine(build: Dictionary) -> void:
 	halt()
+	sound.quiet()
 	b = build
 	run = null
 	glow = 0.0
@@ -75,7 +81,7 @@ func show_engine(build: Dictionary) -> void:
 		run = Run.new(b)
 		run.broke.connect(_on_broke)
 		run.popped.connect(_on_popped)
-		run.blew_off.connect(func(force: float) -> void: blew_off.emit(force))
+		run.blew_off.connect(_on_blew_off)
 		rig.show_build(b)
 	rig.view(mode)
 	_light_up(busy)
@@ -152,6 +158,7 @@ func _process(delta: float) -> void:
 	if busy or turning() or run.rpm > 1.0:
 		_tick(delta)
 		_animate(delta)
+		sound.follow(run, b, delta)
 	_fade(delta)
 
 
@@ -298,8 +305,14 @@ func _light_up(on: bool) -> void:
 			n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if on else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
+func _on_blew_off(force: float) -> void:
+	blew_off.emit(force)
+	sound.blow(force, float(run.e["flutter"]) > 0.0)
+
+
 func _on_popped(force: float) -> void:
 	popped.emit(force)
+	sound.pop(force)
 	if not rig.visible:
 		return
 	var ends := rig.exhausts()
