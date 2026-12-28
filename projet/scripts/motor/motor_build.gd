@@ -11,8 +11,8 @@ const Sim := preload("res://scripts/motor/motor_sim.gd")
 ## Pièces du moteur qui sont aussi, dans la voiture, des pièces à part.
 const LINKS := {"filtre": "air_filter", "allumage": "spark_plugs", "turbo": "turbo", "refroidissement": "radiator", "ligne": "exhaust"}
 ## Ce qui s'affaiblit quand une pièce s'use : [valeur, part qui reste quand elle est morte].
-const WEAR := {"bloc": [["hold_block", 0.6]], "coussinets": [["hold_bearings", 0.45], ["rev_oil", 0.85]], "vilebrequin": [["hold_crank", 0.6]],
-	"bielles": [["hold_rods", 0.6], ["rev_rods", 0.9]], "pistons": [["hold_pistons", 0.6]], "pompe_huile": [["rev_oil", 0.85]],
+const WEAR := {"bloc": [["hold_block", 0.6]], "coussinets": [["hold_bearings", 0.45], ["rev_oil", 0.93]], "vilebrequin": [["hold_crank", 0.6]],
+	"bielles": [["hold_rods", 0.6], ["rev_rods", 0.9]], "pistons": [["hold_pistons", 0.6]], "pompe_huile": [["rev_oil", 0.93]],
 	"joint": [["hold_gasket", 0.5]], "culasse": [["choke", 0.97]], "goujons": [["hold_gasket", 0.75]], "soupapes": [["float", 0.93]], "cames": [["ve", 0.97]],
 	"injecteurs": [["inj", 0.85]], "pompe": [["pump", 0.8]], "refroidissement": [["cool", 0.5]], "volant": [["grip", 0.6]], "poulies": [["cool", 0.9]]}
 ## Étanchéité perdue par les pièces usées.
@@ -443,6 +443,8 @@ static func _apply_map(b: Dictionary, e: Dictionary, from: Dictionary) -> void:
 	var brain := int(e["brain"])
 	if brain == 0 or m.is_empty():           # calculateur d'origine : il applique ce qu'il a toujours su
 		e["boost"] = from["boost"].duplicate()
+		if e["oil"]:
+			e["smoke"] = 1.15
 		if (from["turbo"] as Dictionary).is_empty():
 			e["boost"] = e["cols"].map(func(_r: float) -> float: return e["gate"])
 		return

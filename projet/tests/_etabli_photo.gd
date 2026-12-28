@@ -77,6 +77,12 @@ func _ready() -> void:
 				bench.page.callv(w[1], Array(w.slice(2)))
 			"demarre":
 				print("départ : « %s »" % stand.start_engine())
+			"avance":                        # fait vivre le moteur sans dessiner : secondes simulées
+				stand.set_process(false)
+				for i in int(float(w[1]) * 60.0):
+					stand._process(1.0 / 60.0)
+					bench.page.tick(1.0 / 60.0)
+				stand.set_process(true)
 			"attend":
 				await _wait(float(w[1]))
 			"photo":

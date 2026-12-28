@@ -233,6 +233,18 @@ func go(name_: String) -> void:
 	refresh()
 
 
+## Mène à une pièce, ou à un réglage (« map:adv »), depuis un conseil.
+func lead_to(where: String) -> void:
+	if page != null and page.busy():
+		return
+	if where.begins_with("map:"):
+		_pages["Régler"].call("show_table", where.trim_prefix("map:"))
+		go("Régler")
+	else:
+		go("Monter")
+		_pages["Monter"].call("pick", where)
+
+
 func refresh() -> void:
 	if not is_inside_tree() or page == null:
 		return

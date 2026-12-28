@@ -128,6 +128,8 @@ static func point(e: Dictionary, rpm: float, gas := 1.0, puff := -1.0) -> Dictio
 	if oil:
 		var most := at(e["dose"], e["cols"], rpm) * 1.0e-6
 		need = most * gas * float(e["n"]) * rpm / 120.0
+		if e.has("smoke"):                                   # gestion d'origine : pas plus de gazole que l'air n'en brûle
+			need = minf(need, m / (float(e["smoke"]) * float(f["dose"])))
 		fuel = minf(need, minf(float(e["inj"]), float(e["pump"])))
 		lam = m / maxf(1.0e-7, fuel * float(f["dose"]))
 	else:
