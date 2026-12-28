@@ -22,6 +22,11 @@ static func mesh(id: String) -> Mesh:
 	return _shelf[id]
 
 
+## Majuscule au premier mot seulement (capitalize en met partout : « Caisse De Tomates »).
+static func title(words: String) -> String:
+	return words.left(1).to_upper() + words.substr(1)
+
+
 static func has(id: String) -> bool:
 	if _shelf.is_empty():
 		_load()

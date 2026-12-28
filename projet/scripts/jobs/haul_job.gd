@@ -89,10 +89,11 @@ func _moving() -> void:
 	_door = pick(doors)
 	var face := Basis(Vector3.UP, _door["yaw"])
 	center = _door["at"]
-	var side: float = pick([-1.0, 1.0])
+	# le côté où le trottoir continue : la rue du Lavoir finit à chaque bout sur une autre route
+	var side := 1.0 if absf((_door["at"] + face * Vector3(12.0, 0, 0)).z - 46.0) < 26.0 else -1.0
 	var things := ["canape", "televiseur", "plante", "colis_petit", "chaise", "chaise", "colis_moyen", "colis_moyen"]
 	for i in things.size():
-		var out: Vector3 = _door["at"] + face * Vector3(side * (9.0 + 1.25 * (i / 2)), 0, 3.9 + 0.95 * (i % 2))
+		var out: Vector3 = _door["at"] + face * Vector3(side * (9.0 + 1.25 * (i / 2)), 0, 2.6 + 1.0 * (i % 2))
 		_load(things[i], ground(out.x, out.z), _door["yaw"] + dice.randf_range(-0.5, 0.5), _door["at"] + face * Vector3(0, 0, 0.1), 0.0, true)
 	_pay = 7.0
 	limit = 210.0
@@ -206,7 +207,7 @@ func _take(i: int) -> void:
 	var info: Array = LOADS[l["what"]]
 	carry(l["what"], info[1])
 	if l["what"] == "poubelle":
-		roll(Vector3(0, -0.98, -0.42), PI)
+		roll(Vector3(0, -0.98, -0.42), 0.0)
 		Son.play("roulement", -20.0, 1.5)
 	else:
 		Son.play("frottement", -14.0, 1.0)
@@ -312,7 +313,7 @@ func tasks() -> Array:
 	var rows: Array = []
 	for what: String in counts:
 		var c: Array = counts[what]
-		rows.append(["%s : %d sur %d" % [str(LOADS[what][0]).trim_prefix("une ").trim_prefix("un ").trim_prefix("la ").trim_prefix("le ").capitalize(), c[0], c[1]], 2 if c[0] == c[1] else 1])
+		rows.append(["%s : %d sur %d" % [JobProps.title(str(LOADS[what][0]).trim_prefix("une ").trim_prefix("un ").trim_prefix("la ").trim_prefix("le ")), c[0], c[1]], 2 if c[0] == c[1] else 1])
 	return rows
 
 

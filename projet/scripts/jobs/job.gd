@@ -101,10 +101,16 @@ func carry(what: String, weight: float) -> Node3D:
 	if JobProps.has(what):
 		var m := JobProps.make(what)
 		arms.add_child(m)
-		m.position.y = -m.mesh.get_aabb().position.y - 0.10
+		m.position.y = grip(m)
 	game.avatar.burden = weight
 	gesture("porter")
 	return arms
+
+
+## Hauteur d'un objet tenu dans les mains : un carton par le bas, une chaise ou une plante par le milieu.
+static func grip(m: MeshInstance3D) -> float:
+	var box := m.mesh.get_aabb()
+	return -box.position.y - 0.10 - maxf(0.0, box.size.y - 0.45) * 0.7
 
 
 ## Ce qu'on pousse devant soi (poubelle, tondeuse) : posé au sol, les mains sur la poignée.

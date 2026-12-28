@@ -295,7 +295,7 @@ func _show_weight() -> void:
 func tasks() -> Array:
 	var rows: Array = []
 	for id: String in ["alu", "cuivre", "acier"]:
-		rows.append(["%s : %s le kilo   →  %s kg" % [str(BIN_NAMES[id]).capitalize(), JobBook.euros(_rates[id]), str(_kilos(id)).replace(".", ",")], 1 if _kilos(id) == 0.0 else 2])
+		rows.append(["%s : %s le kilo   →  %s kg" % [JobProps.title(str(BIN_NAMES[id]).to_lower()), JobBook.euros(_rates[id]), str(_kilos(id)).replace(".", ",")], 1 if _kilos(id) == 0.0 else 2])
 	rows.append(["Il reste %d objets à trouver" % (_items.size() - _thrown()), 1])
 	return rows
 
@@ -351,7 +351,7 @@ func _weigh() -> void:
 	var more := JobBook.raise(boss)
 	for id: String in ["alu", "cuivre", "acier"]:
 		if _kilos(id) > 0.0:
-			lines.append(["%s : %s kg à %s" % [str(BIN_NAMES[id]).capitalize(), str(_kilos(id)).replace(".", ","), JobBook.euros(_rates[id])], int(round(_kilos(id) * float(_rates[id]) * more))])
+			lines.append(["%s : %s kg à %s" % [JobProps.title(str(BIN_NAMES[id]).to_lower()), str(_kilos(id)).replace(".", ","), JobBook.euros(_rates[id])], int(round(_kilos(id) * float(_rates[id]) * more))])
 	if mixed > 0:
 		lines.append(["Bennes mélangées, à retrier", -6 * mixed])
 	var sorted := _thrown() - mixed

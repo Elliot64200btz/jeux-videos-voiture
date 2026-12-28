@@ -400,7 +400,6 @@ static func show_on(body: Humanoid, text: String) -> void:
 		var m := JobProps.make(words[1])
 		m.name = "Porte"
 		body.add_child(m)
-		m.position = Job.HANDS - Vector3(0, m.mesh.get_aabb().position.y + 0.10, 0)
+		m.position = Job.HANDS + Vector3(0, Job.grip(m), 0)
 		if words[0] == "pousser":                # au sol, devant lui
 			m.position = Vector3(0, 0.02, -0.82 if words[1] == "poubelle" else -1.2)
-			m.rotation.y = PI if words[1] == "poubelle" else 0.0

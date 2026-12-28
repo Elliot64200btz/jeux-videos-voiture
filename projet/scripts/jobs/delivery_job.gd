@@ -193,7 +193,7 @@ func _drop_one() -> void:
 	var m := JobProps.put(self, g, ground(at.x, at.z), randf() * TAU)
 	_fallen.append([m, g])
 	Son.play("choc_leger_0", -8.0, 1.3)
-	_said = "Oh non ! %s par terre. Ramasse, et marche un peu." % str(GOODS[g][0]).capitalize()
+	_said = "Oh non ! %s par terre. Ramasse, et marche un peu." % JobProps.title(GOODS[g][0])
 	_load_arms()
 
 
@@ -289,12 +289,12 @@ func _give() -> void:
 	for g: String in _bag:
 		if int(_bag[g]) == 0:
 			continue
-		var b := _button(m, "+ %s   (il t'en reste %d)" % [str(GOODS[g][0]).capitalize(), _bag[g]])
+		var b := _button(m, "+ %s   (il t'en reste %d)" % [JobProps.title(GOODS[g][0]), _bag[g]])
 		b.pressed.connect(func() -> void:
 			if int(pile.get(g, 0)) < int(_bag[g]):
 				pile[g] = int(pile.get(g, 0)) + 1
 				show.call()
-				b.text = "+ %s   (il t'en reste %d)" % [str(GOODS[g][0]).capitalize(), int(_bag[g]) - int(pile[g])])
+				b.text = "+ %s   (il t'en reste %d)" % [JobProps.title(GOODS[g][0]), int(_bag[g]) - int(pile[g])])
 	var again := _button(m, "Recommencer")
 	again.pressed.connect(func() -> void:
 		m.close()
