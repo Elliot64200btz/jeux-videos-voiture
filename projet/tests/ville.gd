@@ -79,6 +79,7 @@ func passants() -> void:
 	var red := 0
 	var astray := 0
 	var on_road := {}
+	var stuck := {}
 	for step in 900:
 		await wait(0.1)
 		for n: NPC in life.people:
@@ -93,10 +94,13 @@ func passants() -> void:
 				crossed += 1
 				if Plan.has_lights(k.x, k.y) and Plan.light(k.x, k.y, dx < Plan.half(k.x) - 0.4, main.world.city.clock) != 2:
 					red += 1
+					print("       ", p, " ", n.crossing, " fuit ", n._flee, " attend ", n._wait)
 			on_road[n] = out
+			if out and (n._chat > 0.0 or n._wait > 2.0) and n._flee <= 0.0:
+				stuck[n] = true
 			if absf(p.y - Plan.Y) > 0.4:
 				astray += 1
-	check("ils traversent quand les voitures ont le rouge", crossed > 0 and red == 0 and astray == 0, "%d traversées, %d au vert des voitures, %d hors du sol" % [crossed, red, astray])
+	check("ils traversent quand les voitures ont le rouge", crossed > 0 and red == 0 and astray == 0 and stuck.is_empty(), "%d traversées, %d au vert des voitures, %d hors du sol, %d arrêtés sur la chaussée" % [crossed, red, astray, stuck.size()])
 	await go(Vector3(10, 0.1, 30), 0.5)
 	await wait(0.5)
 	check("le village se réveille", life.village.all(func(n: NPC) -> bool: return n.visible) and life.people.all(func(n: NPC) -> bool: return not n.visible))

@@ -10,6 +10,8 @@ var player: Node3D
 var neighbours: Array = []
 var hold := Callable()                   # peut-il quitter ce point pour le suivant ? (feux de la ville)
 
+var crossing := false                     # sur la chaussée : on ne s'y arrête pas pour discuter
+
 var _index := 0
 var _at_curb := false
 var _wait := 0.0
@@ -68,10 +70,10 @@ func _end_chat() -> void:
 
 ## Deux passants qui se croisent s'arrêtent parfois pour discuter.
 func _meet() -> void:
-	if _chat_cooldown > 0.0 or path.is_empty() or _wait > 0.0:
+	if _chat_cooldown > 0.0 or path.is_empty() or _wait > 0.0 or crossing:
 		return
 	for other: NPC in neighbours:
-		if other == self or other.path.is_empty() or other._chat > 0.0 or other._chat_cooldown > 0.0:
+		if other == self or other.crossing or other.path.is_empty() or other._chat > 0.0 or other._chat_cooldown > 0.0:
 			continue
 		if global_position.distance_to(other.global_position) < 1.5:
 			var duration := randf_range(4.0, 9.0)
@@ -134,6 +136,7 @@ func _process(delta: float) -> void:
 			if to.length() < 0.35:
 				_index = (_index + 1) % path.size()
 				_at_curb = hold.is_valid()
+				crossing = false
 				if randf() < 0.3:
 					_wait = randf_range(1.5, 6.0)
 			elif _at_curb and not hold.call(global_position, path[_index]):

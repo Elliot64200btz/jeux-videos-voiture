@@ -83,12 +83,16 @@ func _bring(n: NPC, eye: Vector3) -> void:
 		var i := randi() % path.size()
 		var at := path[i].lerp(path[(i + 1) % path.size()], randf())
 		var d := at.distance_to(eye)
+		var k := Plan.crossing(at)
+		if absf(at.x - Plan.XS[k.x]) < Plan.half(k.x) or absf(at.z - Plan.ZS[k.y]) < Plan.half(k.y):
+			continue                          # pas au milieu d'un passage
 		if d < 26.0 or d > REACH - 15.0 or (d < 70.0 and -camera.global_basis.z.dot((at - eye) / d) > 0.5):
 			continue
 		if randf() < 0.5:
 			path.reverse()
 			i = path.size() - 1 - (i + 1) % path.size()
 		n.path = path
+		n.crossing = false
 		n.start_at(i)
 		n.global_position = at
 		n.hold = _may_cross.bind(n)
@@ -133,13 +137,17 @@ func _may_cross(from: Vector3, to: Vector3, n: NPC) -> bool:
 	var k := Plan.crossing(m)
 	var over_x: bool = absf(m.x - Plan.XS[k.x]) < 1.0 and absf(from.x - to.x) > 6.0      # traverse une rue nord-sud
 	var over_z: bool = absf(m.z - Plan.ZS[k.y]) < 1.0 and absf(from.z - to.z) > 6.0
-	if not (over_x or over_z) or from.distance_to(to) > 20.0 or not Plan.has_lights(k.x, k.y):
+	if not (over_x or over_z) or from.distance_to(to) > 20.0:
+		return true
+	if not Plan.has_lights(k.x, k.y):
+		n.crossing = true
 		return true
 	if _closed:
 		return false
 	var need := from.distance_to(to) / n.walk_speed
 	var clock: float = world.city.clock
-	return Plan.light(k.x, k.y, over_x, clock) == 2 and Plan.light(k.x, k.y, over_x, clock + need) == 2
+	n.crossing = Plan.light(k.x, k.y, over_x, clock) == 2 and Plan.light(k.x, k.y, over_x, clock + need) == 2
+	return n.crossing
 
 
 # --- Voitures garées ---------------------------------------------------------------------------------------------
