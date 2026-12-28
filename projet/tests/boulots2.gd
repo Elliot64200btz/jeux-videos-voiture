@@ -10,6 +10,7 @@ const RideJob := preload("res://scripts/jobs/ride_job.gd")
 const DropJob := preload("res://scripts/jobs/drop_job.gd")
 const FixJob := preload("res://scripts/jobs/fix_job.gd")
 const GlassJob := preload("res://scripts/jobs/glass_job.gd")
+const Plan := preload("res://scripts/world/city_plan.gd")
 ## Gain attendu quand le travail est bien fait : [au moins, au plus].
 const GAINS := {"flowers": [35, 75], "posters": [30, 75], "litter": [35, 75], "mow": [25, 70], "bins": [25, 65], "windows": [50, 95], "market": [45, 90],
 	"pizza": [35, 100], "moving": [45, 95], "wood": [45, 90], "site": [60, 110], "pump": [35, 90], "wash": [45, 95], "fix": [50, 95], "tower": [65, 130], "taxi": [40, 190], "express": [60, 125]}
@@ -242,11 +243,29 @@ func park(at: Vector3, yaw := 0.0) -> void:
 	await wait(0.5)
 
 
+## Devant quelqu'un : au bord de la route, ou en ville sur la file la plus proche, dans le bon sens.
+func pull_up(at: Vector3) -> void:
+	if not Plan.inside(at.x, at.z):
+		await park(at + Vector3(3.4, 0, 0))
+		return
+	for n in 300:                          # pas sous le nez de quelqu'un
+		if main.traffic.cars.all(func(c: Node3D) -> bool: return c.global_position.distance_to(at) > 28.0):
+			break
+		await wait(0.1)
+	var k := Plan.crossing(at)
+	var x := at.x - float(Plan.XS[k.x])
+	var z := at.z - float(Plan.ZS[k.y])
+	if absf(x) < absf(z):
+		await park(Vector3(Plan.XS[k.x] + 2.4 * signf(x), at.y, at.z), 0.0 if x > 0.0 else PI)
+	else:
+		await park(Vector3(at.x, at.y, Plan.ZS[k.y] + 2.4 * signf(z)), -PI * 0.5 if z > 0.0 else PI * 0.5)
+
+
 func ride(job: RideJob) -> void:
 	for n in 3:
 		var r: Dictionary = job._ride()
 		var from: Vector3 = job._spot(r["from"])
-		await park(from + Vector3(3.4, 0, 0))
+		await pull_up(from)
 		for k in 24:
 			await wait(0.25)
 			if r["state"] == 1:
@@ -256,7 +275,7 @@ func ride(job: RideJob) -> void:
 			return
 		await wait(1.0)
 		var to: Vector3 = job._spot(r["to"])
-		await park(to + Vector3(3.4, 0, 0))
+		await pull_up(to)
 		for k in 24:
 			await wait(0.25)
 			if r["state"] == 2:

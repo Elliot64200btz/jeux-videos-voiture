@@ -3,6 +3,7 @@ extends "res://tests/boulots.gd"
 
 const Plan := preload("res://scripts/world/city_plan.gd")
 const Tower := preload("res://scripts/world/city_tower.gd")
+const RideJob := preload("res://scripts/jobs/ride_job.gd")
 
 
 func _ready() -> void:
@@ -41,16 +42,22 @@ func plan() -> void:
 				close += 1
 				print("       ", parked[i], parked[k])
 	check("voitures garées", parked.size() > 60 and close == 0 and flying == 0, "%d, %d trop près, %d mal posées" % [parked.size(), close, flying])
-	for stop: Array in main.taxi.STOPS:
-		if stop[0].contains("Grandval"):
-			var at := Vector3(stop[1].x, main.world.ground_at(stop[1].x, stop[1].z), stop[1].z)
-			var q := PhysicsShapeQueryParameters3D.new()
-			var ball := SphereShape3D.new()
-			ball.radius = 0.4
-			q.shape = ball
-			q.transform.origin = at + Vector3(0, 0.9, 0)
-			q.collision_mask = 1
-			check("%s : place libre" % stop[0], absf(at.y - Plan.Y - Plan.TOP) < 0.1 and main.get_world_3d().direct_space_state.intersect_shape(q).is_empty(), at)
+	var places: Array = main.taxi.STOPS.map(func(s: Array) -> Array: return [s[0], s[1]])
+	places.append_array(RideJob.STOPS)
+	for stop: Array in places:
+		var at: Vector3 = stop[1]
+		if not Plan.inside(at.x, at.z):
+			continue
+		at.y = main.world.ground_at(at.x, at.z)
+		var q := PhysicsShapeQueryParameters3D.new()
+		var ball := SphereShape3D.new()
+		ball.radius = 0.4
+		q.shape = ball
+		q.transform.origin = at + Vector3(0, 0.9, 0)
+		q.collision_mask = 1 | 2
+		var k := Plan.crossing(at)
+		var road := minf(absf(at.x - Plan.XS[k.x]) - Plan.half(k.x), absf(at.z - Plan.ZS[k.y]) - Plan.half(k.y))
+		check("%s : au bord de la rue, place libre" % stop[0], road > 0.3 and road < 9.0 and absf(at.y - Plan.Y - Plan.TOP) < 0.1 and main.get_world_3d().direct_space_state.intersect_shape(q).is_empty(), [at, road])
 	var car: GameCar = main.car
 	car.teleport(Transform3D(Basis(), Vector3(466, 5.2, 219)))
 	main._set_driving(true)

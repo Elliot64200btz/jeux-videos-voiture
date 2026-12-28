@@ -345,7 +345,7 @@ func _arch(at_index: int, text: String) -> void:
 	var orange := _paint(Color(0.95, 0.38, 0.02), 0.03)          # à peine : la nuit, l'image est éclaircie
 	for x in [-half, half]:
 		mb.cylinder(orange, Vector3(x, -0.4, 0), 0.34, 5.2, 14)
-	mb.box(orange, Vector3(0, 4.95, 0), Vector3(half * 2.0 + 0.7, 0.95, 0.68))
+	mb.box(_paint(Color(0.03, 0.032, 0.036)), Vector3(0, 4.95, 0), Vector3(half * 2.0 + 0.7, 0.95, 0.68))
 	var holder := Node3D.new()
 	_set.add_child(holder)
 	mb.commit(holder)
