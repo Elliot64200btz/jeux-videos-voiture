@@ -88,6 +88,23 @@ func _run() -> void:
 	main = get_tree().current_scene
 	check("accueil : un bouton est sélectionné", get_viewport().gui_get_focus_owner() != null)
 	check("bouton « Nouvelle partie »", await press(main._menu, "Nouvelle partie"))
+	check("puis « C'est bien moi »", await press(main._modal_layer, "C'est bien moi"))
+	for i in 60:
+		await wait(0.1)
+		if main.story != null and main.story.filming and main.find_children("*", "Camera3D", true, false).size() > 1:
+			break
+	await wait(2.0)
+	await tap(KEY_SPACE)
+	await wait(0.5)
+	check("Espace passe le film : me voilà à la casse", main.playing and main.story.step() == "choix" and not main.story.filming and main.hud.visible)
+	await tap(KEY_F)
+	check("F n'ouvre aucune voiture avant d'avoir choisi", not main._boarding and not main.driving)
+	# la suite se joue avec une voiture déjà en marche
+	State.new_game("citadine", State.character)
+	get_tree().reload_current_scene()
+	await wait(1.5)
+	main = get_tree().current_scene
+	check("bouton « Continuer ma partie » après une nouvelle partie", await press(main._menu, "Continuer"))
 	await wait(1.5)
 	check("partie lancée à pied", main.playing and not main.driving)
 

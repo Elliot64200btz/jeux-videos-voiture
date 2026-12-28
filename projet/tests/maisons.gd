@@ -13,7 +13,7 @@ func _ready() -> void:
 	var w := World.new()
 	add_child(w)
 	w.build()
-	check(w.doors.size() == 33, "33 portes (%d)" % w.doors.size())
+	check(w.doors.size() == 41, "41 portes (%d)" % w.doors.size())
 	var same := w.parking.size() == PARKING.size()
 	for k in mini(w.parking.size(), PARKING.size()):
 		same = same and w.parking[k].distance_to(PARKING[k]) < 0.02

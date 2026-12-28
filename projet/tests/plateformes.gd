@@ -168,6 +168,20 @@ func touch(what: Control) -> void:
 	await wait(0.25)
 
 
+## Le film de l'arrivée est passé, l'histoire est là ; la suite de l'essai se joue avec une voiture déjà en marche.
+func arrive(id: String, skip: Callable) -> void:
+	for i in 80:
+		await wait(0.1)
+		if main.story != null and main.story.filming:
+			break
+	await wait(2.0)
+	await skip.call()
+	await wait(0.6)
+	check("%s : le film passe, me voilà à la casse" % id, main.playing and main.story != null and main.story.step() == "choix" and not main.story.filming)
+	State.new_game("citadine", State.character)
+	await start()
+
+
 func _finger() -> void:
 	for id: String in ["iphone", "ipad"]:
 		Plateforme.service.erase(SAVE)
@@ -178,6 +192,15 @@ func _finger() -> void:
 		await wait(0.1)
 		check("%s : « Nouvelle partie » est à l'écran" % id, _on_screen(first))
 		await touch(first)
+		await wait(0.6)
+		var mine := _button(main._modal_layer, "C'est bien moi")
+		check("%s : « C'est bien moi » est à l'écran" % id, mine != null and _on_screen(mine))
+		await touch(mine)
+		await arrive(id, func() -> void:
+			finger(0, Vector2(500, 400), true)
+			await wait(0.1)
+			finger(0, Vector2(500, 400), false))
+		await touch(_button(main._menu, "Continuer"))
 		await wait(1.5)
 		check("%s : la partie commence au doigt" % id, main.playing)
 		if not main.playing:
@@ -320,7 +343,7 @@ func _windows(id: String, t: Tactile) -> void:
 	check("%s : la petite carte ouvre la grande" % id, main.modal is BigMap)
 	if main.modal is BigMap:
 		_fits(id + " : carte", main.modal)
-		var there: Vector2 = main.modal.map.to_map(main.modal.map.markers[0][0])
+		var there: Vector2 = main.modal.map.to_map(main.modal.map.markers[1][0])         # la casse : assez loin pour ne pas y être déjà
 		finger(0, main.modal.map.global_position + there, true)
 		await wait(0.1)
 		finger(0, main.modal.map.global_position + there, false)
@@ -495,7 +518,7 @@ func _pad() -> void:
 		Plateforme._swap()
 		var yes := _pad_button("ui_accept") as JoyButton
 		await walk("%s : accueil" % id, main._menu)
-		_button(main._menu, "Créer mon personnage").grab_focus()
+		_button(main._menu, "Nouvelle partie").grab_focus()
 		await pad(yes)
 		await wait(0.4)
 		var editor := main._modal_layer.get_child(main._modal_layer.get_child_count() - 1) as CharacterEditor
@@ -506,8 +529,9 @@ func _pad() -> void:
 				await pad(JOY_BUTTON_RIGHT_SHOULDER)
 			await pad(_pad_button("ui_cancel") as JoyButton)
 			await wait(0.3)
-		check("%s : retour à l'accueil, un bouton est choisi" % id, get_viewport().gui_get_focus_owner() != null)
-		_button(main._menu, "Nouvelle partie").grab_focus()
+		await arrive(id, pad.bind(yes))
+		Plateforme._swap()
+		_button(main._menu, "Continuer").grab_focus()
 		await pad(yes)
 		await wait(1.5)
 		check("%s : partie commencée à la manette" % id, main.playing)
