@@ -133,7 +133,7 @@ func glass(job: GlassJob) -> void:
 			await wait(3.0)
 			continue
 		if job.left <= 0:
-			await go(job.refill_at, 0.5, a.global_position)
+			await go(Vector3(job.refill_at.x, job._cradle.global_position.y + 0.05, job.refill_at.z), 0.5, a.global_position)
 			check("   raclette", offered() == job.refill, offered())
 			await tap("interact")
 			continue
