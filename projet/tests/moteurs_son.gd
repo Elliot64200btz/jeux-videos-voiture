@@ -57,6 +57,7 @@ func _ready() -> void:
 	stand.start_engine()
 	var t := 0.0
 	while (stand.sound.voice.is_empty() or not stand.run.on) and t < 15.0:
+		OS.delay_msec(4)                     # la voix se fabrique en temps réel, même quand l'essai va plus vite que la montre
 		await get_tree().process_frame
 		t += get_process_delta_time()
 	await get_tree().create_timer(0.5).timeout

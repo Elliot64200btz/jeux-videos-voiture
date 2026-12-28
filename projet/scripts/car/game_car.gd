@@ -727,9 +727,10 @@ func start_engine() -> String:
 		return "Il n'y a pas de moteur sous le capot."
 	if blaze.alight:
 		return "Elle brûle ! Sors de là."
-	if str(Fit.built(slots).get("broken", "")) != "":
+	var own := Fit.built(slots)
+	if str(own.get("broken", "")) != "":
 		return "Le moteur est cassé. Marcel peut remorquer la voiture ; tu le répareras à l'établi."
-	if not Fit.Build.missing(Fit.built(slots)).is_empty():
+	if not own.is_empty() and not Fit.Build.missing(own).is_empty():
 		return "Il manque des pièces au moteur : vois ça à l'établi."
 	if model.burnt("engine") > 0.6 or model.burnt("body") > 0.6:
 		return "Tout a brûlé sous le capot. Marcel peut la remorquer et la refaire avec toi."

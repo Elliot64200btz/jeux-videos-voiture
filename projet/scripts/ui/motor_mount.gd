@@ -2,6 +2,7 @@ extends "res://scripts/ui/motor_page.gd"
 ## Page « Monter » : la liste des pièces du moteur, la fiche de celle qu'on choisit, et les gestes du montage
 ## (poser, serrer à la clé dynamométrique, caler la distribution, faire les pleins).
 
+const ALONE := 3                         # moteurs remontés avant que Marcel arrête de guider
 const Zone := preload("res://scripts/ui/motor_zone.gd")
 const OPEN := 340.0                      # cadran de la clé : ouverture de l'arc, en degrés
 const COLORS := [["D'origine", []], ["Noir", [0.012, 0.012, 0.014]], ["Gris", [0.20, 0.21, 0.23]], ["Blanc", [0.74, 0.74, 0.71]], ["Rouge", [0.50, 0.014, 0.012]],
@@ -598,7 +599,12 @@ func _done() -> void:
 	if whole and not stand.b.get("whole", false):
 		stand.b["whole"] = true
 		Yard.book()["done"] = int(Yard.book()["done"]) + 1
-		bench.say("Il est complet ! Fais le plein d'huile et d'eau, puis va l'essayer.", 10.0)
+		if easy() and int(Yard.book()["done"]) >= ALONE and not Yard.book().get("alone", false):
+			Yard.book()["alone"] = true
+			Yard.book()["expert"] = true
+			bench.say("Marcel : « %d moteurs remontés de tes mains : tu n'as plus besoin de moi. Je te laisse faire ; si tu veux que je t'aide encore, demande. »" % int(Yard.book()["done"]), 14.0)
+		else:
+			bench.say("Il est complet ! Fais le plein d'huile et d'eau, puis va l'essayer.", 10.0)
 	else:
 		bench.say("%s : c'est monté." % _slot(id)["name"], 3.0)
 	_choose_next()

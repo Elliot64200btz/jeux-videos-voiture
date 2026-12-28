@@ -3,6 +3,14 @@
 La plus récente en haut. Une entrée par passage : la date, le domaine, ce que le joueur verra, les chiffres de fluidité, ce qui n'est pas vérifié,
 et ce que le passage suivant doit savoir.
 
+## 28 décembre 2026 : 0.6.0, construire son moteur (demande du joueur, hors passage)
+- Domaine : `mecanique`.
+- Pour le joueur : un établi chez Marcel. 32 vrais moteurs à monter pièce par pièce, régler, essayer au banc, puis poser dans sa voiture. Chacun a
+  sa voix, calculée d'après ses cylindres, son allumage et son échappement. Records partagés entre amis.
+- FLUIDITE
+- Pas vérifié : le son à l'oreille, la fluidité et la chauffe sur un vrai Mac, l'établi sur un vrai iPhone.
+- À savoir : voir « Le moteur construit » dans `CODE.md`. Un classement mondial demanderait un serveur : à faire avec Steam.
+
 ## 25 décembre 2026 : 0.5.4, des mises à jour sans rien faire (demande du joueur, hors passage)
 - Pour le joueur : le jeu télécharge et installe tout seul les mises à jour de moins de 30 Mo, puis l'accueil rappelle ce qui est nouveau au
   lancement suivant. Menu pause, « Mises à jour » : il peut préférer qu'on lui demande.

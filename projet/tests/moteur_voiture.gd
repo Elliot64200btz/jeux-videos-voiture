@@ -114,6 +114,7 @@ func _race() -> void:
 		car.set_process(false)
 		car.teleport(Transform3D(Basis(Vector3.UP, -PI / 2), Vector3(-2900, -399.9, 0)))
 		await wait(1.0)
+		check("%s : il démarre" % ("moteur simple" if code == "" else code), car.start_engine() == "", car.start_engine())
 		car.engine_running = true
 		car.throttle_input = 1.0
 		var t := 0.0

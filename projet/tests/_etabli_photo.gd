@@ -9,6 +9,7 @@ const Studio := preload("res://tests/_montage_photo.gd")
 
 var bench: Bench
 var stand: Stand
+var auto: GameCar
 
 
 func _ready() -> void:
@@ -47,8 +48,21 @@ func _ready() -> void:
 			Yard.add_engine(b)
 			stand.show_engine(b)
 			continue
+		if w[0] == "voiture":                # une voiture garée hors du cadre, avec ou sans moteur construit : voiture:citadine[:sr20det]
+			var car := GameCar.new()
+			var look := State.wreck_look(w[1])
+			var slots := State.stock_slots(w[1], 0.7)
+			if w.size() > 2:
+				preload("res://scripts/motor/motor_fit.gd").put_in(slots, look, Build.fresh(w[2], 0.9))
+			car.configure(w[1], slots, look)
+			car.freeze = true
+			car.position = Vector3(0, -50, 0)
+			add_child(car)
+			auto = car
+			continue
 		if bench == null:
 			bench = Bench.new(stand, rig)
+			bench.car = auto
 			layer.add_child(bench)
 			await _wait(1.2)
 		match w[0]:
