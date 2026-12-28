@@ -58,7 +58,7 @@ Ouvre les fichiers de données avant tout le reste du jeu : jeu.pck             
 - 123 `func newer(a: String, b: String) -> bool` : Vrai si la version « a » est plus récente que « b ».
 - 134 `func _process(_delta: float) -> void` : Le menu est à l'écran depuis une seconde : ce lancement est réussi, et le prochain n'aura plus rien à préparer.
 
-## scripts/events.gd (648 lignes)
+## scripts/events.gd (649 lignes)
 Les organisateurs d'épreuves : invitation, adversaires, grille, prix et pièces mises en jeu.
 - 62 `func setup(game: Node) -> void`
 - 94 `func _on_ground(p: Vector3) -> Vector3`
@@ -81,23 +81,23 @@ Les organisateurs d'épreuves : invitation, adversaires, grille, prix et pièces
 - 270 `func _put_ai(car: GameCar) -> AIDriver`
 - 277 `func launch(id: String) -> void`
 - 324 `func _nightfall(id: String) -> void` : La course de Grandval part toujours de nuit. Entre amis, l'heure appartient à celui qui a ouvert la partie.
-- 330 `func _give_tips(id: String) -> void`
-- 338 `func launch_together(contest: Contest) -> void` : La même grille chez tout le monde ; chacun amène sa voiture, l'arbitre conduit les pilotes.
-- 411 `func take_pilots() -> void` : Ces pilotes n'ont plus d'arbitre : cet ordinateur les conduit à partir de maintenant.
-- 418 `func _on_pilot_struck(at: Vector3, push: Vector3, strength: float, lost: Array, r: Race.Racer) -> void`
-- 424 `func _finished_together(result: Dictionary) -> void` : Je suis arrivé (ou éliminé) : ma place est acquise, la fenêtre suit la fin de l'épreuve.
-- 436 `static func pot_of(contest: Contest) -> int`
-- 441 `func watch() -> void` : Regarder la fin de l'épreuve depuis la voiture des autres.
-- 448 `func next_watched() -> void`
-- 458 `func stop_watching() -> void`
-- 468 `func _process(_delta: float) -> void`
-- 478 `func update_hud() -> void`
-- 507 `func rivals_on_map() -> Array`
-- 513 `func _on_finished(result: Dictionary) -> void`
-- 558 `func clear() -> void` : Range tout : adversaires, barrières, circulation.
-- 613 `func _crowded(contest: Contest) -> bool` : Un ami s'est-il arrêté sur ma voiture ? S'il revient en même temps que moi, le plus petit numéro garde sa place.
-- 622 `func _own_place(me: int) -> Variant` : Une place libre près d'ici. Le long du tracé, chacun a les siennes, une sur huit : deux amis qui se rangent au même instant ne tombent jamais au même endroit.
-- 639 `func abandon() -> void`
+- 331 `func _give_tips(id: String) -> void`
+- 339 `func launch_together(contest: Contest) -> void` : La même grille chez tout le monde ; chacun amène sa voiture, l'arbitre conduit les pilotes.
+- 412 `func take_pilots() -> void` : Ces pilotes n'ont plus d'arbitre : cet ordinateur les conduit à partir de maintenant.
+- 419 `func _on_pilot_struck(at: Vector3, push: Vector3, strength: float, lost: Array, r: Race.Racer) -> void`
+- 425 `func _finished_together(result: Dictionary) -> void` : Je suis arrivé (ou éliminé) : ma place est acquise, la fenêtre suit la fin de l'épreuve.
+- 437 `static func pot_of(contest: Contest) -> int`
+- 442 `func watch() -> void` : Regarder la fin de l'épreuve depuis la voiture des autres.
+- 449 `func next_watched() -> void`
+- 459 `func stop_watching() -> void`
+- 469 `func _process(_delta: float) -> void`
+- 479 `func update_hud() -> void`
+- 508 `func rivals_on_map() -> Array`
+- 514 `func _on_finished(result: Dictionary) -> void`
+- 559 `func clear() -> void` : Range tout : adversaires, barrières, circulation.
+- 614 `func _crowded(contest: Contest) -> bool` : Un ami s'est-il arrêté sur ma voiture ? S'il revient en même temps que moi, le plus petit numéro garde sa place.
+- 623 `func _own_place(me: int) -> Variant` : Une place libre près d'ici. Le long du tracé, chacun a les siennes, une sur huit : deux amis qui se rangent au même instant ne tombent jamais au même endroit.
+- 640 `func abandon() -> void`
 
 ## scripts/fire_care.gd (241 lignes)
 Le joueur face au feu : alertes, fumée dans l'habitacle, sortie d'urgence, extincteur, et Marcel qui remorque la carcasse. Quitter la voiture en vitesse passe par _jump_out() : c'est le seul endroit à changer pour un geste d'évacuation plus vif.
@@ -2401,16 +2401,16 @@ Mouvements réglés à la main (voir Motion) : saut, réception, franchissement 
 - 178 `static func gesture(kind: String) -> Array` : [mouvement, en boucle ?, tenir la dernière position ?]
 - 184 `static func _gesture(kind: String) -> Array`
 
-## scripts/people/npc.gd (166 lignes)
+## scripts/people/npc.gd (169 lignes)
 PNJ : passant qui se promène (avec pauses et réflexes) ou personnage à son poste.
-- 27 `func setup(look: Dictionary, title := "") -> void`
-- 47 `func start_at(i: int) -> void`
-- 52 `func pause_for(seconds: float) -> void`
-- 57 `func converse(seconds: float) -> void` : Répond quand on lui parle : se tourne vers le joueur et fait des gestes.
-- 63 `func _end_chat() -> void`
-- 70 `func _meet() -> void` : Deux passants qui se croisent s'arrêtent parfois pour discuter.
-- 87 `func _danger() -> Node3D`
-- 100 `func _process(delta: float) -> void`
+- 29 `func setup(look: Dictionary, title := "") -> void`
+- 49 `func start_at(i: int) -> void`
+- 54 `func pause_for(seconds: float) -> void`
+- 59 `func converse(seconds: float) -> void` : Répond quand on lui parle : se tourne vers le joueur et fait des gestes.
+- 65 `func _end_chat() -> void`
+- 72 `func _meet() -> void` : Deux passants qui se croisent s'arrêtent parfois pour discuter.
+- 89 `func _danger() -> Node3D`
+- 102 `func _process(delta: float) -> void`
 
 ## scripts/people/player_avatar.gd (363 lignes)
 Le joueur à pied : marche, course, saut, franchissement d'un obstacle en s'aidant des mains. Un script peut aussi le conduire (go_to, go_along, jump) : montée en voiture, scène de film, fuite.
@@ -3559,7 +3559,7 @@ Un îlot de Grandval : ses immeubles, leurs toits, leurs balcons et leurs enseig
 - 405 `func _towers_c(p: Rect2) -> void` : La tour Magellan : deux lames sombres décalées ; à côté, un prisme de verre au sommet en biseau.
 - 423 `func _hotel(p: Rect2) -> void`
 
-## scripts/world/city_life.gd (206 lignes)
+## scripts/world/city_life.gd (214 lignes)
 La vie de Grandval : des passants autour du joueur, qui traversent quand leur feu le permet, et les voitures garées.
 - 26 `func setup(w: World) -> void`
 - 32 `func populate(host: Node) -> Array` : Crée les passants ; ils restent cachés tant que personne n'est en ville.
@@ -3567,10 +3567,10 @@ La vie de Grandval : des passants autour du joueur, qui traversent quand leur fe
 - 48 `func _process(_delta: float) -> void`
 - 70 `func clear_streets(on: bool) -> void` : Pendant une course en ville, les passants restent sur leur trottoir ; ceux qui traversaient disparaissent sous le rideau.
 - 78 `func _bring(n: NPC, eye: Vector3) -> void` : Fait apparaître un passant sur un trottoir voisin, hors de la vue.
-- 100 `static func route(c: int, r: int, kind: int) -> PackedVector3Array` : Promenade : le tour d'un îlot, ou de deux îlots voisins en traversant la rue.
-- 131 `func _may_cross(from: Vector3, to: Vector3, n: NPC) -> bool` : Avant de quitter le trottoir : le feu des voitures est-il rouge, et pour assez longtemps ?
-- 148 `func _park_cars() -> void` : Deux silhouettes par voiture, détaillée de près et simple de loin, regroupées par îlot et par modèle.
-- 194 `func _dressed(mesh: ArrayMesh) -> ArrayMesh` : Copie d'une silhouette, habillée de matières qui se dessinent par paquets.
+- 104 `static func route(c: int, r: int, kind: int) -> PackedVector3Array` : Promenade : le tour d'un îlot, ou de deux îlots voisins en traversant la rue.
+- 135 `func _may_cross(from: Vector3, to: Vector3, n: NPC) -> bool` : Avant de quitter le trottoir : le feu des voitures est-il rouge, et pour assez longtemps ?
+- 156 `func _park_cars() -> void` : Deux silhouettes par voiture, détaillée de près et simple de loin, regroupées par îlot et par modèle.
+- 202 `func _dressed(mesh: ArrayMesh) -> ArrayMesh` : Copie d'une silhouette, habillée de matières qui se dessinent par paquets.
 
 ## scripts/world/city_plan.gd (99 lignes)
 Plan de Grandval : rues, carrefours, feux, îlots et immeubles. Que des chiffres, les mêmes pour tout le monde : la circulation, la carte, le GPS et les façades les lisent tous ici. Axes des rues nord-sud (x) et est-ouest (z). Les premiers et les derniers forment le boulevard qui fait le tour.

@@ -10,7 +10,7 @@ et ce que le passage suivant doit savoir.
   belvédère de la tour Horizon avec longues-vues, boulot de laveur de vitres en nacelle, arrêts de taxi et clients en ville.
 - Fluidité (`poids3.sh`) : ville de 780 à 990 appels et de 0,92 à 1,24 M de triangles, contre 970 appels et 0,97 M au village. Vue du village, la ville
   ne coûte aucun appel. Mémoire vidéo : 1 222 Mo, au lieu d'environ 1 150.
-- Essais : `tout.sh` et `tout_pack.sh`, 50 essais ; course de nuit à trois joueurs avec 60 ms de délai et 2 % de pertes (`epreuve_amis.sh`).
+- Essais : `tout.sh` et `tout_pack.sh`, 50 et 46 essais, 0 échec ; course de nuit à trois joueurs avec 60 ms de délai et 2 % de pertes (`epreuve_amis.sh`).
 - Pas vérifié : le son à l'oreille, la fluidité et la chauffe sur un vrai Mac, la ville sur un vrai iPhone.
 - À savoir : `ONLINE` passe à 0.9.0 (la carte a changé). Le plan des rues est dans `city_plan.gd` ; tout le reste le lit. Façades, vitrines et bureaux
   sont dessinés par `city_facade.gdshader` : une rue entière coûte quelques appels. Les feux suivent l'horloge partagée entre amis.
