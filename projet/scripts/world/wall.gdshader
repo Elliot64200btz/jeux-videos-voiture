@@ -3,7 +3,7 @@ render_mode diffuse_burley;
 // Murs et toits : une photo posée selon la pente de chaque face, avec salissures au pied et coulures.
 
 uniform sampler2D diff : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D nor : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D pbr : filter_linear_mipmap_anisotropic, repeat_enable;      // relief x, relief y, rugosité, creux
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform vec3 tint : source_color = vec3(1.0);
 uniform float scale = 0.3;
@@ -33,7 +33,8 @@ void vertex() {
 
 void fragment() {
 	vec2 q = vec2(dot(at, flat_dir), -dot(at, slope_dir));
-	vec3 col = texture(diff, q * scale).rgb * tint;
+	vec4 fine = texture(pbr, q * scale);
+	vec3 col = texture(diff, q * scale).rgb * tint * (0.74 + 0.38 * fine.a);
 	if (grime > 0.0) {
 		float cloud = texture(noise, q * 0.021).r;
 		float streak = texture(noise, vec2(q.x * 0.55, q.y * 0.035)).r;
@@ -44,8 +45,9 @@ void fragment() {
 		col *= mix(1.0, 0.80 + 0.40 * cloud, grime);
 	}
 	ALBEDO = col * mix(1.0, 0.72, wetness);
-	ROUGHNESS = mix(rough, rough * 0.55, wetness);
+	float r = min(rough * (fine.b + 0.12), 1.0);
+	ROUGHNESS = mix(r, r * 0.55, wetness);
 	SPECULAR = 0.3;
-	NORMAL_MAP = texture(nor, q * scale).rgb;
+	NORMAL_MAP = vec3(fine.rg, 1.0);
 	NORMAL_MAP_DEPTH = relief;
 }

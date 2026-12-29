@@ -10,6 +10,8 @@ const TINTS := [Color(0.9, 0.93, 0.88), Color(0.9, 0.93, 0.88), Color(0.9, 0.93,
 const SIDE := 64                       # cases de 32 m par côté
 const CASE := 32.0
 const TILE := 128.0
+const MID_SPAN := 4                      # arbres moyens : lots de 4 x 4 cases
+const FAR_SPAN := 8                      # arbres lointains : lots de 8 x 8 cases
 const ROW := 16                        # nombres par plante
 const DETAIL := [[26.0, 78.0], [38.0, 105.0], [55.0, 150.0]]  # distances selon la qualité
 
@@ -135,7 +137,7 @@ func road_material(earth := false) -> ShaderMaterial:
 		var m := ShaderMaterial.new()
 		m.shader = load("res://scripts/world/road.gdshader")
 		m.set_shader_parameter("asphalt", _texture("textures/road_diff.jpg"))
-		m.set_shader_parameter("asphalt_nor", _texture("textures/road_nor.jpg"))
+		m.set_shader_parameter("asphalt_pbr", _texture("textures/road_pbr.png"))
 		m.set_shader_parameter("dirt", _texture("textures/gravel_diff.jpg"))
 		m.set_shader_parameter("noise", world.scenery.noise())
 		m.set_shader_parameter("earth", earth)
@@ -202,6 +204,7 @@ func _terrain() -> void:
 	mat.set_shader_parameter("parcels", _parcel_map)
 	for pair in [["lawn", "lawn_diff"], ["lawn_nor", "lawn_nor"], ["dry", "grass_diff"], ["dirt", "gravel_diff"], ["litter", "forest_diff"], ["rock", "rock_diff"]]:
 		mat.set_shader_parameter(pair[0], _texture("textures/%s.jpg" % pair[1]))
+	mat.set_shader_parameter("rock_pbr", _texture("textures/rock_pbr.png"))
 	mat.set_shader_parameter("noise", world.scenery.noise())
 	mat.set_shader_parameter("origin", origin)
 	for step in [2.0, 4.0, 8.0, 16.0]:
@@ -464,12 +467,13 @@ func finish() -> void:
 	far.set_shader_parameter("atlas", _texture("world/arbres_loin.png"))
 	quad.surface_set_material(0, far)
 	_shared[2].append(far)
-	for tj in 16:
-		for ti in 16:
+	for tj in SIDE / FAR_SPAN:
+		for ti in SIDE / FAR_SPAN:
 			var data := PackedFloat32Array()
-			for j in range(tj * 4, tj * 4 + 4):
-				data.append_array(_plants.slice(_index[(j * SIDE + ti * 4) * 5] * ROW, _index[(j * SIDE + ti * 4 + 4) * 5] * ROW))
-				for key in range((j * SIDE + ti * 4) * 5, (j * SIDE + ti * 4 + 4) * 5):
+			for j in range(tj * FAR_SPAN, (tj + 1) * FAR_SPAN):
+				var first := (j * SIDE + ti * FAR_SPAN) * 5
+				data.append_array(_plants.slice(_index[first] * ROW, _index[first + FAR_SPAN * 5] * ROW))
+				for key in range(first, first + FAR_SPAN * 5):
 					if _added.has(key):
 						data.append_array(_added[key])
 			if data.is_empty():
@@ -477,7 +481,7 @@ func finish() -> void:
 			var mmi := MultiMeshInstance3D.new()
 			mmi.multimesh = _crowd(quad, data)
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			mmi.custom_aabb = _box(ti * 4, tj * 4, 4)
+			mmi.custom_aabb = _box(ti * FAR_SPAN, tj * FAR_SPAN, FAR_SPAN)
 			mmi.layers = 2
 			add_child(mmi)
 	set_quality(1)
@@ -549,10 +553,10 @@ func _refresh(p: Vector3) -> void:
 			var mi: MeshInstance3D = _tiles[j * 16 + i]
 			if mi.mesh != _grids[level]:
 				mi.mesh = _grids[level]
-	# arbres proches : cases de 32 m en détail complet, puis de 64 m en version légère
+	# arbres proches : cases de 32 m en détail complet, puis de 128 m en version légère : moins d'envois à la carte graphique
 	var wanted := {}
 	for level in 2:
-		var span := 1 if level == 0 else 2
+		var span := 1 if level == 0 else MID_SPAN
 		var size := CASE * span
 		var reach: float = _limits[level] + 9.0
 		var i0 := clampi(int(floor((p.x - reach - origin.x) / size)), 0, SIDE / span - 1)
@@ -573,16 +577,15 @@ func _refresh(p: Vector3) -> void:
 		if _near.has(key):
 			continue
 		var level := key / 100000
-		var span := 1 if level == 0 else 2
+		var span := 1 if level == 0 else MID_SPAN
 		var j: int = (key % 100000) / 1000 * span
 		var i: int = key % 1000 * span
 		var list: Array = []
 		for kind in 5:
-			var data := _case(i, j, kind)
-			if span == 2:
-				data.append_array(_case(i + 1, j, kind))
-				data.append_array(_case(i, j + 1, kind))
-				data.append_array(_case(i + 1, j + 1, kind))
+			var data := PackedFloat32Array()
+			for dj in span:
+				for di in span:
+					data.append_array(_case(i + di, j + dj, kind))
 			if data.is_empty():
 				continue
 			var id := level * 10 + kind

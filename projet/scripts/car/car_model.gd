@@ -417,14 +417,35 @@ func _add_halos() -> void:
 	for slot in ["headlight_l", "headlight_r", "taillight_l", "taillight_r"]:
 		var node: MeshInstance3D = nodes[slot]
 		var center: Vector3 = node.transform * node.get_aabb().get_center()
-		for corner in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]:
-			points.append(center)
-			normals.append(Vector3.FORWARD if i < 2 else Vector3.BACK)
-			uv.append(corner)
-			uv2.append(Vector2(i, 0))
-		for k in [0, 1, 2, 0, 2, 3]:
-			index.append(i * 4 + k)
+		# le halo, puis son reflet sur le sol mouillé
+		for what in [0, 2]:
+			for k in [0, 1, 2, 0, 2, 3]:
+				index.append(points.size() + k)
+			for corner in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]:
+				points.append(center)
+				normals.append(Vector3.FORWARD if i < 2 else Vector3.BACK)
+				uv.append(corner)
+				uv2.append(Vector2(i, what))
 		i += 1
+	# faisceaux des phares dans l'air : ils se dessinent avec les halos, sans objet de plus
+	const SEG := 20
+	const FAR := 15.0
+	for lamp in 2:
+		var from := points[lamp * 8]
+		var axis := Vector3(0.05 if lamp else -0.05, -0.045, -1.0).normalized()
+		var side := axis.cross(Vector3.UP).normalized()
+		var up := side.cross(axis)
+		var first := points.size()
+		for k in SEG + 1:
+			var out := side * cos(TAU * k / SEG) + up * sin(TAU * k / SEG)
+			for end in 2:
+				points.append(from + axis * (FAR * end) + out * (2.5 if end else 0.07) * Vector3(1.25, 0.55, 1.0))
+				normals.append((out - axis * 0.15).normalized())
+				uv.append(Vector2(0, end))
+				uv2.append(Vector2(lamp, 1))
+		for k in SEG:
+			for q in [0, 1, 3, 0, 3, 2]:
+				index.append(first + k * 2 + q)
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = points
@@ -438,7 +459,7 @@ func _add_halos() -> void:
 	_halo = MeshInstance3D.new()
 	_halo.mesh = mesh
 	_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_halo.extra_cull_margin = 2.0
+	_halo.extra_cull_margin = 8.0
 	_halo.visible = false
 	nodes["far"].get_parent().add_child(_halo)
 

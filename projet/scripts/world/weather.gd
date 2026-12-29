@@ -5,6 +5,8 @@ extends Node3D
 
 signal changed(text: String)
 
+const Mood := preload("res://scripts/world/mood.gd")
+
 const KINDS := {
 	"clair": {"name": "Beau temps", "cover": 0.0, "rain": 0.0, "fog": 0.00042, "haze": 0.10, "wind": 0.2},
 	"voile": {"name": "Ciel voilé", "cover": 0.45, "rain": 0.0, "fog": 0.0006, "haze": 0.35, "wind": 0.35},
@@ -34,6 +36,7 @@ var wind := 0.2
 var wet := 0.0
 var night := 0.0
 
+var _mood: Mood
 var _sky: ShaderMaterial
 var _tick := 0.0
 var next := "voile"                     # le temps d'après, choisi d'avance pour la météo du téléphone
@@ -75,7 +78,7 @@ func setup(owner_world: World) -> void:
 		l.light_cull_mask = Graphics.STREET_LIGHT
 		l.spot_attenuation = 0.75
 		l.light_color = Color(1.0, 0.74, 0.44)
-		l.light_specular = 0.6
+		l.light_volumetric_fog_energy = 0.35
 		l.visible = false
 		add_child(l)
 		_lights.append(l)
@@ -83,6 +86,8 @@ func setup(owner_world: World) -> void:
 	_seen.resize(_probes.size())
 	_seen.fill(1.0)
 	_rain()
+	_mood = Mood.new()
+	_mood.setup(world)
 	apply()
 
 
@@ -209,10 +214,10 @@ func apply() -> void:
 	var tone := haze_night.lerp(haze_dusk, dusk).lerp(haze_day, day)
 	env.fog_light_color = tone
 	env.fog_density = fog
-	env.fog_sun_scatter = 0.12 * dusk * (1.0 - cover)
+	env.fog_sun_scatter = 0.26 * dusk * (1.0 - cover)
 	env.fog_aerial_perspective = lerpf(0.6, 0.1, night)      # la nuit, le lointain reste sombre
 	env.fog_sky_affect = clampf((fog - 0.003) * 150.0, 0.0, 0.92)
-	env.tonemap_exposure = lerpf(1.15, 1.75, night)
+	env.tonemap_exposure = lerpf(1.15, 1.75, night) + 0.22 * dusk * (1.0 - night)
 	env.ambient_light_energy = lerpf(1.18, 1.9, night) * lerpf(1.0, 1.15, cover)
 	env.ambient_light_color = Color(0.045, 0.060, 0.095)
 	env.ambient_light_sky_contribution = lerpf(1.0, 0.35, night)
@@ -252,6 +257,9 @@ func apply() -> void:
 	world.set_lamps(lamps_on, night)
 	for l in _lights:
 		l.light_energy = 16.0 * lamps_on
+		l.light_specular = lerpf(0.5, 0.9, wet)      # le bitume mouillé étire le reflet des lampes
+	_mood.beams.light(lamps_on)
+	_mood.follow(self, dusk)
 	_drop_mat.set_shader_parameter("tone", Vector3(0.62, 0.67, 0.72) * (0.10 + 0.9 * bright))
 	_drop_mat.set_shader_parameter("amount", clampf(rain * 1.4, 0.0, 1.0))
 
@@ -304,6 +312,7 @@ func _under_roof(here: Vector3) -> bool:
 
 
 func _process(delta: float) -> void:
+	_mood.step()
 	_drift = fposmod(_drift + delta * (0.00035 + 0.0016 * wind), 1.0)
 	RenderingServer.global_shader_parameter_set("cloud_drift", _drift)
 	if camera == null:

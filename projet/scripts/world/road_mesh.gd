@@ -5,7 +5,7 @@ extends RefCounted
 
 enum { PLAIN, CENTER, EDGES }          # sans marquage, axe seul, axe et rives
 
-const PIECE := 24                      # tronçons par morceau affiché
+const PIECE := 72                      # tronçons par morceau affiché
 
 
 ## Vecteur vers la droite de la route, à chaque point.

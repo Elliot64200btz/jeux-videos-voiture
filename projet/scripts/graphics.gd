@@ -12,6 +12,7 @@ const DEFAULT := BALANCED
 static var level := DEFAULT
 
 ## Finesse rendue aux personnages quand le reste se simplifie (téléphones, qualités basses) : sans elle, la peau traverse les vêtements.
+static var halo := 0.4                      # force du halo des lumières, voulue par l'ambiance (mood.gd)
 static var people_detail := 1.0
 
 
@@ -191,6 +192,10 @@ static func set_screen_effects(env: Environment, l: int) -> void:
 	env.ssil_enabled = l == ULTRA
 	env.ssil_radius = 4.0
 	env.ssil_intensity = 0.7
+	# Brume réellement éclairée : rayons du soleil entre les arbres, faisceaux des phares. En dessous, de simples cônes (beams.gd).
+	env.volumetric_fog_enabled = l <= HIGH
+	if env.volumetric_fog_enabled:
+		RenderingServer.environment_set_volumetric_fog_volume_size(144 if l == ULTRA else 80, 96 if l == ULTRA else 64)
 
 
 static func apply(new_level: int, view: View3D, env: Environment, sun: DirectionalLight3D) -> void:

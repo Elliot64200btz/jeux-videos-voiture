@@ -7,7 +7,7 @@ extends CanvasLayer
 var sub: SubViewport
 var max_pixels := 4.0e6                     # points de l'image 3D, une fois agrandie
 var detail := 1280.0                        # les formes lointaines se simplifient à cette fraction de la largeur
-var glow := 2                               # halo : 0 jamais, 1 quand la lumière baisse, 2 toujours
+var glow := 2                               # halo : 0 jamais, 1 quand la lumière baisse ou face au soleil, 2 toujours
 var env: Environment
 var sun: DirectionalLight3D
 
@@ -64,7 +64,10 @@ func _process(_delta: float) -> void:
 		_camera = cam
 		RenderingServer.viewport_attach_camera(sub.get_viewport_rid(), cam.get_camera_rid() if cam != null else RID())
 	if env != null:
-		# en plein soleil, le halo des phares et des lampes ne se voit pas
-		var lit := glow == 2 or glow == 1 and sun.light_energy < 0.9
-		if env.glow_enabled != lit:
-			env.glow_enabled = lit
+		# en plein soleil, le halo des phares et des lampes ne se voit pas ; celui du soleil, si, quand on le regarde
+		var force := 1.0 if glow == 2 or glow == 1 and sun.light_energy < 0.9 else 0.0
+		if glow == 1 and force == 0.0 and cam != null:
+			force = smoothstep(0.62, 0.82, cam.global_basis.z.dot(-sun.global_basis.z))
+		if env.glow_enabled != (force > 0.0):
+			env.glow_enabled = force > 0.0
+		env.glow_intensity = Graphics.halo * force

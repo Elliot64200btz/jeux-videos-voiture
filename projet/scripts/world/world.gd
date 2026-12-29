@@ -122,7 +122,23 @@ func material(id: String) -> Material:
 
 # --- Matériaux et ciel -------------------------------------------------------------
 
-func _textured(texture: String, scale: float, tint := Color.WHITE, rough := 0.9) -> StandardMaterial3D:
+## Rugosité moyenne des cartes mesurées (outils/matieres_pbr.py) : « rough » garde le sens qu'il a dans une matière ordinaire.
+const MEASURED := {"cobble": 0.63, "concrete": 0.77, "gravel": 0.86, "metal": 0.70, "plaster": 0.91, "rock": 0.82, "rust": 0.42, "sidewalk": 0.74}
+
+
+func _textured(texture: String, scale: float, tint := Color.WHITE, rough := 0.9) -> Material:
+	if MEASURED.has(texture):
+		var made := _shaded("matter")
+		made.set_shader_parameter("diff", load("res://assets/textures/%s_diff.jpg" % texture))
+		made.set_shader_parameter("pbr", load("res://assets/textures/%s_pbr.png" % texture))
+		made.set_shader_parameter("noise", scenery.noise())
+		made.set_shader_parameter("tint", tint)
+		made.set_shader_parameter("scale", scale)
+		made.set_shader_parameter("rough", lerpf(1.0, rough / float(MEASURED[texture]), 0.5))
+		made.set_shader_parameter("depth", 0.35 if texture == "plaster" else 1.0)      # un mur lissé n'a presque pas de creux
+		# la tôle nue brille comme du métal ; peinte, non
+		made.set_shader_parameter("metal", 0.6 if texture == "metal" and tint.s < 0.2 else 0.0)
+		return made
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = load("res://assets/textures/%s_diff.jpg" % texture)
 	m.albedo_color = tint
@@ -143,7 +159,7 @@ func _wall(texture: String, scale: float, tint := Color.WHITE, grime := 0.0, rou
 	var m := ShaderMaterial.new()
 	m.shader = load("res://scripts/world/wall.gdshader")
 	m.set_shader_parameter("diff", load("res://assets/textures/%s_diff.jpg" % texture))
-	m.set_shader_parameter("nor", load("res://assets/textures/%s_nor.jpg" % texture))
+	m.set_shader_parameter("pbr", load("res://assets/textures/%s_pbr.png" % texture))
 	m.set_shader_parameter("noise", scenery.noise())
 	m.set_shader_parameter("tint", tint)
 	m.set_shader_parameter("scale", scale)
@@ -306,9 +322,6 @@ func _sky_and_sun() -> void:
 	env.ssao_power = 1.6
 	env.ssao_light_affect = 0.15
 	# Halo léger autour des phares, néons et reflets du soleil
-	env.glow_intensity = 0.35
-	env.glow_bloom = 0.02
-	env.glow_hdr_threshold = 1.3
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	env.fog_enabled = true
 	env.fog_density = 0.00042

@@ -5,7 +5,7 @@ render_mode diffuse_burley;
 // COLOR = (ligne continue, demi-largeur / 10, marquage présent, style : 1 = simple dalle)
 
 uniform sampler2D asphalt : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D asphalt_nor : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D asphalt_pbr : filter_linear_mipmap_anisotropic, repeat_enable;      // relief x, relief y, rugosité, creux
 uniform sampler2D dirt : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform vec3 tint = vec3(0.72, 0.72, 0.74);
@@ -66,6 +66,7 @@ void fragment() {
 	float n1 = texture(noise, p * 0.013).r;
 	float n2 = texture(noise, p * 0.11 + vec2(0.3)).r;
 	float half_w = info.g * 10.0;
+	vec4 fine = texture(asphalt_pbr, p * 0.16);
 	bool lane = info.a < 0.9;
 	float side = abs(UV.x);
 	vec3 col;
@@ -92,7 +93,8 @@ void fragment() {
 			col *= mix(1.0, 0.62, smoothstep(0.66, 0.74, n2));
 		}
 		col *= mix(0.86, 1.10, n1);
-		rough = 0.86;
+		rough = clamp(0.84 + (fine.b - 0.77) * 1.1, 0.5, 1.0);
+		col *= 0.80 + 0.32 * fine.a;
 		if (lane) {
 			// traces de roues, plus sombres et plus lisses
 			rut = 1.0 - smoothstep(0.12, 0.55, abs(abs(side - half_w * 0.5) - 0.74));
@@ -129,17 +131,17 @@ void fragment() {
 		}
 	}
 	// pluie : le sol fonce, l'eau reste dans les creux
-	float pool = smoothstep(0.42, 0.58, n1 * 0.72 + n2 * 0.16 + rut * 0.12 + 0.04);
+	float pool = smoothstep(0.42, 0.58, n1 * 0.72 + n2 * 0.16 + rut * 0.12 + 0.04 + (0.58 - fine.a) * 0.10);
 	if (lane && !earth) {
 		pool = max(pool, smoothstep(0.75, 0.20, half_w - side + (n2 - 0.5) * 0.9));       // elle court le long des bordures
 	}
 	pool *= smoothstep(0.35, 1.0, wetness);
 	col *= mix(1.0, earth ? 0.62 : 0.55, wetness);
-	rough = mix(rough, earth ? 0.6 : 0.22, wetness);
+	rough = mix(rough, earth ? 0.6 : 0.16 + 0.12 * fine.a, wetness);
 	ALBEDO = mix(col, col * 0.5, pool);
 	ROUGHNESS = mix(rough, 0.03, pool);
 	SPECULAR = mix(0.4, 0.6, wetness);
-	vec2 slope = texture(asphalt_nor, p * 0.16).rg - 0.5;
+	vec2 slope = fine.rg - 0.5;
 	slope *= 0.9 * (1.0 - 0.35 * wetness) * (1.0 - pool);
 	float near = 1.0 - smoothstep(8.0, 30.0, distance(at, CAMERA_POSITION_WORLD));
 	if (pool * rainfall * near > 0.01) {

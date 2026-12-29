@@ -24,6 +24,7 @@ for pattern in patterns:
         new = re.sub(r"detect_3d/compress_to=\d+", "detect_3d/compress_to=0", new)
         # peau, relief et cheveux : compression fine (BC7), sinon les dégradés tombent en petits carrés
         fine = "people/textures" in path and name.startswith(("skin_", "relief_", "hair_", "eye_", "meches"))
+        fine = fine or name.endswith("_pbr.png.import")                 # quatre mesures par point : seul le BC7 les garde toutes
         fine = fine or name.startswith(("froisse.", "feu_"))            # pentes de la tôle froissée : pas d'escaliers dans les creux
         new = re.sub(r"compress/high_quality=\w+", "compress/high_quality=" + ("true" if fine else "false"), new)
         new = re.sub(r"compress/normal_map=\d+", "compress/normal_map=%d" % (1 if normal else 2), new)

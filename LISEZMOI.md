@@ -140,6 +140,14 @@ Bon à savoir :
 La souris (ou le stick droit) tourne la caméra.
 Si l'ordinateur chauffe : menu pause, « 30 images par seconde », ou une qualité d'image plus basse.
 
+## L'image
+
+- **À toutes les qualités** : couleurs accordées à l'heure et au temps (matin, plein jour, soir, nuit, pluie, brume), route, murs, trottoirs, toits et
+  tôles avec leur vrai relief et leur vraie brillance, reflets des lampes et des feux sur le sol mouillé.
+- **Dès « Équilibrée »** : halo des lumières le soir et la nuit, et face au soleil ; faisceaux des phares et des lampadaires dans la pluie et la brume.
+- **En « Élevée » et « Ultra »** : l'air est vraiment éclairé (rayons du soleil, brume autour des phares), le halo reste toute la journée et l'écran se
+  reflète dans les flaques. C'est plus beau, mais l'ordinateur chauffe plus.
+
 ## Les mises à jour
 
 Le jeu s'en occupe tout seul : il télécharge ce qu'il y a de nouveau pendant que tu joues, et l'ouvre au lancement suivant. Une carte à
@@ -188,7 +196,7 @@ partie. Sans Internet, il marche pareil.
 
 - **Le jeu entre amis**, de 2 à 8 joueurs : même monde, même heure, même météo, même circulation, chocs et dégâts partagés,
   messages, et les sept épreuves ensemble avec mise, moteurs à égalité et revanche
-- Quatorze voitures aux marques inventées, chacune calquée sur un modèle qui a existé (dimensions, poids, performances)
+- Dix-sept voitures aux marques inventées, chacune calquée sur un modèle qui a existé (dimensions, poids, performances)
 - Une région : grande ville, village, garage, casse, campagne, col, zone industrielle, voie rapide, carrière
 - Un éditeur de personnage : visage, silhouette, âge, barbe, coiffure, lunettes, tenues ;
   peau, cheveux, tissus et postures refaits

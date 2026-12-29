@@ -3,6 +3,19 @@
 La plus récente en haut. Une entrée par passage : la date, le domaine, ce que le joueur verra, les chiffres de fluidité, ce qui n'est pas vérifié,
 et ce que le passage suivant doit savoir.
 
+## 29 décembre 2026 : 1.1.0, l'image (demande du joueur, hors passage)
+- Domaine : `decor` et `voitures` (lumière, matières, reflets).
+- Pour le joueur : couleurs étalonnées selon l'heure et le temps ; halo des lumières ; faisceaux des phares et des lampadaires ; vraie brume éclairée en « Élevée » et
+  « Ultra » ; route, murs, trottoirs, toits, tôles et rochers avec relief, brillance et creux mesurés ; reflets des lampes et des feux sur le sol mouillé.
+- Fluidité en « Équilibrée » (`poids3.sh`), avant puis après : 1 221 -> 1 018 appels (640,300), 990 -> 813 (525,322), 970 -> 842 (0,60), 785 -> 682 (440,202, mesuré de nuit après).
+  Triangles : jusqu'à +0,13 M (0,97 -> 1,10 M sur la place du village). Mémoire vidéo : 1 281 -> 1 313 Mo. Les arbres partent en lots de 128 et 256 m, les routes en tronçons trois fois plus longs.
+- Pas vérifié : la fluidité et la chauffe sur un vrai Mac et un vrai iPhone, surtout en « Élevée », où la brume éclairée s'ajoute.
+- À savoir : `world/mood.gd` décide de l'étalonnage (cinq ambiances mélangées), du halo et de l'air ; la météo l'appelle. `world/beams.gd` dessine tous les lampadaires en
+  un seul appel. `world/matter.gdshader` remplace la matière à trois projections : deux lectures de texture au lieu de six. Les cartes `_pbr.png` viennent de
+  `outils/matieres_pbr.py` : rouge et vert le relief, bleu la rugosité, transparence les creux. Dans un shader additif, `pow` d'un nombre négatif donne un
+  point invalide que le halo étale en boule blanche : toujours `clamp`. iPhone : les mises à jour portent des images pour ordinateur ;
+  `outils/plateformes/images_iphone.py` prépare les siennes, à donner en dernier à `pack_unique.py`. Essai : `images`. Photos : `_images.gd` (heure et temps au choix), coût par famille : `_familles.gd`.
+
 ## 29 décembre 2026 : 1.0.0, trouver d'autres voitures (demande du joueur, hors passage)
 - Domaine : `voitures`, `decor` et `boulots`.
 - Pour le joueur : trois voitures récentes à la concession de Grandval (configurateur, essai, reprise, livraison) ; voitures d'occasion entre particuliers,

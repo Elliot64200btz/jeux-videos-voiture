@@ -12,6 +12,7 @@ uniform sampler2D dry : source_color, filter_linear_mipmap_anisotropic, repeat_e
 uniform sampler2D dirt : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D litter : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D rock : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D rock_pbr : filter_linear_mipmap_anisotropic, repeat_enable;      // relief x, relief y, rugosité, creux
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform vec2 origin = vec2(-1024.0, -1224.0);
 uniform float cell = 2.0;
@@ -64,7 +65,7 @@ void fragment() {
 	float dist = length(VERTEX);
 	float n1 = texture(noise, p * 0.0045).r;
 	float n2 = texture(noise, p * 0.026 + vec2(0.5)).r;
-	float crop = parcel_at(uv + (vec2(n2, texture(noise, p * 0.026).r) - 0.5) * 2.4 / (cell * count));      // limite un peu mangée par l'herbe
+	float n5 = texture(noise, p * 0.026).r;
 
 	// pré, comme dans le village
 	vec3 close = texture(lawn, p * 0.42).rgb;
@@ -80,6 +81,11 @@ void fragment() {
 
 	// cultures
 	float inside = smoothstep(0.25, 0.75, g.g + (n2 - 0.5) * 0.3);
+	float crop = 0.0;
+	if (inside > 0.0) {
+		// limite un peu mangée par l'herbe
+		crop = parcel_at(uv + (vec2(n2, n5) - 0.5) * 2.4 / (cell * count));
+	}
 	float a = floor(crop * 60.0) * 1.7;
 	float row = dot(p, vec2(cos(a), sin(a)));
 	float rows = 0.5 + 0.5 * sin(row * 4.2);
@@ -96,20 +102,41 @@ void fragment() {
 		col = mix(col, col * vec3(0.72, 0.86, 0.72), inside);
 	}
 	// sous-bois : feuilles mortes de près, masse sombre des cimes de loin
-	vec3 floor_ = mix(texture(litter, p * 0.34).rgb * vec3(0.62, 0.58, 0.46), col * 0.55, smoothstep(0.50, 0.66, n2) * 0.7);
-	floor_ = mix(floor_, vec3(0.030, 0.050, 0.018) * (0.7 + 0.6 * n2), smoothstep(110.0, 340.0, dist));
-	col = mix(col, floor_, smoothstep(0.30, 0.62, g.r + (n2 - 0.5) * 0.35));
+	vec2 px = dFdx(p);
+	vec2 py = dFdy(p);
+	float wood = smoothstep(0.30, 0.62, g.r + (n2 - 0.5) * 0.35);
+	if (wood > 0.0) {
+		vec3 floor_ = mix(textureGrad(litter, p * 0.34, px * 0.34, py * 0.34).rgb * vec3(0.62, 0.58, 0.46), col * 0.55, smoothstep(0.50, 0.66, n2) * 0.7);
+		floor_ = mix(floor_, vec3(0.030, 0.050, 0.018) * (0.7 + 0.6 * n2), smoothstep(110.0, 340.0, dist));
+		col = mix(col, floor_, wood);
+	}
 	// rocher sur les pentes raides
-	vec2 wall = abs(s.x) > abs(s.y) ? at.zy : at.xy;
-	vec3 stone = mix(texture(rock, wall * vec2(0.11, 0.13)).rgb, texture(rock, wall.yx * vec2(0.037, 0.031) + vec2(0.4)).rgb, 0.5);
-	stone = mix(stone, vec3(dot(stone, vec3(0.33))), 0.35) * vec3(1.02, 1.0, 0.96) * mix(0.75, 1.2, n2);
-	col = mix(col, stone, smoothstep(0.35, 0.62, g.b + (n2 - 0.5) * 0.5));
+	float bare = smoothstep(0.35, 0.62, g.b + (n2 - 0.5) * 0.5);
+	float stone_rough = 0.95;
+	vec3 stone_n = vec3(0.0);
+	vec3 ax = dFdx(at);
+	vec3 ay = dFdy(at);
+	if (bare > 0.0) {
+		bool aside = abs(s.x) > abs(s.y);
+		vec2 wall = aside ? at.zy : at.xy;
+		vec2 wx = aside ? ax.zy : ax.xy;
+		vec2 wy = aside ? ay.zy : ay.xy;
+		vec2 one = vec2(0.11, 0.13);
+		vec2 two = vec2(0.037, 0.031);
+		vec4 fine = textureGrad(rock_pbr, wall * one, wx * one, wy * one);
+		vec3 stone = mix(textureGrad(rock, wall * one, wx * one, wy * one).rgb, textureGrad(rock, wall.yx * two + vec2(0.4), wx.yx * two, wy.yx * two).rgb, 0.5);
+		stone = mix(stone, vec3(dot(stone, vec3(0.33))), 0.35) * vec3(1.02, 1.0, 0.96) * mix(0.75, 1.2, n2) * (0.72 + 0.42 * fine.a);
+		col = mix(col, stone, bare);
+		stone_rough = fine.b;
+		vec2 slope = fine.rg * 2.0 - 1.0;
+		stone_n = (aside ? vec3(0.0, -slope.y, slope.x) : vec3(slope.x, -slope.y, 0.0)) * bare;
+	}
 	col = mix(col, soil * vec3(0.70, 0.61, 0.48), smoothstep(0.30, 0.70, g.a + (n2 - 0.5) * 0.45));
 
 	vec2 bump = texture(lawn_nor, p * 0.42).rg * 2.0 - 1.0;
-	n = normalize(n + vec3(bump.x, 0.0, -bump.y) * 0.55 * (1.0 - smoothstep(20.0, 90.0, dist)));
+	n = normalize(n + vec3(bump.x, 0.0, -bump.y) * 0.55 * (1.0 - smoothstep(20.0, 90.0, dist)) * (1.0 - bare) + stone_n * 0.9 * (1.0 - smoothstep(60.0, 260.0, dist)));
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	ALBEDO = col * mix(1.0, 0.62, wetness);
-	ROUGHNESS = mix(0.95, 0.62, wetness);
+	ROUGHNESS = mix(mix(0.95, stone_rough, bare), mix(0.62, 0.42, bare), wetness);
 	SPECULAR = 0.15;
 }
