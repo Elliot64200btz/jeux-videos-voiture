@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode blend_add, unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode blend_add, unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 
 // Langue de feu au bout d'un échappement : un carré qui tourne autour de son axe pour toujours faire face à l'œil.
 instance uniform float force = 0.0;   // 0 : éteinte

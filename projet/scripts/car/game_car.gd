@@ -72,6 +72,7 @@ var _spins: Array[Vector3] = []
 var _closing := Vector3.ZERO             # vitesse du point de contact juste avant le choc
 var _stability_timer := 0.0
 var _heat_factor := 1.0
+const FOG_GLOW := 0.5                    # part des phares que la brume renvoie : plus fort, une voiture en face fait un mur blanc sous la pluie
 var _spots: Array = []
 var _tire_smoke: Array = []
 var stubborn := 0                          # essais ratés avant que le moteur parte
@@ -276,7 +277,7 @@ func _build_effects() -> void:
 		spot.light_color = Color(1.0, 0.91, 0.75)
 		spot.light_energy = 26.0
 		spot.light_specular = 0.4
-		spot.light_volumetric_fog_energy = 1.6
+		spot.light_volumetric_fog_energy = FOG_GLOW
 		spot.shadow_enabled = false
 		spot.distance_fade_enabled = true
 		spot.distance_fade_begin = 90.0

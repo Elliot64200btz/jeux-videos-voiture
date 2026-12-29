@@ -1,5 +1,6 @@
 extends Node3D
 ## Photos rapides du hall de la concession, sans le reste du monde. Arguments : dossier, puis dehors, entree, accueil, salon, podium, podium2, nuit.
+## REFLETS : effets d'écran d'un niveau de qualité (0 Ultra, 1 Élevée).
 ## SEUIL : simplification des modèles, en points d'image (1 en « Équilibrée » sur 1280 de large).
 
 const Showroom := preload("res://scripts/world/city_showroom.gd")
@@ -20,6 +21,8 @@ func _ready() -> void:
 	env.environment.sky.sky_material = ProceduralSkyMaterial.new()
 	env.environment.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.environment.ssao_enabled = true
+	if OS.get_environment("REFLETS") != "":
+		Graphics.set_screen_effects(env.environment, int(OS.get_environment("REFLETS")))
 	add_child(env)
 	var sun := DirectionalLight3D.new()
 	sun.rotation = Vector3(-0.8, 2.4, 0)

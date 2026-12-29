@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, skip_vertex_transform;
+render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, skip_vertex_transform, fog_disabled;
 
 // Flammes : planches d'images tirées d'une simulation (outils/feu.py), posées sur des panneaux debout tournés vers la caméra.
 // Planche : R lumière, G suie, B et A mouvement à l'écran, qui sert à glisser d'une image à la suivante sans saccade.

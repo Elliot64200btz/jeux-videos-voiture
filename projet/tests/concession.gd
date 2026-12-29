@@ -38,6 +38,11 @@ func visit() -> void:
 	await wait(4.0)
 	var place: Node = main.dealership
 	check("trois voitures exposées", place.cars.size() == 3, place.cars.keys())
+	var hulls := 0                         # coques qui ne servent qu'à l'ombre : jamais dessinées en vrai
+	for g: MeshInstance3D in place.find_children("*", "MeshInstance3D", true, false):
+		if g.is_visible_in_tree() and g.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY and g.get_surface_override_material_count() > 0 and g.get_surface_override_material(0) == CarModel._shared["ombre"]:
+			hulls += 1
+	check("aucune coque d'ombre ne dépasse", hulls == 0, hulls)
 	main.avatar.body.rotation.y = PI
 	main.camera.yaw = PI
 	await wait(0.2)

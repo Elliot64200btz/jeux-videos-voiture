@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, skip_vertex_transform;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, skip_vertex_transform, fog_disabled;
 
 // Étincelles et escarbilles : un trait étiré dans le sens de sa course, qui refroidit du blanc au rouge.
 uniform float power = 1.0;

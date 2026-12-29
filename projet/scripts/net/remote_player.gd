@@ -139,7 +139,7 @@ func _seat() -> void:
 	Graphics.set_inside(_driver)
 	for mesh: GeometryInstance3D in _driver.find_children("*", "GeometryInstance3D", true, false):
 		mesh.visibility_range_end = 30.0
-		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Graphics.drop_shadows(_driver)
 	_driver.visible = aboard
 
 

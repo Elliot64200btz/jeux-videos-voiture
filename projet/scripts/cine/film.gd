@@ -62,6 +62,7 @@ func _projector(color: Color, reach: float) -> OmniLight3D:
 	l.omni_range = reach
 	l.omni_attenuation = 0.8
 	l.light_size = 0.6
+	l.light_volumetric_fog_energy = 0.0   # lampe de cinéma : elle éclaire la voiture, pas la pluie
 	l.light_specular = 0.0                # sinon la route mouillée et chaque pli de tôle renvoient une tache blanche
 	l.shadow_enabled = false
 	l.light_energy = 0.0
@@ -386,6 +387,7 @@ func _pose(car: GameCar, r: PackedFloat32Array, at: float) -> void:
 		car.set_lights(not car.lights_on)
 	for spot: SpotLight3D in car._spots:      # au crépuscule, des phares moins forts, comme sur un vrai plateau
 		spot.light_energy = 26.0 * float(acts[_act].get("beams", 1.0))
+		spot.light_volumetric_fog_energy = GameCar.FOG_GLOW / maxf(1.0, _light)      # image éclaircie : la brume le serait aussi
 	car.temperature = 116.0 if flags & CineTake.STEAM != 0 else 82.0
 	car._contact_age = 0.0 if flags & CineTake.SCRAPE != 0 else 1.0
 	car._contact = Vector3(r[a + CineTake.CX], r[a + CineTake.CY], r[a + CineTake.CZ])

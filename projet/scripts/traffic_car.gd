@@ -116,7 +116,7 @@ func setup(id: String, look: Dictionary, person: Dictionary) -> void:
 	driver.drive(model)
 	for mesh in driver.find_children("*", "GeometryInstance3D", true, false):
 		mesh.visibility_range_end = 26.0
-		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Graphics.drop_shadows(driver)
 	Graphics.set_moving(self)
 	Graphics.set_inside(driver)
 	model.lighten(0.78, 0.6, _wheels)

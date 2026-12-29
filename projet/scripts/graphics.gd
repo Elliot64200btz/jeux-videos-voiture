@@ -38,6 +38,15 @@ static func set_inside(node: Node) -> void:
 		child.layers = INSIDE
 
 
+## Enlève les ombres de tout un objet. Les coques qui ne servent qu'à l'ombre (carrosserie, cheveux) se cachent, sinon on les verrait.
+static func drop_shadows(root: Node) -> void:
+	for g: GeometryInstance3D in root.find_children("*", "GeometryInstance3D", true, false):
+		if g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			g.visible = false
+		else:
+			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
 static var _under: Array = []
 
 

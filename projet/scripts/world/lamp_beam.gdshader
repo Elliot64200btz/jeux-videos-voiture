@@ -43,6 +43,7 @@ void vertex() {
 		vec3 at = streak(MODEL_MATRIX[3].xyz, length(MODEL_MATRIX[1]), CAMERA_POSITION_WORLD, UV, 0.28, fall);
 		spot = at.xz;
 		gain = power * mirror * smoothstep(0.25, 0.9, wetness) * smoothstep(260.0, 120.0, d) * smoothstep(16.0, 40.0, d);      // les plus proches ont leur vrai reflet
+		gain *= smoothstep(0.1, 0.4, CAMERA_POSITION_WORLD.y - at.y);      // au pied plus haut que l'œil, le reflet monterait dans le ciel
 		POSITION = gain > 0.001 ? PROJECTION_MATRIX * (VIEW_MATRIX * vec4(at, 1.0)) : vec4(0.0, 0.0, 2.0, 1.0);
 	} else if (ring > 0.5) {
 		float size = mix(0.30, 1.9, clamp(d / 220.0, 0.0, 1.0)) * (1.0 + 1.6 * air);

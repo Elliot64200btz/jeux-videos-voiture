@@ -119,7 +119,7 @@ func follow(w: Weather, dusk: float) -> void:
 	_env.glow_bloom = lerpf(0.012, 0.035, maxf(w.night, dusk * clear))
 	_env.glow_hdr_threshold = lerpf(1.25, 0.95, w.night)
 	# l'air porte la lumière : à peine par beau temps, beaucoup à l'aube, sous la pluie et dans le brouillard
-	_env.volumetric_fog_density = 0.0012 + 0.0050 * dusk * clear + 0.0008 * w.night + 0.0060 * w.rain + 0.017 * mist
+	_env.volumetric_fog_density = 0.0012 + 0.0050 * dusk * clear + 0.0008 * w.night + 0.0035 * w.rain + 0.017 * mist
 	_env.volumetric_fog_ambient_inject = lerpf(0.45, 0.08, w.night)
 	_env.volumetric_fog_anisotropy = lerpf(0.45, 0.72, dusk)
 	_sun.light_volumetric_fog_energy = lerpf(0.9, 2.4, dusk * clear)
