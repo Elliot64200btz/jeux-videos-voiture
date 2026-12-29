@@ -8,7 +8,9 @@ uniform vec3 tone : source_color = vec3(1.0, 0.80, 0.52);
 
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform float mirror = 1.0;                    // force des reflets au sol
+uniform float indoors = 0.0;                   // 1 : l'œil est sous un toit, le sol est sec autour de lui
 global uniform float wetness;
+#include "res://scripts/world/shelter.gdshaderinc"
 
 varying float gain;
 varying float ring;            // 0 : cône ; 1 : halo ; 2 : reflet au sol
@@ -65,6 +67,7 @@ void fragment() {
 		float x = UV.x * 2.0 - 1.0;
 		float wave = texture(noise, spot * 0.9).r;
 		g = exp(-x * x * 5.0) * exp(-fall * fall * 3.2) * mix(0.35, 1.0, smoothstep(0.2, 0.8, wave)) * 0.6;
+		g *= (1.0 - sheltered(spot)) * mix(1.0, smoothstep(5.0, 9.0, distance(spot, CAMERA_POSITION_WORLD.xz)), indoors);
 	} else if (ring > 0.5) {
 		float r = length(UV * 2.0 - 1.0);
 		g = pow(max(1.0 - r, 0.0), 3.0) * 0.55 + exp(-r * r * 40.0) * 1.2;

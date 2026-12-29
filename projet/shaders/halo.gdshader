@@ -6,12 +6,15 @@ render_mode blend_add, unshaded, depth_draw_never, cull_disabled, shadows_disabl
 instance uniform vec4 lamps = vec4(0.0);     // avant gauche, avant droit, arrière gauche, arrière droit
 uniform float air = 0.0;                     // brume, pluie ou poussière à éclairer (mood.gd)
 uniform float mirror = 1.0;                  // force des reflets au sol
+uniform float indoors = 0.0;                 // 1 : l'œil est sous un toit, le sol est sec autour de lui
 global uniform float wetness;
+#include "res://scripts/world/shelter.gdshaderinc"
 varying vec3 tone;
 varying float fall;
 varying float beam;
 varying vec3 out_;
 varying vec3 seen;
+varying vec2 spot;
 
 // Reflet étiré d'une lampe sur le sol mouillé : une bande posée au sol, entre le pied de la lampe et l'œil.
 // up : hauteur de la lampe ; k : coin de la bande (x en travers, y de la lampe vers l'œil). Rend le point, et la distance au vrai reflet dans off.
@@ -41,9 +44,11 @@ void vertex() {
 	center.xy += (UV * 2.0 - 1.0) * size * step(0.001, power);
 	POSITION = PROJECTION_MATRIX * vec4(center, 1.0);
 	fall = 0.0;
+	spot = vec2(0.0);
 	if (beam > 1.5) {
 		vec3 lamp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 		vec3 at = streak(lamp, 0.66, CAMERA_POSITION_WORLD, UV, 0.10, fall);
+		spot = at.xz;
 		float gain = mirror * power * smoothstep(0.25, 0.9, wetness) * smoothstep(140.0, 70.0, d) * smoothstep(0.0, 0.35, facing);
 		POSITION = gain > 0.001 ? PROJECTION_MATRIX * (VIEW_MATRIX * vec4(at, 1.0)) : vec4(0.0, 0.0, 2.0, 1.0);
 		tone = (front ? vec3(1.0, 0.92, 0.78) * 0.55 : vec3(1.0, 0.05, 0.02) * 0.45) * gain;
@@ -62,6 +67,7 @@ void fragment() {
 	if (beam > 1.5) {
 		float x = UV.x * 2.0 - 1.0;
 		ALBEDO = tone * exp(-x * x * 5.0) * exp(-fall * fall * 3.2);
+		ALBEDO *= (1.0 - sheltered(spot)) * mix(1.0, smoothstep(5.0, 9.0, distance(spot, CAMERA_POSITION_WORLD.xz)), indoors);
 	} else if (beam > 0.5) {
 		float face = abs(dot(normalize(out_), normalize(seen)));
 		ALBEDO = tone * pow(face, 2.4) * pow(clamp(1.0 - UV.y, 0.0, 1.0), 2.4) * smoothstep(0.0, 0.02, UV.y) * smoothstep(0.4, 3.0, -seen.z);

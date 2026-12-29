@@ -65,6 +65,12 @@ func light(on: float) -> void:
 	_ink.set_shader_parameter("power", on)
 
 
+## L'œil est-il sous un toit ? Le sol y est sec : pas de reflet de lampe tout près de lui.
+func roofed(share: float) -> void:
+	_ink.set_shader_parameter("indoors", share)
+	CarModel._halo_material().set_shader_parameter("indoors", share)
+
+
 func set_quality(_level: int) -> void:
 	_show()
 

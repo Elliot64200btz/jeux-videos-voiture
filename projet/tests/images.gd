@@ -1,6 +1,7 @@
 extends Node3D
 ## Ambiance de l'image : étalonnage, halo, air éclairé, matières mesurées, lots d'arbres. Sans affichage, en quelques secondes.
 
+const CityShowroom := preload("res://scripts/world/city_showroom.gd")
 const Mood := preload("res://scripts/world/mood.gd")
 
 var _failed := 0
@@ -94,3 +95,7 @@ func _batches(world: World) -> void:
 			trees += node.multimesh.instance_count
 	check(trees > 30000 and lots <= 64, "%d arbres lointains en %d lots" % [trees, lots])
 	check(get_tree().get_nodes_in_group("qualite").size() > 0, "les réglages de qualité sont suivis")
+	# les reflets de pluie s'arrêtent aux murs de la concession : la même zone est écrite dans le code et dans la matière
+	var room := CityShowroom.ROOM
+	var dry := "vec4(%.1f, %.1f, %.1f, %.1f)" % [room.position.x, room.position.y, room.end.x, room.end.y]
+	check(FileAccess.get_file_as_string("res://scripts/world/shelter.gdshaderinc").contains(dry), "la concession reste au sec : %s" % dry)

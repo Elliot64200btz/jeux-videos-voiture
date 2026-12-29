@@ -348,7 +348,10 @@ func _process(delta: float) -> void:
 	_roof_check -= delta
 	if _roof_check <= 0.0:
 		_roof_check = 0.25
-		_roofed = 1.0 if rain > 0.02 and _under_roof(here + Vector3(0, 0.6, 0)) else 0.0
+		var now := 1.0 if (rain > 0.02 or wet > 0.25) and _under_roof(here + Vector3(0, 0.6, 0)) else 0.0
+		if now != _roofed:
+			_roofed = now
+			_mood.beams.roofed(now)
 	_drops.emitting = rain > 0.03 and _roofed < 0.5
 	if _drops.emitting:
 		_drops.amount_ratio = clampf(rain, 0.15, 1.0)

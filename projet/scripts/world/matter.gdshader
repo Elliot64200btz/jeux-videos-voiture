@@ -13,7 +13,7 @@ uniform float metal = 0.0;             // part de métal nu
 uniform float depth = 1.0;             // force du relief et des creux
 uniform float soak = 1.0;              // 0 : la pluie n'y change rien
 global uniform float wetness;
-const vec4 SHELTER = vec4(-96.2, 25.6, -63.8, 46.2);      // l'atelier de Marcel, au sec : x mini, z mini, x maxi, z maxi
+#include "res://scripts/world/shelter.gdshaderinc"
 
 varying vec3 at;
 varying vec3 way;
@@ -63,8 +63,7 @@ void fragment() {
 	float r = clamp(fine.b * rough, 0.04, 1.0);
 	float bare = metal * smoothstep(0.95, 0.55, r);
 	float pool = 0.0;
-	vec2 in_ = step(SHELTER.xy, at.xz) * step(at.xz, SHELTER.zw);
-	float rain = wetness * soak * (1.0 - in_.x * in_.y);
+	float rain = wetness * soak * (1.0 - sheltered(at.xz));
 	if (rain > 0.01) {
 		// l'eau fonce la matière, comble les joints, puis fait des flaques dans les creux du sol
 		float level = smoothstep(0.55, 1.0, n.y);
