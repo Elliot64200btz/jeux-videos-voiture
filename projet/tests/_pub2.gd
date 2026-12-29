@@ -52,7 +52,7 @@ func _dark_room() -> void:
 	env.background_color = Color(0.010, 0.011, 0.014)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	env.ambient_light_energy = 0.42
+	env.ambient_light_energy = 0.60
 	var p := ProceduralSkyMaterial.new()
 	p.sky_top_color = Color(0.85, 0.88, 0.95)
 	p.sky_horizon_color = Color(0.16, 0.17, 0.20)
@@ -138,7 +138,10 @@ func _moteur() -> void:
 	for row: Variant in Build.slots(Build.fresh("2jz")):
 		var id := str(row)
 		if rig.groups.has(id) and not rig.pieces(id).is_empty():
-			order.append(id)
+			if id in ["pompe", "filtre"]:      # elles pendent loin du moteur et le cachent
+				(rig.groups[id] as Node3D).visible = false
+			else:
+				order.append(id)
 	print("ordre du montage : ", order)
 	length = 3.0 * BAR
 	card.say(0.12, 2.8 * BAR, "Construis ton moteur", "Pièce par pièce, comme en vrai")

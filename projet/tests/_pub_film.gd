@@ -23,7 +23,7 @@ const LINES2 := {
 }
 ## La course de Grandval : cascade réglée dans _prises.gd (« ville »).
 const NIGHT := [
-	{"name": "n_file", "at": 1.0, "cam": "trepied", "pos": Vector3(505, 0.55, 207.3), "look": Vector3(0, 0.6, 0), "fov": [34.0, 50.0], "shake": 0.5, "snap": 18.0, "on": 1},
+	{"name": "n_file", "at": 1.3, "cam": "trepied", "pos": Vector3(516, 0.55, 206.7), "look": Vector3(0, 0.6, 0), "fov": [34.0, 50.0], "shake": 0.5, "snap": 18.0, "on": 1},
 	{"name": "n_roue", "at": 3.0, "cam": "bord", "pos": Vector3(1.18, 0.42, 1.0), "look": Vector3(0.55, 0.52, -6.0), "fov": 66.0, "shake": 0.6},
 	{"name": "n_angle", "at": 5.0, "cam": "trepied", "pos": Vector3(627.2, 0.5, 208.8), "look": Vector3(0, 0.6, 0), "fov": [34.0, 46.0], "shake": 0.35, "speed": [1.0, 0.55]},
 	{"name": "n_ciel", "at": 8.4, "cam": "ciel", "pos": [Vector3(17, 34, 26), Vector3(12, 26, 20)], "look": Vector3(0, 0, -6), "fov": 48.0, "shake": 0.2},
@@ -57,7 +57,7 @@ var _tall := false                       # vidéo verticale
 func pick(part: String) -> void:
 	for a: String in ["survie", "accident"]:       # une nuit qu'on voit encore sur un téléphone en plein jour
 		acts[a]["exposure"] = 3.0
-	acts["nuit"] = {"hour": 22.4, "sky": "pluie", "take": "../../tests/_pub_ville", "cast": "nuit", "exposure": 1.5, "beams": 0.75, "rim": [Vector3(3.0, 3.4, 4.0), 1.6]}
+	acts["nuit"] = {"hour": 22.4, "sky": "pluie", "take": "../../tests/_pub_ville", "cast": "nuit", "exposure": 1.45, "beams": 0.30, "rim": [Vector3(3.0, 3.4, 4.0), 1.6]}
 	for s: Dictionary in NIGHT:
 		shots.append((s as Dictionary).merged({"act": "nuit"}))
 	var by_name := {}
@@ -96,6 +96,11 @@ func _dress(name_: String, on: bool) -> void:
 	if name_ == "nuit" and on:
 		world.region.track(Vector3(525, 4, 170))
 		world.city.life.clear_streets(true)
+		if OS.get_environment("SUIVI") != "":
+			for row: Array in world.city.life.parked:
+				var at: Vector3 = row[0]
+				if at.x > 415 and at.x < 632 and (at.z > 195 and at.z < 212 or at.z > 122 and at.z < 142):
+					print("garée %.1f %.1f %.1f" % [at.x, at.z, float(row[1])])
 
 
 func _changed(s: Dictionary) -> void:
@@ -116,5 +121,10 @@ func _extra(s: Dictionary, u: float, real: float) -> void:
 		_black.color.a = 0.42 * smoothstep(0.0, 0.3, _shot_time) + 0.58 * smoothstep(0.93, 1.0, u)
 	if s["act"] == "nuit":
 		world.region.track(cam.global_position)
+		# la pluie porte la lumière : face à la caméra, les phares feraient un mur blanc
+		world.environment.volumetric_fog_density = 0.0035
+		for car: GameCar in _cars.values():
+			for spot: SpotLight3D in car._spots:
+				spot.light_volumetric_fog_energy = 0.15
 	if card != null:
 		card.play_at(_shot_time)
