@@ -52,7 +52,7 @@ void vertex() {
 		float gain = mirror * power * smoothstep(0.25, 0.9, wetness) * smoothstep(140.0, 70.0, d) * smoothstep(0.0, 0.35, facing);
 		// lampe plus haute que l'œil (côte), voiture en l'air ou sur le toit : pas de sol où se refléter
 		gain *= smoothstep(0.1, 0.4, CAMERA_POSITION_WORLD.y - lamp.y + 0.66) * smoothstep(0.7, 0.9, normalize(MODEL_MATRIX[1].xyz).y);
-		gain *= smoothstep(1.1, 0.4, (CAMERA_POSITION_WORLD.y - at.y) / max(distance(CAMERA_POSITION_WORLD.xz, lamp.xz), 0.1));      // vu d'en haut, un reflet ne s'étire pas
+		gain *= smoothstep(0.7, 0.25, (CAMERA_POSITION_WORLD.y - at.y) / max(distance(CAMERA_POSITION_WORLD.xz, lamp.xz), 0.1));      // vu d'en haut, un reflet ne s'étire pas
 		POSITION = gain > 0.001 ? PROJECTION_MATRIX * (VIEW_MATRIX * vec4(at, 1.0)) : vec4(0.0, 0.0, 2.0, 1.0);
 		tone = (front ? vec3(1.0, 0.92, 0.78) * 0.42 : vec3(1.0, 0.05, 0.02) * 0.36) * gain;
 	} else if (beam > 0.5) {

@@ -27,7 +27,7 @@ const NIGHT := [
 	{"name": "n_file", "at": 1.3, "cam": "trepied", "pos": Vector3(516, 0.55, 206.7), "look": Vector3(0, 0.6, 0), "fov": [34.0, 50.0], "shake": 0.5, "snap": 18.0, "on": 1},
 	{"name": "n_roue", "at": 3.0, "cam": "bord", "pos": Vector3(1.18, 0.42, 1.0), "look": Vector3(0.55, 0.52, -6.0), "fov": 66.0, "shake": 0.6},
 	{"name": "n_angle", "at": 5.0, "cam": "trepied", "pos": Vector3(627.2, 0.5, 208.8), "look": Vector3(0, 0.6, 0), "fov": [34.0, 46.0], "shake": 0.35, "speed": [1.0, 0.55]},
-	{"name": "n_ciel", "at": 8.4, "cam": "ciel", "pos": [Vector3(17, 34, 26), Vector3(12, 26, 20)], "look": Vector3(0, 0, -6), "fov": 48.0, "shake": 0.2},
+	{"name": "n_ciel", "at": 8.4, "cam": "ciel", "pos": [Vector3(10, 33, 19), Vector3(8, 26, 17)], "look": Vector3(0, 0, -6), "fov": 48.0, "shake": 0.2},
 	{"name": "n_portiere", "at": 12.7, "cam": "voisine", "pos": [Vector3(-4.6, 0.75, -3.4), Vector3(-4.0, 0.85, -1.4)], "look": Vector3(0.4, 0.62, 0.2), "fov": 44.0, "shake": 0.45},
 	{"name": "n_glisse", "at": 16.2, "cam": "trepied", "pos": Vector3(422.0, 0.42, 124.2), "look": Vector3(0, 0.55, 0), "fov": [40.0, 34.0], "shake": 0.25, "speed": [0.75, 0.3]},
 	{"name": "n_derriere", "at": 22.6, "cam": "voisine", "pos": [Vector3(0.9, 1.05, 6.4), Vector3(0.6, 0.8, 5.2)], "look": Vector3(0, 0.75, -8.0), "fov": [58.0, 72.0], "shake": 0.5},
