@@ -51,7 +51,7 @@ func _paint() -> void:
 		if line.size() > 1:
 			_box.draw_polyline(line, column[1], float(column[2]) * s.y / 1080.0 * (0.8 if tall else 1.0), true)
 			_box.draw_circle(line[-1], float(column[2]) * 1.7 * s.y / 1080.0, column[1])
-	var ch := str(int(dyno.peak["ch"]))
+	var ch := str(roundi(dyno.peak["ch"]))
 	var at := Vector2(plot.position.x, plot.position.y - h * 0.30)
 	_box.draw_string(_font, at + Vector2(4, 4), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, int(h), Color(0, 0, 0, 0.6))
 	_box.draw_string(_font, at, ch, HORIZONTAL_ALIGNMENT_LEFT, -1, int(h), Color.WHITE)

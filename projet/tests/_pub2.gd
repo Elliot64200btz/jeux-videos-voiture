@@ -370,8 +370,9 @@ func _car_lights() -> void:
 	fade.gradient.colors = PackedColorArray([Color(0.012, 0.013, 0.016), Color(0.004, 0.004, 0.006)])
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = fade
-	m.roughness = 0.22
-	m.metallic_specular = 0.35
+	m.roughness = 0.20
+	m.metallic_specular = 0.22
+	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED      # le sol reflète la voiture, pas les lampes
 	disc.material_override = m
 	stage.add_child(disc)
 
