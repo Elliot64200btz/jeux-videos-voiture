@@ -42,7 +42,7 @@ func launch() -> Cinema:
 func same_world(label: String) -> void:
 	var w: Weather = main.world.weather
 	check(label + " : temps, caméra et météo normaux", Engine.time_scale == 1.0 and Engine.physics_ticks_per_second == 120 and main.camera.cam.current
-		and w.camera == main.camera.cam and absf(w.hour - 16.2) < 0.2 and main.is_processing() and main.is_physics_processing(), "%.1f h" % w.hour)
+		and w.film_exposure == 0.0 and w.camera == main.camera.cam and absf(w.hour - 16.2) < 0.2 and main.is_processing() and main.is_physics_processing(), "%.1f h" % w.hour)
 
 
 func _run() -> void:
@@ -78,6 +78,7 @@ func _run() -> void:
 	var seen := {}
 	var burnt := false
 	var title := false
+	var blinks := 0                                      # images où la météo a repris la clarté réglée par le film
 	for i in 60 * 110:
 		if not is_instance_valid(cinema) or cinema.is_queued_for_deletion() or cinema._film == null or cinema._film.is_queued_for_deletion():
 			break
@@ -85,8 +86,11 @@ func _run() -> void:
 		seen[film.index] = true
 		burnt = burnt or film._fire != null
 		title = title or film._title.visible
+		if film.running and film.clock > 0.0 and absf(main.world.environment.tonemap_exposure - main.world.weather.film_exposure) > 0.001:
+			blinks += 1
 		await get_tree().process_frame
 	check("revu jusqu'au bout : tous les plans, le feu et le titre", seen.size() == 40 and burnt and title, "%d plans" % seen.size())
+	check("la météo ne fait pas clignoter le film", blinks == 0, "%d images" % blinks)
 	await frames(4)
 	check("à la fin, l'accueil revient tout seul", main._menu != null and films() == 0)
 	same_world("après la fin")

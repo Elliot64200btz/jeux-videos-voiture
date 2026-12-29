@@ -28,6 +28,7 @@ var hour := 16.2
 var kind := "clair"
 var running := false                      # le temps ne passe que pendant la partie
 var led := false                          # chez un ami : c'est lui qui décide du temps qu'il fait
+var film_exposure := 0.0                  # au-dessus de 0 : un film règle lui-même la clarté de l'image
 var cover := 0.0
 var rain := 0.0
 var fog := 0.00042
@@ -217,7 +218,7 @@ func apply() -> void:
 	env.fog_sun_scatter = 0.26 * dusk * (1.0 - cover)
 	env.fog_aerial_perspective = lerpf(0.6, 0.1, night)      # la nuit, le lointain reste sombre
 	env.fog_sky_affect = clampf((fog - 0.003) * 150.0, 0.0, 0.92)
-	env.tonemap_exposure = lerpf(1.15, 1.75, night) + 0.22 * dusk * (1.0 - night)
+	env.tonemap_exposure = film_exposure if film_exposure > 0.0 else lerpf(1.15, 1.75, night) + 0.22 * dusk * (1.0 - night)
 	env.ambient_light_energy = lerpf(1.18, 1.9, night) * lerpf(1.0, 1.15, cover)
 	env.ambient_light_color = Color(0.045, 0.060, 0.095)
 	env.ambient_light_sky_contribution = lerpf(1.0, 0.35, night)

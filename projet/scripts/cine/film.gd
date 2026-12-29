@@ -208,6 +208,7 @@ func stop() -> void:
 	_slow_sounds(1.0)
 	if world != null:
 		world.environment.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
+		world.weather.film_exposure = 0.0
 
 
 func _begin(n: int) -> void:
@@ -298,7 +299,9 @@ func _process(delta: float) -> void:
 		Son.play("tonnerre", -2.0, randf_range(0.9, 1.1), "Ambiance")
 	_pose_all(delta)
 	_film(u, real)
-	world.environment.tonemap_exposure = lerpf(1.15, 1.75, world.night) * float(s.get("exposure", _light))
+	# la météo la remet aussi, plus tard dans la même image : sans la prévenir, l'image clignote
+	world.weather.film_exposure = lerpf(1.15, 1.75, world.night) * float(s.get("exposure", _light))
+	world.environment.tonemap_exposure = world.weather.film_exposure
 	_sky_wait -= 1
 	if _sky_wait == 0:
 		world.environment.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
