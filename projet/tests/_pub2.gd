@@ -385,10 +385,26 @@ func _hall() -> void:
 	_own_camera(_fov(52.0, 1.4))
 	length = 1.25 * BAR
 	card.say(0.08, 1.2 * BAR, "Achète neuf ou d'occasion", "Et négocie")
+	# éclairée comme en studio : une lampe chaude devant, deux froides en contre-jour qui dessinent le toit et les flancs
+	_lamp(Vector3(636.6, 8.0, 311.5), Vector3(640.8, 4.4, 304.2), Color(1.0, 0.93, 0.84), 9.0, 34.0)
+	_lamp(Vector3(645.5, 8.2, 299.5), Vector3(640.8, 4.6, 304.2), Color(0.72, 0.84, 1.0), 16.0, 34.0)
+	_lamp(Vector3(635.5, 8.2, 299.5), Vector3(640.8, 4.6, 304.2), Color(0.72, 0.84, 1.0), 12.0, 34.0)
 	each = func(t: float) -> void:
 		var u := smoothstep(-0.2, 1.1, t / length)
 		cam.global_position = Vector3(639.6, 5.05, 310.6).lerp(Vector3(637.6, 4.80, 308.9), u)
 		cam.look_at(Vector3(640.7, 4.70, 304.4).lerp(Vector3(640.5, 4.66, 304.6), u), Vector3.UP)
+
+
+func _lamp(from: Vector3, to: Vector3, tint: Color, energy: float, angle: float) -> void:
+	var l := SpotLight3D.new()
+	l.light_color = tint
+	l.light_energy = energy
+	l.light_volumetric_fog_energy = 0.0
+	l.spot_range = 16.0
+	l.spot_angle = angle
+	l.spot_angle_attenuation = 0.7
+	add_child(l)
+	l.look_at_from_position(from, to, Vector3.UP)
 
 
 ## Une voiture oubliée dans la salle de bal du château.
