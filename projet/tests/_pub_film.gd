@@ -14,6 +14,7 @@ const PARTS2 := {
 	"nuit": [["n_file", 1.0], ["n_roue", 0.75], ["n_angle", 1.25], ["n_ciel", 1.0], ["n_portiere", 1.0], ["n_glisse", 1.25], ["n_derriere", 0.75]],
 	"logo": [["n_logo", 2.5]],
 }
+const NEAR_BEAMS := {"n_derriere": 0.2, "n_portiere": 0.5, "n_logo": 0.6}      # une voiture suit de très près : ses phares brûleraient la tôle
 const LINES2 := {
 	"brume": ["Au début, c'est ça.", ""],
 	"epingle": ["Course, montée, drift", ""],
@@ -131,5 +132,6 @@ func _extra(s: Dictionary, u: float, real: float) -> void:
 			for spot: SpotLight3D in car._spots:
 				spot.light_volumetric_fog_energy = 0.15
 				spot.light_specular = 0.12
+				spot.light_energy = 3.9 * float(NEAR_BEAMS.get(s["name"], 1.0))
 	if card != null:
 		card.play_at(_shot_time)

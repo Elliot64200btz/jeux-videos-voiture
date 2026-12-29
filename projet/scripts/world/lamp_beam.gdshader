@@ -44,6 +44,7 @@ void vertex() {
 		spot = at.xz;
 		gain = power * mirror * smoothstep(0.25, 0.9, wetness) * smoothstep(260.0, 120.0, d) * smoothstep(16.0, 40.0, d);      // les plus proches ont leur vrai reflet
 		gain *= smoothstep(0.1, 0.4, CAMERA_POSITION_WORLD.y - at.y);      // au pied plus haut que l'œil, le reflet monterait dans le ciel
+		gain *= smoothstep(1.1, 0.4, (CAMERA_POSITION_WORLD.y - at.y) / max(distance(CAMERA_POSITION_WORLD.xz, MODEL_MATRIX[3].xz), 0.1));      // vu d'en haut, un reflet ne s'étire pas
 		POSITION = gain > 0.001 ? PROJECTION_MATRIX * (VIEW_MATRIX * vec4(at, 1.0)) : vec4(0.0, 0.0, 2.0, 1.0);
 	} else if (ring > 0.5) {
 		float size = mix(0.30, 1.9, clamp(d / 220.0, 0.0, 1.0)) * (1.0 + 1.6 * air);

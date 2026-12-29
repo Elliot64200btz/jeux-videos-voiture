@@ -138,7 +138,7 @@ for k, p in enumerate(voulues):
     total += f - d
     entrees += ["-i", f"{T}/{nom(p)}.avi"]
     chaine += (f"[{k}:v]trim=start_frame={d}:end_frame={f},setpts=PTS-STARTPTS,fps={o.images},{COULEURS}[v{k}];"
-               f"[{k}:a]atrim={d / o.images}:{f / o.images},asetpts=PTS-STARTPTS,aresample=48000,afade=t=in:d=0.02,volume=0.8[a{k}];")
+               f"[{k}:a]atrim={d / o.images}:{f / o.images},asetpts=PTS-STARTPTS,aresample=48000,afade=t=in:d=0.02,volume=0.72[a{k}];")
 n = len(voulues)
 entier = voulues == film["parties"]
 musique = f"{ICI}/{film['musique']}.ogg"
@@ -146,17 +146,17 @@ musique = f"{ICI}/{film['musique']}.ogg"
 noir = min(2.0 if int(large) > int(haut) else 1.0, max(0.0, dure(musique) - total / o.images)) if entier else 0.0
 fin = total / o.images + noir
 chaine += "".join(f"[v{k}][a{k}]" for k in range(n)) + f"concat=n={n}:v=1:a=1[vv][jeu];[vv]tpad=stop_mode=add:stop_duration={noir:.3f}[v];"
-chaine += f"[{n}:a]aresample=48000,volume=0.85[zik];[jeu][zik]amix=inputs=2:duration=" + ("longest" if entier else "first") + ":normalize=0,alimiter=limit=0.84:level=disabled"
+chaine += f"[{n}:a]aresample=48000,volume=0.76[zik];[jeu][zik]amix=inputs=2:duration=" + ("longest" if entier else "first") + ":normalize=0,alimiter=limit=0.63:level=disabled"
 chaine += f",atrim=end={fin:.3f},afade=t=out:st={fin - 1.4:.3f}:d=1.4[a]" if entier else "[a]"
 FIN = ["-pix_fmt", "yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart"]
 dit("montage")
 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *entrees, "-i", musique, "-filter_complex", chaine, "-map", "[v]", "-map", "[a]",
-    "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-c:a", "aac", "-b:a", "192k", *FIN, o.video], check=True)
+    "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-c:a", "aac", "-b:a", "320k", *FIN, o.video], check=True)
 faits = [o.video]
 if o.leger:
     dit("copie légère")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", o.video, "-vf", "fps=30,scale='if(gt(iw,ih),-2,720)':'if(gt(iw,ih),720,-2)':flags=lanczos", "-c:v", "libx264",
-        "-preset", "slow", "-crf", "24", "-c:a", "aac", "-b:a", "128k", *FIN, o.leger], check=True)
+        "-preset", "slow", "-crf", "24", "-c:a", "aac", "-b:a", "192k", *FIN, o.leger], check=True)
     faits.append(o.leger)
 for fichier in faits:
     print(fichier)
