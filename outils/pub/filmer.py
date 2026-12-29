@@ -142,9 +142,12 @@ for k, p in enumerate(voulues):
 n = len(voulues)
 entier = voulues == film["parties"]
 musique = f"{ICI}/{film['musique']}.ogg"
-noir = max(0.0, dure(musique) - total / o.images) if entier else 0.0     # la musique finit de résonner sur du noir
+# La musique finit de résonner sur du noir : deux secondes au plus, une seule pour une vidéo courte, qui repart aussitôt en boucle.
+noir = min(2.0 if int(large) > int(haut) else 1.0, max(0.0, dure(musique) - total / o.images)) if entier else 0.0
+fin = total / o.images + noir
 chaine += "".join(f"[v{k}][a{k}]" for k in range(n)) + f"concat=n={n}:v=1:a=1[vv][jeu];[vv]tpad=stop_mode=add:stop_duration={noir:.3f}[v];"
-chaine += f"[{n}:a]aresample=48000,volume=0.85[zik];[jeu][zik]amix=inputs=2:duration=" + ("longest" if entier else "first") + ":normalize=0,alimiter=limit=0.84:level=disabled[a]"
+chaine += f"[{n}:a]aresample=48000,volume=0.85[zik];[jeu][zik]amix=inputs=2:duration=" + ("longest" if entier else "first") + ":normalize=0,alimiter=limit=0.84:level=disabled"
+chaine += f",atrim=end={fin:.3f},afade=t=out:st={fin - 1.4:.3f}:d=1.4[a]" if entier else "[a]"
 FIN = ["-pix_fmt", "yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart"]
 dit("montage")
 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *entrees, "-i", musique, "-filter_complex", chaine, "-map", "[v]", "-map", "[a]",
