@@ -170,7 +170,10 @@ func _moteurs() -> void:
 	for row: Array in list:
 		var o: Dictionary = row[1]
 		o.merge({"ligne": "-", "silencieux": "-", "calculateur": "-", "refroidissement": "-", "echangeur": "-", "filtre": "-"})
-		rigs.append(_engine(row[0], o))
+		var rig := _engine(row[0], o)
+		if rig.groups.has("pompe"):
+			(rig.groups["pompe"] as Node3D).visible = false
+		rigs.append(rig)
 		await get_tree().process_frame
 	length = 1.5 * BAR
 	card.say(0.05, 1.45 * BAR, "35 vrais moteurs", "Du trois cylindres au V12")
@@ -201,7 +204,7 @@ func _coupe() -> void:
 	each = func(t: float) -> void:
 		rig.turn(t * 7.5)
 		var s := t / length
-		_orbit(rig.middle() + Vector3(0, -0.02, lerpf(0.20, -0.12, s)), lerpf(78.0, 98.0, s), 6.0, lerpf(1.25, 1.05, s))
+		_orbit(rig.middle() + Vector3(0, 0.07 if tall else -0.02, lerpf(0.20, -0.12, s)), lerpf(78.0, 98.0, s), 6.0, lerpf(1.25, 1.05, s) + (0.28 if tall else 0.0))
 		cam.fov = _fov(30.0, 1.45)
 
 
@@ -232,7 +235,7 @@ func _banc() -> void:
 	var dyno: Stand.Dyno = stand.dyno
 	while stand.run.rpm < 4150.0 and stand.dyno != null:
 		stand._process(1.0 / 60.0)
-	for slot: String in ["refroidissement", "echangeur"]:      # ils cacheraient le moteur
+	for slot: String in ["refroidissement", "echangeur", "decharge", "filtre"]:      # ils cacheraient le moteur, ou flotteraient sans leurs tuyaux
 		for n in stand.rig.pieces(slot):
 			n.transparency = 1.0
 			n.visible = false

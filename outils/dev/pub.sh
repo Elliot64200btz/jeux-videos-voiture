@@ -34,8 +34,8 @@ PY
 tourner)
   maison $2; rm -f $O/$2.avi
   t=${3:-1280x720}   # la vidéo a la taille écrite dans override.cfg (fichier à part, jamais livré avec le jeu)
-  printf '[display]\n\nwindow/size/viewport_width=%s\nwindow/size/viewport_height=%s\n\n[editor]\n\nmovie_writer/video_quality=0.95\n' ${t%x*} ${t#*x} > $P/override.cfg
-  PUB=$2 QUALITE=${QUALITE:-0} timeout ${LIMITE:-7000} xvfb-run -a -s "-screen 0 1920x1080x24" $G --rendering-driver vulkan --write-movie $O/$2.avi --fixed-fps ${4:-24} --resolution ${3:-1280x720} --path $P res://tests/${SCENE:-_pub}.tscn > $O/$2.log 2>&1
+  printf '[display]\n\nwindow/size/viewport_width=%s\nwindow/size/viewport_height=%s\nwindow/size/mode=0\n\n[editor]\n\nmovie_writer/video_quality=0.95\n' ${t%x*} ${t#*x} > $P/override.cfg
+  PUB=$2 QUALITE=${QUALITE:-0} timeout ${LIMITE:-7000} xvfb-run -a -s "-screen 0 1920x1920x24" $G --rendering-driver vulkan --write-movie $O/$2.avi --fixed-fps ${4:-24} --resolution ${3:-1280x720} --path $P res://tests/${SCENE:-_pub}.tscn > $O/$2.log 2>&1
   grep -aE "SCRIPT|SHADER|extrait" $O/$2.log | sort | uniq -c | head -12 ;;
 monter)
   python3 -I - $O "$2" ${3:-24} $PARTIES <<'PY'

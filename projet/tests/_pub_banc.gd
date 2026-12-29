@@ -27,8 +27,8 @@ func play_at(t: float) -> void:
 func _paint() -> void:
 	var s := _box.size
 	var tall := s.y > s.x
-	var plot := Rect2(s.x * 0.11, s.y * 0.66, s.x * 0.78, s.y * 0.17) if tall else Rect2(s.x * 0.60, s.y * 0.40, s.x * 0.33, s.y * 0.34)
-	var h := s.x * 0.20 if tall else s.y * 0.17
+	var plot := Rect2(s.x * 0.11, s.y * 0.70, s.x * 0.78, s.y * 0.15) if tall else Rect2(s.x * 0.60, s.y * 0.40, s.x * 0.33, s.y * 0.34)
+	var h := s.x * 0.24 if tall else s.y * 0.17
 	var rows: Array = dyno.rows
 	if rows.is_empty():
 		return
@@ -36,6 +36,11 @@ func _paint() -> void:
 	var low := float(rows[0][0])
 	var limit := float(run.e["limit"])
 	var top := 1000.0
+	if tall:                               # debout, les chiffres passent devant le banc : un voile sombre les détache
+		var dark := Color(0.008, 0.010, 0.016, 0.88)
+		var clear := Color(dark, 0.0)
+		_box.draw_polygon(PackedVector2Array([Vector2(0, s.y * 0.50), Vector2(s.x, s.y * 0.50), Vector2(s.x, s.y * 0.62), Vector2(0, s.y * 0.62)]), PackedColorArray([clear, clear, dark, dark]))
+		_box.draw_rect(Rect2(0, s.y * 0.62, s.x, s.y * 0.38), dark)
 	for k in 4:
 		var y := plot.end.y - plot.size.y * k / 3.0
 		_box.draw_line(Vector2(plot.position.x, y), Vector2(plot.end.x, y), Color(1, 1, 1, 0.13), 1.5, true)
