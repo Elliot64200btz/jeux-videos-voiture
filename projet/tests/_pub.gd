@@ -54,6 +54,7 @@ func _open() -> void:
 	var level := OS.get_environment("QUALITE")
 	Graphics.apply(int(level) if level != "" else Graphics.BALANCED, main.view, main.world.environment, main.world.sun)
 	main.view.sub.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+	main.view.sub.mesh_lod_threshold = 0.0      # au cinéma, les modèles gardent tous leurs points
 	var fine := float(OS.get_environment("FINESSE"))      # 1.5 : image calculée une fois et demie plus fine (avec une vraie carte graphique)
 	main.view.sub.scaling_3d_scale = fine if fine > 0.0 else 1.0
 	main.view.sub.msaa_3d = Viewport.MSAA_2X         # bords lissés deux fois à peu de frais : le quadruple coûte trop cher sans carte graphique

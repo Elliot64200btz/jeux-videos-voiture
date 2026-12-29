@@ -1,6 +1,6 @@
 extends "res://tests/_pub.gd"
 ## Les vidéos de la 1.1 : une bande-annonce et trois courtes, verticales. Mêmes outils que la première (voir _pub.gd et outils/dev/pub.sh).
-## Studio, sans le reste du jeu : moteur, moteurs, coupe, banc. Dans le jeu : transfo, hall, oubliee, vitres, horizon.
+## Studio, sans le reste du jeu : moteur, moteurs, coupe, banc, transfo. Dans le jeu : hall, oubliee, vitres, horizon.
 ## Films : arrivee, casse (_pub_taxi.gd) ; nuit, logo, ruine_film, glisse, choc (_pub_film.gd).
 
 const Taxi := preload("res://tests/_pub_taxi.gd")
@@ -11,7 +11,7 @@ const Yard := preload("res://scripts/motor/motor_yard.gd")
 const Prepa := preload("res://tests/_prepa_moteurs.gd")
 const Finds := preload("res://scripts/dealer/finds.gd")
 const Dial := preload("res://tests/_pub_banc.gd")
-const STUDIO := ["moteur", "moteurs", "coupe", "banc"]
+const STUDIO := ["moteur", "moteurs", "coupe", "banc", "transfo"]
 
 var tall := false                        # vidéo verticale
 
@@ -45,6 +45,7 @@ func _dark_room() -> void:
 	stage.positional_shadow_atlas_size = 4096
 	var fine := float(OS.get_environment("FINESSE"))
 	stage.scaling_3d_scale = fine if fine > 0.0 else 1.0
+	stage.mesh_lod_threshold = 0.0
 	stage.audio_listener_enable_3d = true
 	box.add_child(stage)
 	var env := Environment.new()
@@ -274,23 +275,6 @@ func _cast(part: String) -> CineFilm:
 	return film
 
 
-func _static_car(id: String, slots: Dictionary, look: Dictionary, wounds: Array, where: Transform3D) -> GameCar:
-	var car := GameCar.new()
-	car.wear.held = true
-	car.configure(id, slots, look, wounds)
-	car.damage_enabled = false
-	car.freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
-	car.freeze = true
-	main.add_child(car)
-	car.set_physics_process(false)
-	car.collision_layer = 0
-	car.collision_mask = 0
-	car.global_transform = where
-	for wheel: GameWheel in car.wheel_array:
-		wheel.spring_current_length = wheel.spring_length * 0.62
-	return car
-
-
 ## Le joueur attend plus loin, à pied, et le décor se charge autour de ce point.
 func _set_scene(at_: Vector3, hour: float, sky := "clair") -> void:
 	await _new_game("citadine", Humanoid.known("Kévin"), hour)
@@ -302,13 +286,8 @@ func _set_scene(at_: Vector3, hour: float, sky := "clair") -> void:
 	await wait(2.5)
 
 
-## De l'épave à la voiture de course, un changement par temps, au crépuscule sur le parvis de la concession.
+## De l'épave à la voiture de course, un changement par temps, sur un plateau tournant.
 func _transfo() -> void:
-	var spot := Vector3(652.0, 0, 288.0)
-	await _set_scene(Vector3(630, 0, 284), 20.75)
-	main.avatar.visible = false
-	spot.y = main.world.ground_at(spot.x, spot.z)
-	var where := Transform3D(Basis(Vector3.UP, 0.55), spot)
 	var clean := State.entry_look(State.used_car("coupe", 1.0))
 	clean.merge({"rust": 0.0, "dirt": 0.0, "age": 0.0}, true)
 	var hero: Dictionary = load("res://tests/_prises.gd").hero_look()
@@ -319,31 +298,82 @@ func _transfo() -> void:
 		[{}, {"paint": Color(0.01, 0.12, 0.07), "finish": "verni", "rim": Color(0.72, 0.52, 0.16), "stripes": 1, "second": Color(0.72, 0.52, 0.16)}, []],
 		[{}, {"paint": Color(0.80, 0.80, 0.78), "finish": "nacre", "stickers": Livery.preset("rallye", 24), "rim": Color(0.82, 0.82, 0.82)}, []],
 		[{}, hero, []]]
+	_car_lights()
 	var cars: Array = []
 	for row: Array in looks:
 		var slots: Dictionary = row[0] if not (row[0] as Dictionary).is_empty() else State.stock_slots("coupe", 1.0)
-		var car := _static_car("coupe", slots, clean.merged(row[1], true), row[2], where)
+		var car := ParkedCar.new()
+		stage.add_child(car)
+		car.setup("coupe", slots, clean.merged(row[1], true), row[2], 0.35)
 		car.visible = cars.is_empty()
 		cars.append(car)
 		await get_tree().process_frame
-	await wait(0.5)
-	_own_camera(_fov(34.0))
 	length = 3.5 * BAR
 	card.say(0.12, 1.0 * BAR, "De ça…", "")
 	card.say(2.02 * BAR, 3.45 * BAR, "… à ça", "Peinture, jantes, bandes, autocollants")
+	var shown := [0]
 	for i in range(1, cars.size()):
 		at([1.0, 1.25, 1.5, 1.75, 2.0][i - 1], func() -> void:
+			shown[0] = i
 			for k in cars.size():
 				cars[k].visible = k == i
-			if i == cars.size() - 1:
-				cars[i].engine_running = true
-				cars[i].set_lights(true)
 			Son.play("peinture" if i in [2, 4] else "cle_choc", -7.0, 0.9 + i * 0.05))
 	each = func(t: float) -> void:
-		var a := lerpf(0.75, -0.62, t / length)
-		var far := lerpf(6.2, 5.2, t / length)
-		cam.global_position = where * (Vector3(sin(a) * -far, 0.85, cos(a) * -far))
-		cam.look_at(where * Vector3(0, 0.62, -0.1), Vector3.UP)
+		(cars[shown[0]] as Node3D).rotation.y = 0.0
+		var u := t / length
+		var a := lerpf(0.95, -0.80, smoothstep(-0.15, 1.1, u))
+		var far := lerpf(7.0, 6.1, u) * (1.22 if tall else 0.90)
+		cam.global_position = Vector3(sin(a) * -far, lerpf(1.25, 0.80, u), cos(a) * -far)
+		cam.look_at(Vector3(0, 0.75 if tall else 0.48, -0.05), Vector3.UP)
+		cam.fov = _fov(36.0, 1.75)
+
+
+## Le studio à l'échelle d'une voiture : lampes reculées et sol laqué où elle se reflète.
+func _car_lights() -> void:
+	for n in stage.get_children():
+		if n is SpotLight3D:
+			var s := n as SpotLight3D
+			s.position = s.position * Vector3(3.2, 2.4, 3.2)
+			s.light_energy *= 3.6
+			s.light_specular = 0.35
+			s.light_size = 0.5
+			s.spot_range = 24.0
+			s.spot_angle = 44.0
+			s.look_at(Vector3(0, 0.5, 0), Vector3.BACK if absf(s.position.x) < 1.6 else Vector3.UP)
+		elif n is WorldEnvironment:
+			var env := (n as WorldEnvironment).environment
+			env.ssao_radius = 0.6
+			env.ssr_enabled = true
+			env.ssr_max_steps = 64
+			env.fog_enabled = true                # le sol se perd dans le noir : pas de ligne d'horizon
+			env.fog_mode = Environment.FOG_MODE_DEPTH
+			env.fog_depth_begin = 7.5
+			env.fog_depth_end = 15.0
+			env.fog_light_color = Color(0.030, 0.035, 0.048)
+			env.fog_sun_scatter = 0.0
+			env.fog_sky_affect = 0.0
+	var halo := cam.get_child(0) as MeshInstance3D
+	halo.position.z = -34.0
+	halo.scale = Vector3(3.8, 3.8, 1.0)
+	(halo.material_override as StandardMaterial3D).disable_fog = true
+	var disc := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(40, 40)
+	disc.mesh = plane
+	var fade := GradientTexture2D.new()
+	fade.fill = GradientTexture2D.FILL_RADIAL
+	fade.fill_from = Vector2(0.5, 0.5)
+	fade.fill_to = Vector2(0.5, 1.0)
+	fade.width = 512
+	fade.height = 512
+	fade.gradient = Gradient.new()
+	fade.gradient.colors = PackedColorArray([Color(0.012, 0.013, 0.016), Color(0.004, 0.004, 0.006)])
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = fade
+	m.roughness = 0.22
+	m.metallic_specular = 0.35
+	disc.material_override = m
+	stage.add_child(disc)
 
 
 ## La concession, le soir : on entre jusqu'à la voiture sur son podium.
@@ -363,10 +393,11 @@ func _hall() -> void:
 ## Une voiture oubliée dans la salle de bal du château.
 func _oubliee() -> void:
 	var row: Array = Finds.CARS[5]
-	State.finds = {}
 	await _set_scene(row[2] + Vector3(6, 0, 9), 17.6)
 	await wait(4.0)
 	main.avatar.visible = false
+	if main.finds._brush.has(5):           # les ronces coupées : on voit enfin ce qu'elles cachaient
+		(main.finds._brush[5] as Node).queue_free()
 	_own_camera(_fov(50.0, 1.4))
 	length = 1.25 * BAR
 	card.say(0.08, 1.2 * BAR, "Fouille les lieux oubliés", "")

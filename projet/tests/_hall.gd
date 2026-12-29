@@ -1,14 +1,18 @@
 extends Node3D
-## Photos rapides du hall de la concession, sans le reste du monde. Arguments : dossier, puis dehors, entree, accueil, salon, nuit.
+## Photos rapides du hall de la concession, sans le reste du monde. Arguments : dossier, puis dehors, entree, accueil, salon, podium, podium2, nuit.
+## SEUIL : simplification des modèles, en points d'image (1 en « Équilibrée » sur 1280 de large).
 
 const Showroom := preload("res://scripts/world/city_showroom.gd")
 const VIEWS := {"dehors": [Vector3(640, 6.0, 276), Vector3(648, 6.4, 300), 62.0], "entree": [Vector3(647, 5.8, 299.0), Vector3(647, 5.2, 315), 72.0],
 	"accueil": [Vector3(650.5, 5.8, 307.0), Vector3(662, 5.8, 303.4), 62.0], "salon": [Vector3(651.5, 5.8, 311.5), Vector3(661, 5.2, 318.5), 62.0],
+	"podium": [Vector3(645.4, 5.15, 301.8), Vector3(640.3, 4.75, 304.4), 52.0], "podium2": [Vector3(648.6, 5.5, 299.8), Vector3(640.3, 4.75, 304.4), 52.0],
 	"rue": [Vector3(612, 6.0, 330), Vector3(645, 7.0, 310), 60.0], "nuit": [Vector3(638, 6.0, 274), Vector3(650, 6.4, 300), 62.0]}
 
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
+	if OS.get_environment("SEUIL") != "":
+		get_viewport().mesh_lod_threshold = float(OS.get_environment("SEUIL"))
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()
 	env.environment.background_mode = Environment.BG_SKY
