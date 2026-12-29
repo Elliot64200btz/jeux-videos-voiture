@@ -76,6 +76,15 @@
     "Six ruines oubliées à retrouver dans un autodrome, une concession fermée et un château abandonné.",
     "Boîtes de vitesses qui s'usent : un gros moteur demande une boîte plus solide."
    ]
+  },
+  {
+   "version": "1.1.0",
+   "taille": 16952768,
+   "sha256": "8662ccb628cf8ebe9afce1cb3a4f74040e6a61bd87dd1b9839a4c82bc293f112",
+   "nouveau": [
+    "Une image refaite : couleurs selon l'heure et le temps, halo des lumières, faisceaux dans la pluie et la brume.",
+    "Routes, murs, toits et tôles plus vrais, et reflets des lampes sur le sol mouillé."
+   ]
   }
  ]
 }
