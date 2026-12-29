@@ -14,9 +14,10 @@ d=f"{o}/{p}_images"; os.makedirs(d,exist_ok=True)
 for f in glob.glob(d+"/*.jpg"): os.remove(f)
 subprocess.run(["ffmpeg","-y","-loglevel","error","-i",f"{o}/{p}.avi","-vf",f"trim=start_frame={a}:end_frame={b},setpts=PTS-STARTPTS",f"{d}/%04d.jpg"],check=True)
 fs=sorted(glob.glob(d+"/*.jpg"))[:b-a]; k=max(skip,-(-len(fs)//12)); fs=fs[skip//2::k][:12]
-ims=[Image.open(f).convert("RGB").resize((640,360)) for f in fs]
-s=Image.new("RGB",(640*3,360*((len(ims)+2)//3)))
-for i,im in enumerate(ims): s.paste(im,((i%3)*640,(i//3)*360))
+ims=[Image.open(f).convert("RGB") for f in fs]; w,h=ims[0].size
+c=3 if w>h else 6; W=1920//c; H=W*h//w
+s=Image.new("RGB",(W*c,H*-(-len(ims)//c)))
+for i,im in enumerate(ims): s.paste(im.resize((W,H)),((i%c)*W,(i//c)*H))
 s.save(f"{o}/{p}.jpg",quality=86); print(p,":",b-a,"images")
 PY
 ) ; done

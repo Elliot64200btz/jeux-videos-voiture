@@ -34,7 +34,7 @@ func _ready() -> void:
 	get_tree().quit()
 
 
-func _made(code: String, parts: Dictionary, boost := 0.0, fuel := "", limit := 0.0, mapped := true, cond := 1.0) -> Dictionary:
+static func _made(code: String, parts: Dictionary, boost := 0.0, fuel := "", limit := 0.0, mapped := true, cond := 1.0) -> Dictionary:
 	var b := Build.fresh(code, cond)
 	for id: String in parts:
 		b["parts"][id] = Build.new_part(b, id, parts[id])

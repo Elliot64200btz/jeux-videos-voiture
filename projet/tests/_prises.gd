@@ -4,6 +4,8 @@ extends Node3D
 const HERO := {"paint": Color(0.80, 0.20, 0.008), "second": Color(0.03, 0.03, 0.032), "stripes": 0, "finish": "metal", "rim": Color(0.62, 0.62, 0.60),
 	"seat": Color(0.06, 0.06, 0.065), "tint": 0.25, "rust": 0.0, "dirt": 0.10, "age": 0.05, "alignment": 0.0, "plate": "0407 RG 90"}
 
+const Cascade := preload("res://tests/_cascade.gd")
+
 var world: World
 var traffic: Traffic
 var take: CineTake
@@ -35,6 +37,8 @@ func _ready() -> void:
 			await _drift()
 		"taxi":
 			await _taxi()
+		"ville":
+			await _city()
 		"accident":
 			for n in args.slice(1):
 				await _accident(int(n), args.size() == 2)
@@ -108,13 +112,12 @@ func _roll(seconds: float, act := Callable()) -> void:
 		clock += 1.0 / 120.0
 
 
-func _keep(title: String) -> void:
+func _keep(title: String, folder := "res://assets/cine/") -> void:
 	for k in cars.size():
 		for note: Array in (cars[k] as StuntCar).notes:
 			take.events.append([note[0], k] + note.slice(1))
 	take.events.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://assets/cine"))
-	var error := ResourceSaver.save(take, "res://assets/cine/%s.res" % title, ResourceSaver.FLAG_COMPRESS)
+	var error := ResourceSaver.save(take, folder + title + ".res", ResourceSaver.FLAG_COMPRESS)
 	print("%s : %.1f s, %d voitures, %d événements, erreur %d" % [title, take.length(), cars.size(), take.events.size(), error])
 	_dump(title)
 
@@ -173,6 +176,47 @@ func _village(dice: int) -> void:
 	for k in 4:
 		print("  voiture %d : %d bornes, %d chocs" % [k, ais[k].progress, cars[k].notes.size()])
 	_keep("course")
+
+
+## La Nuit de Grandval : deux tours entre les tours, réglés au dixième. Seulement pour les vidéos : la prise reste dans tests/, hors du jeu.
+func _city() -> void:
+	_start(60.0)
+	var run := Cascade.new()
+	var loop: Array[Vector3] = []
+	for p: Vector2 in [Vector2(372, 202), Vector2(620, 202), Vector2(620, 132), Vector2(430, 132), Vector2(430, 202), Vector2(620, 202), Vector2(620, 132), Vector2(430, 132), Vector2(430, 202), Vector2(690, 202)]:
+		loop.append(Vector3(p.x, 0, p.y))
+	run.plan(loop, 13.0, 12.5, 36.0)
+	var list := [["coupe", hero_look(), Humanoid.known("Kévin"), [[0, -0.62], [8, -0.55], [13, -0.30], [16, 0.12], [20, 0.55], [60, 0.60]], [[0, 0.9], [7, -0.6], [11, -1.8], [17, -1.6], [21, 0.0], [60, 0.2]], 34.0],
+		["raiju", Events.look("raiju", Color(0.02, 0.10, 0.45), 0.3, ["course", 23]), _who(1, 42), [[0, 0.0], [60, 0.0]], [[0, -0.9], [8, 0.6], [12, 1.2], [18, 1.1], [24, -0.4], [60, 0.4]], 22.0],
+		["tempesta", Events.look("tempesta", Color(0.62, 0.01, 0.015), 0.3), _who(0, 40), [[0, -1.15], [14, -0.95], [22, -0.52], [60, -0.55]], [[0, -1.0], [9, 1.0], [15, -0.8], [22, 1.3], [60, 1.1]], 25.0],
+		["levant2", Events.look("levant2", Color(0.82, 0.82, 0.80), 0.3, ["course", 86]), _who(1, 41), [[0, -1.65], [60, -1.15]], [[0, 0.8], [12, -1.0], [24, -1.2], [60, -0.6]], 30.0]]
+	var riders: Array = []
+	for k in 4:
+		var car := _car(list[k][0], list[k][1], list[k][2], Transform3D(Basis.IDENTITY, Vector3(400 + k * 6, 4, 202)))
+		car.set_lights(true)
+		car.set_physics_process(false)
+		car.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+		car.freeze = true
+		var rider := Cascade.Rider.new(car)
+		rider.lead = list[k][3]
+		rider.side = list[k][4]
+		rider.slip = list[k][5]
+		rider.phase = k * 1.7
+		riders.append(rider)
+	await get_tree().physics_frame
+	var length: float = run.when[-1] - 2.0
+	var close := INF
+	for tick in int(length * 60.0):
+		var t := 1.8 + tick / 60.0
+		for k in 4:
+			(riders[k] as Cascade.Rider).step(run, t, 1.0 / 60.0, world)
+			var row := PackedFloat32Array()
+			CineTake.write(cars[k], row)
+			take.rows[k].append_array(row)
+			for j in k:
+				close = minf(close, cars[k].global_position.distance_to(cars[j].global_position))
+	print("  au plus près : %.1f m d'une voiture à l'autre" % close)
+	_keep("_pub_ville", "res://tests/")
 
 
 ## Quatre voitures dans les épingles du col, en montant.

@@ -7,6 +7,7 @@ const Carton := preload("res://tests/_carton.gd")
 const PubFilm := preload("res://tests/_pub_film.gd")
 
 var main: Node
+var stage: SubViewport                   # l'image en 3D : celle du jeu, ou celle du studio (_pub2.gd)
 var card: CanvasLayer
 var clock := -1.0
 var length := 0.0
@@ -22,6 +23,26 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	skip = maxi(1, int(OS.get_environment("SAUTE")))
 	RenderingServer.render_loop_enabled = false
+	await _open()
+	stage.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	Son.radio_on = false
+	card = Carton.new()
+	add_child(card)
+	var part := OS.get_environment("PUB")
+	if has_method("_" + part):
+		await call("_" + part)
+		await _roll()
+	else:
+		await _film(part)
+	# une fenêtre cachée n'est plus dessinée : la vidéo serait figée sans le dire
+	var missed: int = (Engine.get_process_frames() - _first[0]) - (Engine.get_frames_drawn() - _first[1])
+	print("extrait : %d images non dessinées" % maxi(0, missed))
+	print("extrait : fin à l'image %d" % Engine.get_process_frames())
+	get_tree().quit()
+
+
+## Le vrai jeu, au complet.
+func _open() -> void:
 	State.save_path = "user://pub.json"
 	DirAccess.remove_absolute(State.save_path)
 	main = load("res://main.tscn").instantiate()
@@ -41,21 +62,7 @@ func _ready() -> void:
 	# des images vides (la vue 3D est arrêtée) jusqu'au « moteur ! »
 	RenderingServer.render_loop_enabled = true
 	await settle(16)                       # ciel et capteurs de reflets se calculent avec la vue allumée
-	main.view.sub.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	Son.radio_on = false
-	card = Carton.new()
-	add_child(card)
-	var part := OS.get_environment("PUB")
-	if part in ["epave", "route", "fin"]:
-		await _film(part)
-	else:
-		await call("_" + part)
-		await _roll()
-	# une fenêtre cachée n'est plus dessinée : la vidéo serait figée sans le dire
-	var missed: int = (Engine.get_process_frames() - _first[0]) - (Engine.get_frames_drawn() - _first[1])
-	print("extrait : %d images non dessinées" % maxi(0, missed))
-	print("extrait : fin à l'image %d" % Engine.get_process_frames())
-	get_tree().quit()
+	stage = main.view.sub
 
 
 ## Des images calculées pour rien, le monde arrêté : brume, reflets et exposition ont besoin de quelques images.
@@ -76,17 +83,13 @@ func wait(seconds: float) -> void:
 
 ## Moteur : on ne garde que ces images-là (le début, sans image, est coupé au montage).
 func _go() -> void:
-	main.view.sub.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	await settle(8)
 	_first = [Engine.get_process_frames(), Engine.get_frames_drawn()]
 	print("extrait : départ à l'image %d" % Engine.get_process_frames())
 
 
-func _film(part: String) -> void:
-	main._menu.visible = false
-	main._preview.visible = false
-	main._preview_person.visible = false
-	main.camera.set_process(false)
+func _cast(part: String) -> CineFilm:
 	var film: Opening = PubFilm.new()
 	film.pick(part)
 	film.card = card
@@ -94,6 +97,15 @@ func _film(part: String) -> void:
 	film.setup(main.world)
 	await film.load_cast()
 	await film.prepare(main)
+	return film
+
+
+func _film(part: String) -> void:
+	main._menu.visible = false
+	main._preview.visible = false
+	main._preview_person.visible = false
+	main.camera.set_process(false)
+	var film := await _cast(part)
 	film.play(0)
 	await _go()
 	film.cues.clear()
@@ -115,7 +127,7 @@ func _film(part: String) -> void:
 
 func _thin() -> void:
 	if skip > 1:
-		main.view.sub.render_target_update_mode = SubViewport.UPDATE_ONCE if _drawn % skip == 0 else SubViewport.UPDATE_DISABLED
+		stage.render_target_update_mode = SubViewport.UPDATE_ONCE if _drawn % skip == 0 else SubViewport.UPDATE_DISABLED
 	_drawn += 1
 
 
