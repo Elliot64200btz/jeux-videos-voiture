@@ -5,7 +5,7 @@ config_version=5
 [application]
 
 config/name="Rouille et Gomme"
-config/version="1.1.0"
+config/version="1.1.1"
 config/icon="res://icone.png"
 config/windows_native_icon="res://icone.ico"
 run/main_scene="res://chargement.tscn"

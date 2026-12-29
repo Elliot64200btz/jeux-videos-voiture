@@ -3,6 +3,14 @@
 La plus récente en haut. Une entrée par passage : la date, le domaine, ce que le joueur verra, les chiffres de fluidité, ce qui n'est pas vérifié,
 et ce que le passage suivant doit savoir.
 
+## 29 décembre 2026 : 1.1.1, défauts vus en filmant les vidéos (hors passage)
+- Domaine : `decor` et `voitures`.
+- Pour le joueur : voitures neuves sans taches claires à la concession ; flammes sans carré pâle dans la brume ; phares d'en face moins éblouissants sous la pluie en
+  « Élevée » et « Ultra » ; plus de colonne de lumière dans le ciel au-dessus d'une lampe plus haute que l'œil ou d'une voiture retournée.
+- À savoir : pour enlever les ombres d'un objet, passer par `Graphics.drop_shadows` : une coque « ombre seulement » (carrosserie, cheveux) à qui l'on
+  enlève son ombre devient visible. Un shader additif ou sans éclairage a besoin de `fog_disabled`, sinon la brume dessine son carré.
+- Pas vérifié : l'image sur un vrai Mac et un vrai iPhone.
+
 ## 29 décembre 2026 : 1.1.0, l'image (demande du joueur, hors passage)
 - Domaine : `decor` et `voitures` (lumière, matières, reflets).
 - Pour le joueur : couleurs étalonnées selon l'heure et le temps ; halo des lumières ; faisceaux des phares et des lampadaires ; vraie brume éclairée en « Élevée » et

@@ -85,6 +85,15 @@
     "Une image refaite : couleurs selon l'heure et le temps, halo des lumières, faisceaux dans la pluie et la brume.",
     "Routes, murs, toits et tôles plus vrais, et reflets des lampes sur le sol mouillé."
    ]
+  },
+  {
+   "version": "1.1.1",
+   "taille": 119308,
+   "sha256": "a329214403c3ab91b55293cfc74982d2acb622b82b754155127dc4ebad37e65a",
+   "nouveau": [
+    "Voitures neuves sans taches claires à la concession",
+    "Flammes, phares et reflets plus justes la nuit et sous la pluie"
+   ]
   }
  ]
 }

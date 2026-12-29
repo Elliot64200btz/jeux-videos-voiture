@@ -129,18 +129,19 @@ Données fixes du jeu : voitures, pièces et outils. Les marques sont inventées
 ## scripts/game_version.gd (10 lignes)
 Les numéros de version. Ils sont dans un script parce qu'une mise à jour légère ne peut pas changer project.godot : le moteur l'a déjà lu quand elle s'ouvre. La version affichée à l'accueil. À augmenter à chaque mise à jour. Deux joueurs ne se rejoignent que s'ils ont le même. À changer seulement si ce que les ordinateurs s'envoient change, ou si la carte, les voitures ou les pièces ne sont plus les mêmes. 1.0.0 : trois voitures récentes et trois lieux abandonnés.
 
-## scripts/graphics.gd (233 lignes)
+## scripts/graphics.gd (242 lignes)
 Réglages d'image, du plus beau au plus léger. « Équilibrée » est pensé pour un MacBook Air ; « Ultra » pour un gros PC, une PS5, une Xbox Series et les vidéos ; « Mobile » pour un téléphone, une tablette ou une Switch. Niveau en cours, lisible de partout. Pour être prévenu d'un changement : entrer dans le groupe « qualite » et avoir une méthode set_quality(level).
 - 20 `static func tier(l := level) -> int` : Rang 0 à 2 (élevé, équilibré, léger) pour les tableaux à trois valeurs.
 - 25 `static func set_moving(node: Node) -> void` : Voitures et personnages bougent : ils vont sur le calque 2, ignoré par les reflets figés.
 - 35 `static func set_inside(node: Node) -> void`
-- 45 `static func under_shadow(width: float, length: float) -> Decal` : Ombre douce sous la caisse, par tous les temps : elle pose la voiture sur la route.
-- 81 `static func puddle(parent: Node, at: Vector3) -> Decal` : Flaque de liquide de refroidissement qui s'étale sous un radiateur percé. at : dans le monde.
-- 121 `static func scorch(parent: Node, place: Transform3D, info: Dictionary) -> Decal` : Trace noire et cendres laissées sur la route par une voiture qui a brûlé.
-- 157 `static func smoke_material() -> StandardMaterial3D` : Bouffée de fumée : une des quatre volutes de la planche, toujours face à la caméra.
-- 179 `static func scale_of(l: int) -> float`
-- 184 `static func set_screen_effects(env: Environment, l: int) -> void` : Effets calculés sur l'image affichée : recoins, reflets, lumière renvoyée. Rien en « Équilibrée » et en dessous.
-- 201 `static func apply(new_level: int, view: View3D, env: Environment, sun: DirectionalLight3D) -> void`
+- 42 `static func drop_shadows(root: Node) -> void` : Enlève les ombres de tout un objet. Les coques qui ne servent qu'à l'ombre (carrosserie, cheveux) se cachent, sinon on les verrait.
+- 54 `static func under_shadow(width: float, length: float) -> Decal` : Ombre douce sous la caisse, par tous les temps : elle pose la voiture sur la route.
+- 90 `static func puddle(parent: Node, at: Vector3) -> Decal` : Flaque de liquide de refroidissement qui s'étale sous un radiateur percé. at : dans le monde.
+- 130 `static func scorch(parent: Node, place: Transform3D, info: Dictionary) -> Decal` : Trace noire et cendres laissées sur la route par une voiture qui a brûlé.
+- 166 `static func smoke_material() -> StandardMaterial3D` : Bouffée de fumée : une des quatre volutes de la planche, toujours face à la caméra.
+- 188 `static func scale_of(l: int) -> float`
+- 193 `static func set_screen_effects(env: Environment, l: int) -> void` : Effets calculés sur l'image affichée : recoins, reflets, lumière renvoyée. Rien en « Équilibrée » et en dessous.
+- 210 `static func apply(new_level: int, view: View3D, env: Environment, sun: DirectionalLight3D) -> void`
 
 ## scripts/guide.gd (99 lignes)
 GPS : le chemin le plus court par les routes, d'un point à un autre de la carte.
@@ -808,81 +809,81 @@ Santé du moteur : réglages, chaleur, cliquetis, usure, fuite d'essence, et ce 
 - 311 `func rest() -> void` : Pièces changées ou voiture réparée : on repart de zéro.
 - 320 `func danger() -> bool`
 
-## scripts/car/game_car.gd (1388 lignes)
+## scripts/car/game_car.gd (1389 lignes)
 Voiture du jeu : modèle 3D (CarModel), physique (module GEVP) réglée selon l'état des pièces, dégâts aux chocs, surchauffe, phares, fumées et sons.
-- 104 `func configure(id: String, car_slots: Dictionary, appearance: Dictionary, dents := []) -> void` : A appeler avant add_child. "appearance" : paint, rim, seat, tint, rust, dirt, alignment…
-- 112 `func _ready() -> void`
-- 149 `func set_solid(on: bool) -> void` : Une voiture d'ami traverse le décor sans buter (c'est chez lui que ça se décide) ; elle devient un fantôme le temps de se séparer de celle sur laquelle elle vient d'apparaître.
-- 155 `func set_ghost(on: bool) -> void` : Fantôme : elle roule encore, mais plus aucune voiture ne la touche (elle a fini, les autres courent toujours).
-- 163 `func take_over() -> void` : Un autre ordinateur la conduisait ; à partir de maintenant, c'est celui-ci.
-- 183 `func lighten() -> void` : Voiture d'un ami ou d'un adversaire : complète de près, allégée plus tôt en s'éloignant.
-- 187 `func _build_wheels() -> void`
-- 216 `func _build_collision() -> void` : Deux boîtes : la caisse, puis l'habitacle (pour les tonneaux).
-- 230 `func _smoke(color: Color, scale_end: float) -> CPUParticles3D`
-- 265 `func _build_effects() -> void`
-- 302 `func _spark_shower() -> CPUParticles3D` : Gerbe d'étincelles quand la tôle racle un mur.
-- 339 `func cond(slot: String) -> float`
-- 344 `func has_part(slot: String) -> bool`
-- 348 `func is_sport(slot: String) -> bool`
-- 354 `func _curve(boosted: bool) -> Curve` : Courbe de couple tirée de la fiche : couple maxi à son régime, puis puissance maxi à la sienne.
-- 374 `func engine_factor() -> float` : Puissance relative du moteur en fonction des pièces (1.0 = comme neuve).
-- 399 `func grip_value() -> float` : Adhérence sur route sèche, en g : pneu lisse, pneu de série des années 90, pneu sport.
-- 404 `func _tune() -> void`
-- 480 `func lose_gears() -> void` : La boîte vient de casser en roulant : les grands rapports ont disparu.
-- 489 `func _tune_built() -> void` : Le moteur construit à l'établi remplace la fiche de la voiture : sa courbe, son régime, son poids, son inertie.
-- 502 `func _boost(delta: float) -> float` : Le turbo met un moment à se lancer : d'ici là, le moteur n'a que sa force sans lui.
-- 510 `func calculate_brake_force() -> void`
-- 518 `func process_motor(delta: float) -> void` : Moteur : couple selon le régime et l'accélérateur, frein moteur pied levé.
-- 534 `func _ease_off() -> float` : Un bon conducteur dose l'accélérateur quand les roues patinent, et lève le pied si l'arrière décroche. Le frein à main coupe cette aide : c'est le geste qui lance un drift.
-- 549 `func _slip_clutch() -> void` : Démarrage : l'embrayage patine jusqu'à ce que les roues suivent le moteur, comme un vrai conducteur.
-- 561 `func process_transmission() -> void` : Passage des vitesses : tôt quand on roule tranquillement, à la zone rouge pied au plancher.
-- 591 `func _after_tune() -> void`
-- 611 `func _deflate() -> void` : Pneu crevé : la roue descend, le flanc s'étale sur la route.
-- 625 `func burst(i: int) -> bool` : Pneu éclaté dans un choc (jusqu'à ce qu'on change la roue) : 0 et 1 devant, 2 et 3 derrière, la gauche d'abord.
-- 629 `func fix_tires() -> void`
-- 636 `func _bend_wheels() -> void` : Roues de travers ou reculées après un gros choc.
-- 648 `func retune() -> void` : Recalcule la physique après un changement de pièce ou un choc.
-- 663 `func _reset_memory() -> void`
-- 677 `func teleport(t: Transform3D) -> void`
-- 695 `func refresh_look() -> void`
-- 702 `func refresh_parts() -> void`
-- 709 `func _update_lights() -> void`
-- 716 `func _braking() -> bool`
-- 720 `func toggle_lights() -> void`
-- 724 `func set_lights(on: bool) -> void`
-- 734 `func start_engine() -> String` : Renvoie un message d'erreur, ou "" si le moteur démarre.
-- 769 `func blink(side: int) -> void` : Clignotant : -1 à gauche, 1 à droite, 2 feux de détresse ; le même geste l'éteint.
-- 774 `func blink_state(value: int) -> void`
-- 780 `func _cancel_blinker() -> void` : Le clignotant s'arrête tout seul une fois le virage terminé, comme en vrai.
-- 790 `func starting() -> bool`
-- 794 `func steaming() -> bool`
-- 799 `func scraping() -> bool` : Tôle qui frotte contre un mur ou une autre voiture.
-- 803 `func _read_input(delta: float) -> void`
-- 834 `func park() -> void`
-- 842 `func _physics_process(delta: float) -> void`
-- 877 `func _mimic(delta: float) -> void` : Voiture d'un ami : volant, régime, roues, feux et bruits d'après ses dernières nouvelles.
-- 917 `func show_hit(at: Vector3, push: Vector3, strength: float, lost: Array) -> void` : Choc annoncé par un ami : on le voit et on l'entend ; la tôle froissée suit dans son message.
-- 930 `func _update_battery(delta: float) -> void` : Sans alternateur en état, la batterie se vide en roulant et le moteur finit par caler.
-- 941 `func _update_fuel(delta: float) -> void` : Consommation réaliste : ralenti, puis selon la puissance demandée (rendement moyen d'un essence).
-- 950 `func _process(delta: float) -> void`
-- 1007 `func _rattle_pistons() -> void` : Le cliquetis : des billes d'acier dans une boîte, d'autant plus fort que le moteur est mal réglé.
-- 1022 `func _update_temperature(delta: float) -> void`
-- 1048 `func _integrate_forces(state: PhysicsDirectBodyState3D) -> void`
-- 1087 `func _detect_impacts(delta: float) -> void`
-- 1134 `func rub(at: Vector3, radius: float, toward: Vector3, much: float, way: Vector3) -> void` : La voiture frotte contre un mur ou glisse sur le toit : la peinture s'en va et les panneaux touchés s'abîment un peu.
-- 1146 `func rolled_over() -> bool` : Sur le toit ou couchée sur le flanc : c'est la carrosserie qui porte.
-- 1151 `func _side_of(push: Vector3) -> String` : Côté touché, d'après le sens de la poussée.
-- 1158 `func apply_damage(kind: String, strength: float) -> void` : Choc « type » sur une face (essais et événements).
-- 1168 `func _panel_box(slot: String) -> AABB`
-- 1175 `static func _distance_to_box(p: Vector3, box: AABB) -> float`
-- 1181 `func hit_at(at: Vector3, push: Vector3, strength: float, wide := 0.0) -> void` : Choc à un endroit précis : la tôle se plie, les pièces proches souffrent, certaines s'arrachent. wide : demi-largeur de l'obstacle (0 : un poteau, 0,7 : un mur).
-- 1262 `func _fold_panels(kind: String, strength: float) -> void` : Capot (ou malle) qui se plie en V dans un gros choc.
-- 1272 `func _spill(slot: String, push: Vector3, strength: float) -> void` : Optique qui éclate : verre du phare, plastique orange ou rouge.
-- 1282 `func _break_glass(at: Vector3, kind: String, strength: float) -> void` : Le pare-brise s'étoile, les vitres trempées tombent en miettes.
-- 1309 `func _shatter(id: int) -> void`
-- 1324 `func _hurt_wheels(at: Vector3, strength: float) -> void` : Un choc sur une roue la met de travers.
-- 1349 `func _tear_off(slot: String, push: Vector3) -> void` : Une pièce s'arrache et finit sur la route ; on peut la ramasser.
-- 1378 `func clear_impacts() -> void` : Remet la carrosserie d'aplomb (débosselage).
+- 105 `func configure(id: String, car_slots: Dictionary, appearance: Dictionary, dents := []) -> void` : A appeler avant add_child. "appearance" : paint, rim, seat, tint, rust, dirt, alignment…
+- 113 `func _ready() -> void`
+- 150 `func set_solid(on: bool) -> void` : Une voiture d'ami traverse le décor sans buter (c'est chez lui que ça se décide) ; elle devient un fantôme le temps de se séparer de celle sur laquelle elle vient d'apparaître.
+- 156 `func set_ghost(on: bool) -> void` : Fantôme : elle roule encore, mais plus aucune voiture ne la touche (elle a fini, les autres courent toujours).
+- 164 `func take_over() -> void` : Un autre ordinateur la conduisait ; à partir de maintenant, c'est celui-ci.
+- 184 `func lighten() -> void` : Voiture d'un ami ou d'un adversaire : complète de près, allégée plus tôt en s'éloignant.
+- 188 `func _build_wheels() -> void`
+- 217 `func _build_collision() -> void` : Deux boîtes : la caisse, puis l'habitacle (pour les tonneaux).
+- 231 `func _smoke(color: Color, scale_end: float) -> CPUParticles3D`
+- 266 `func _build_effects() -> void`
+- 303 `func _spark_shower() -> CPUParticles3D` : Gerbe d'étincelles quand la tôle racle un mur.
+- 340 `func cond(slot: String) -> float`
+- 345 `func has_part(slot: String) -> bool`
+- 349 `func is_sport(slot: String) -> bool`
+- 355 `func _curve(boosted: bool) -> Curve` : Courbe de couple tirée de la fiche : couple maxi à son régime, puis puissance maxi à la sienne.
+- 375 `func engine_factor() -> float` : Puissance relative du moteur en fonction des pièces (1.0 = comme neuve).
+- 400 `func grip_value() -> float` : Adhérence sur route sèche, en g : pneu lisse, pneu de série des années 90, pneu sport.
+- 405 `func _tune() -> void`
+- 481 `func lose_gears() -> void` : La boîte vient de casser en roulant : les grands rapports ont disparu.
+- 490 `func _tune_built() -> void` : Le moteur construit à l'établi remplace la fiche de la voiture : sa courbe, son régime, son poids, son inertie.
+- 503 `func _boost(delta: float) -> float` : Le turbo met un moment à se lancer : d'ici là, le moteur n'a que sa force sans lui.
+- 511 `func calculate_brake_force() -> void`
+- 519 `func process_motor(delta: float) -> void` : Moteur : couple selon le régime et l'accélérateur, frein moteur pied levé.
+- 535 `func _ease_off() -> float` : Un bon conducteur dose l'accélérateur quand les roues patinent, et lève le pied si l'arrière décroche. Le frein à main coupe cette aide : c'est le geste qui lance un drift.
+- 550 `func _slip_clutch() -> void` : Démarrage : l'embrayage patine jusqu'à ce que les roues suivent le moteur, comme un vrai conducteur.
+- 562 `func process_transmission() -> void` : Passage des vitesses : tôt quand on roule tranquillement, à la zone rouge pied au plancher.
+- 592 `func _after_tune() -> void`
+- 612 `func _deflate() -> void` : Pneu crevé : la roue descend, le flanc s'étale sur la route.
+- 626 `func burst(i: int) -> bool` : Pneu éclaté dans un choc (jusqu'à ce qu'on change la roue) : 0 et 1 devant, 2 et 3 derrière, la gauche d'abord.
+- 630 `func fix_tires() -> void`
+- 637 `func _bend_wheels() -> void` : Roues de travers ou reculées après un gros choc.
+- 649 `func retune() -> void` : Recalcule la physique après un changement de pièce ou un choc.
+- 664 `func _reset_memory() -> void`
+- 678 `func teleport(t: Transform3D) -> void`
+- 696 `func refresh_look() -> void`
+- 703 `func refresh_parts() -> void`
+- 710 `func _update_lights() -> void`
+- 717 `func _braking() -> bool`
+- 721 `func toggle_lights() -> void`
+- 725 `func set_lights(on: bool) -> void`
+- 735 `func start_engine() -> String` : Renvoie un message d'erreur, ou "" si le moteur démarre.
+- 770 `func blink(side: int) -> void` : Clignotant : -1 à gauche, 1 à droite, 2 feux de détresse ; le même geste l'éteint.
+- 775 `func blink_state(value: int) -> void`
+- 781 `func _cancel_blinker() -> void` : Le clignotant s'arrête tout seul une fois le virage terminé, comme en vrai.
+- 791 `func starting() -> bool`
+- 795 `func steaming() -> bool`
+- 800 `func scraping() -> bool` : Tôle qui frotte contre un mur ou une autre voiture.
+- 804 `func _read_input(delta: float) -> void`
+- 835 `func park() -> void`
+- 843 `func _physics_process(delta: float) -> void`
+- 878 `func _mimic(delta: float) -> void` : Voiture d'un ami : volant, régime, roues, feux et bruits d'après ses dernières nouvelles.
+- 918 `func show_hit(at: Vector3, push: Vector3, strength: float, lost: Array) -> void` : Choc annoncé par un ami : on le voit et on l'entend ; la tôle froissée suit dans son message.
+- 931 `func _update_battery(delta: float) -> void` : Sans alternateur en état, la batterie se vide en roulant et le moteur finit par caler.
+- 942 `func _update_fuel(delta: float) -> void` : Consommation réaliste : ralenti, puis selon la puissance demandée (rendement moyen d'un essence).
+- 951 `func _process(delta: float) -> void`
+- 1008 `func _rattle_pistons() -> void` : Le cliquetis : des billes d'acier dans une boîte, d'autant plus fort que le moteur est mal réglé.
+- 1023 `func _update_temperature(delta: float) -> void`
+- 1049 `func _integrate_forces(state: PhysicsDirectBodyState3D) -> void`
+- 1088 `func _detect_impacts(delta: float) -> void`
+- 1135 `func rub(at: Vector3, radius: float, toward: Vector3, much: float, way: Vector3) -> void` : La voiture frotte contre un mur ou glisse sur le toit : la peinture s'en va et les panneaux touchés s'abîment un peu.
+- 1147 `func rolled_over() -> bool` : Sur le toit ou couchée sur le flanc : c'est la carrosserie qui porte.
+- 1152 `func _side_of(push: Vector3) -> String` : Côté touché, d'après le sens de la poussée.
+- 1159 `func apply_damage(kind: String, strength: float) -> void` : Choc « type » sur une face (essais et événements).
+- 1169 `func _panel_box(slot: String) -> AABB`
+- 1176 `static func _distance_to_box(p: Vector3, box: AABB) -> float`
+- 1182 `func hit_at(at: Vector3, push: Vector3, strength: float, wide := 0.0) -> void` : Choc à un endroit précis : la tôle se plie, les pièces proches souffrent, certaines s'arrachent. wide : demi-largeur de l'obstacle (0 : un poteau, 0,7 : un mur).
+- 1263 `func _fold_panels(kind: String, strength: float) -> void` : Capot (ou malle) qui se plie en V dans un gros choc.
+- 1273 `func _spill(slot: String, push: Vector3, strength: float) -> void` : Optique qui éclate : verre du phare, plastique orange ou rouge.
+- 1283 `func _break_glass(at: Vector3, kind: String, strength: float) -> void` : Le pare-brise s'étoile, les vitres trempées tombent en miettes.
+- 1310 `func _shatter(id: int) -> void`
+- 1325 `func _hurt_wheels(at: Vector3, strength: float) -> void` : Un choc sur une roue la met de travers.
+- 1350 `func _tear_off(slot: String, push: Vector3) -> void` : Une pièce s'arrache et finit sur la route ; on peut la ramasser.
+- 1379 `func clear_impacts() -> void` : Remet la carrosserie d'aplomb (débosselage).
 
 ## scripts/car/game_wheel.gd (142 lignes)
 Pneu réaliste : adhérence maximale vers 7 à 8° de dérive, décrochage progressif au-delà, partage entre virage et freinage (ellipse d'adhérence), perte d'adhérence quand la charge monte.
@@ -958,39 +959,39 @@ Projette le film d'ouverture dans le jeu : prépare le plateau, lance la musique
 - 72 `func _input(event: InputEvent) -> void`
 - 84 `func stop() -> void` : Fin ou passage du film : on remet le monde comme il était.
 
-## scripts/cine/film.gd (492 lignes)
+## scripts/cine/film.gd (494 lignes)
 Rejoue des cascades enregistrées (CineTake) devant des caméras de cinéma : rails, travellings, vues embarquées, ralentis. Les voitures sont celles du jeu : mêmes modèles, mêmes dégâts, mêmes sons, même fumée. Le film avance en vraies secondes.  Un plan : {"act", "at" (instant de la cascade), "for" (secondes à l'écran), "speed" (1 normal, 0,2 ralenti, ou [début, fin]), "cam" (nom d'un mouvement ci-dessous) et ses réglages : "pos", "look", "fov", "on" (voiture visée), "shake"…} Une valeur donnée deux fois, [a, b], passe de l'une à l'autre pendant le plan.
 - 45 `func setup(owner_world: World) -> void`
 - 59 `func _projector(color: Color, reach: float) -> OmniLight3D`
-- 76 `func load_cast() -> void` : Charge les cascades et construit les voitures, une par image pour que l'écran d'attente vive encore.
-- 97 `func _build(c: Dictionary) -> GameCar`
-- 115 `func _outfit(person: Dictionary, _place: int) -> Dictionary` : Tenue d'un conducteur, selon sa place dans la prise (0 : le héros). À changer par chaque film.
-- 119 `func _seat(car: GameCar, person: Dictionary) -> Humanoid`
-- 128 `func _show_car(car: GameCar, on: bool) -> void`
-- 134 `func _smooth(take: CineTake) -> Array` : Trajectoires adoucies sur une demi-seconde : les caméras suivent sans trembler ni prendre de retard.
-- 166 `static func _at(r: PackedFloat32Array, i: int) -> Vector3`
-- 171 `static func _forward(r: PackedFloat32Array, i: int) -> Vector3`
-- 178 `func length() -> float`
-- 185 `func start_time(shot: int) -> float`
-- 192 `func play(from := 0) -> void`
-- 203 `func stop() -> void`
-- 212 `func _begin(n: int) -> void`
-- 233 `func _enter(name_: String) -> void` : Lumière, temps, voitures et décor d'un acte.
-- 253 `func _dress(_name: String, _on: bool) -> void` : À compléter par chaque film : figurants, portiques, accessoires d'un acte.
-- 258 `func _changed(_shot: Dictionary) -> void` : À compléter par chaque film : ce qui se passe au début d'un plan.
-- 262 `static func between(v: Variant, k: float) -> Variant`
-- 266 `func _process(delta: float) -> void`
-- 308 `func _slow_sounds(rate: float) -> void` : Au ralenti, les bruits descendent dans les graves.
-- 324 `func _exit_tree() -> void`
-- 335 `func _pose_all(_delta: float) -> void`
-- 349 `func _happen(car: GameCar, e: Array) -> void` : Rejoue un choc ou un frottement noté pendant la cascade.
-- 363 `func _pose(car: GameCar, r: PackedFloat32Array, at: float) -> void`
-- 405 `func car_of(k: int) -> GameCar`
-- 409 `func driver_of(k: int) -> Humanoid`
-- 416 `func _frame_of(k: int, at := -1.0) -> Transform3D` : Repère adouci d'une voiture : avance avec elle, sans ses secousses.
-- 427 `func _film(u: float, real: float) -> void`
-- 479 `func _projectors(s: Dictionary, on: int) -> void` : "rim" et "fill" d'un acte ou d'un plan : [place autour de la voiture, force].
-- 490 `func _extra(_shot: Dictionary, _u: float, _real: float) -> void` : À compléter par chaque film : titres, fondus, personnages.
+- 77 `func load_cast() -> void` : Charge les cascades et construit les voitures, une par image pour que l'écran d'attente vive encore.
+- 98 `func _build(c: Dictionary) -> GameCar`
+- 116 `func _outfit(person: Dictionary, _place: int) -> Dictionary` : Tenue d'un conducteur, selon sa place dans la prise (0 : le héros). À changer par chaque film.
+- 120 `func _seat(car: GameCar, person: Dictionary) -> Humanoid`
+- 129 `func _show_car(car: GameCar, on: bool) -> void`
+- 135 `func _smooth(take: CineTake) -> Array` : Trajectoires adoucies sur une demi-seconde : les caméras suivent sans trembler ni prendre de retard.
+- 167 `static func _at(r: PackedFloat32Array, i: int) -> Vector3`
+- 172 `static func _forward(r: PackedFloat32Array, i: int) -> Vector3`
+- 179 `func length() -> float`
+- 186 `func start_time(shot: int) -> float`
+- 193 `func play(from := 0) -> void`
+- 204 `func stop() -> void`
+- 213 `func _begin(n: int) -> void`
+- 234 `func _enter(name_: String) -> void` : Lumière, temps, voitures et décor d'un acte.
+- 254 `func _dress(_name: String, _on: bool) -> void` : À compléter par chaque film : figurants, portiques, accessoires d'un acte.
+- 259 `func _changed(_shot: Dictionary) -> void` : À compléter par chaque film : ce qui se passe au début d'un plan.
+- 263 `static func between(v: Variant, k: float) -> Variant`
+- 267 `func _process(delta: float) -> void`
+- 309 `func _slow_sounds(rate: float) -> void` : Au ralenti, les bruits descendent dans les graves.
+- 325 `func _exit_tree() -> void`
+- 336 `func _pose_all(_delta: float) -> void`
+- 350 `func _happen(car: GameCar, e: Array) -> void` : Rejoue un choc ou un frottement noté pendant la cascade.
+- 364 `func _pose(car: GameCar, r: PackedFloat32Array, at: float) -> void`
+- 407 `func car_of(k: int) -> GameCar`
+- 411 `func driver_of(k: int) -> Humanoid`
+- 418 `func _frame_of(k: int, at := -1.0) -> Transform3D` : Repère adouci d'une voiture : avance avec elle, sans ses secousses.
+- 429 `func _film(u: float, real: float) -> void`
+- 481 `func _projectors(s: Dictionary, on: int) -> void` : "rim" et "fill" d'un acte ou d'un plan : [place autour de la voiture, force].
+- 492 `func _extra(_shot: Dictionary, _u: float, _real: float) -> void` : À compléter par chaque film : titres, fondus, personnages.
 
 ## scripts/cine/opening.gd (255 lignes)
 Le film d'ouverture : une épave dans la brume, la course, le drift, la survie, l'accident… et le titre. Le montage tombe sur la musique : 126 temps par minute, une mesure dure 1,905 s.
@@ -1052,20 +1053,19 @@ Configurateur de la concession : on tourne autour de la voiture exposée, chaque
 - 274 `static func _bill(m: Modal, place: Node, o: Dictionary, trade: int) -> void`
 - 300 `static func _pay(m: Modal, place: Node, o: Dictionary, trade: int, drive: bool) -> void`
 
-## scripts/dealer/dealership.gd (193 lignes)
+## scripts/dealer/dealership.gd (187 lignes)
 La concession de Grandval : voitures exposées, Solène, commande, essai, reprise et livraison. Le bâtiment est dans world/city_showroom.gd. Voitures exposées : place et cap.
 - 32 `func setup(owner_: Node, showroom: Showroom) -> void`
 - 44 `func _process(delta: float) -> void`
 - 66 `func _stock() -> void` : Une chose à la fois, préparée en arrière-plan : la voiture qui arrive ne doit pas saccader.
-- 88 `func _no_shadow(what: Node3D) -> void` : Sous un toit, l'ombre du soleil ne se voit pas, et elle fait dessiner chaque pièce une deuxième fois.
-- 93 `func _put(id: String) -> void`
-- 110 `func offer(at: Vector3) -> Array` : Ce qu'on peut faire ici, à pied : [texte, action] ou [].
-- 121 `func _talk() -> void`
-- 130 `func configure(id: String, order := {}) -> void`
-- 139 `func try_out(o: Dictionary) -> void` : L'essai se fait avec la voiture de démonstration : aux couleurs du catalogue, avec les options choisies.
-- 146 `func _back(bill: int, o: Dictionary) -> void`
-- 158 `func trades() -> Array` : Voitures que la concession peut reprendre : [libellé, indice] ; -1 : celle avec laquelle on est venu.
-- 169 `func buy(o: Dictionary, trade: int, drive: bool) -> String` : trade : indice de la voiture reprise, ou -2. drive : repartir avec ; sinon elle attend au garage. Renvoie un refus, ou "".
+- 87 `func _put(id: String) -> void`
+- 104 `func offer(at: Vector3) -> Array` : Ce qu'on peut faire ici, à pied : [texte, action] ou [].
+- 115 `func _talk() -> void`
+- 124 `func configure(id: String, order := {}) -> void`
+- 133 `func try_out(o: Dictionary) -> void` : L'essai se fait avec la voiture de démonstration : aux couleurs du catalogue, avec les options choisies.
+- 140 `func _back(bill: int, o: Dictionary) -> void`
+- 152 `func trades() -> Array` : Voitures que la concession peut reprendre : [libellé, indice] ; -1 : celle avec laquelle on est venu.
+- 163 `func buy(o: Dictionary, trade: int, drive: bool) -> String` : trade : indice de la voiture reprise, ou -2. drive : repartir avec ; sinon elle attend au garage. Renvoie un refus, ou "".
 
 ## scripts/dealer/finds.gd (322 lignes)
 Les voitures oubliées dans les lieux abandonnés : une rumeur, une ruine sous les ronces, une carte grise dans la boîte à gants, un propriétaire à appeler ; puis on la remet en route sur place avec ses propres pièces, ou on fait venir la dépanneuse. L'avancement est dans State.finds : lieux connus (« lieux ») et, par voiture, son étape (« 0 » à « 5 »). Lieux : nom, centre, qui en parle, la rumeur.

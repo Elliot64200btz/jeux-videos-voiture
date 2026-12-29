@@ -387,8 +387,8 @@ func _hall() -> void:
 	card.say(0.08, 1.2 * BAR, "Achète neuf ou d'occasion", "Et négocie")
 	each = func(t: float) -> void:
 		var u := smoothstep(-0.2, 1.1, t / length)
-		cam.global_position = Vector3(649.6, 5.55, 299.2).lerp(Vector3(645.4, 5.15, 301.8), u)
-		cam.look_at(Vector3(640.9, 4.85, 305.2).lerp(Vector3(640.3, 4.75, 304.4), u), Vector3.UP)
+		cam.global_position = Vector3(633.4, 5.55, 311.6).lerp(Vector3(635.4, 5.05, 309.2), u)
+		cam.look_at(Vector3(641.4, 4.80, 304.0).lerp(Vector3(640.5, 4.72, 304.4), u), Vector3.UP)
 
 
 ## Une voiture oubliée dans la salle de bal du château.

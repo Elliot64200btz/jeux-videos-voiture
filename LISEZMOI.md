@@ -160,6 +160,8 @@ sur « Installer » à droite de l'accueil, puis relancer le jeu.
 Pour savoir s'il y a du nouveau, le jeu lit un petit fichier sur GitHub quand tu es à l'accueil. Il n'envoie rien sur toi ni sur ta
 partie. Sans Internet, il marche pareil.
 
+- **1.1.1** : corrections d'image. Les voitures neuves de la concession n'ont plus de taches claires, les flammes plus de carré pâle autour
+  d'elles, et les phares d'en face éblouissent moins sous la pluie. Tu peux jouer avec un ami resté en 1.0.0 ou 1.1.0.
 - **1.1.0** : l'image. Couleurs accordées à l'heure et au temps, halo des lumières, faisceaux dans la pluie et la brume, reflets sur le sol
   mouillé, matières plus vraies. Tu peux jouer avec un ami resté en 1.0.0.
 - **1.0.0** : trois voitures neuves à la concession, des occasions à négocier, et six voitures oubliées à retrouver. Pour jouer entre amis,
