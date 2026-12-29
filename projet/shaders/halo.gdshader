@@ -64,7 +64,7 @@ void fragment() {
 		ALBEDO = tone * exp(-x * x * 5.0) * exp(-fall * fall * 3.2);
 	} else if (beam > 0.5) {
 		float face = abs(dot(normalize(out_), normalize(seen)));
-		ALBEDO = tone * pow(face, 2.0) * pow(clamp(1.0 - UV.y, 0.0, 1.0), 1.8) * smoothstep(0.0, 0.02, UV.y) * smoothstep(0.4, 3.0, -seen.z);
+		ALBEDO = tone * pow(face, 2.4) * pow(clamp(1.0 - UV.y, 0.0, 1.0), 2.4) * smoothstep(0.0, 0.02, UV.y) * smoothstep(0.4, 3.0, -seen.z);
 	} else {
 		float r = length(UV * 2.0 - 1.0);
 		float g = pow(max(1.0 - r, 0.0), 3.0) * 0.45 + exp(-r * r * 60.0) * 1.6;

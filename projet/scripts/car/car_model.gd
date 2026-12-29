@@ -437,10 +437,13 @@ func _add_halos() -> void:
 		var up := side.cross(axis)
 		var first := points.size()
 		for k in SEG + 1:
-			var out := side * cos(TAU * k / SEG) + up * sin(TAU * k / SEG)
+			var turn := TAU * k / SEG
+			# faisceau aplati : plus large que haut, et le dégradé des bords suit cette forme
+			var out := side * cos(turn) * 1.25 + up * sin(turn) * 0.55
+			var face := (side * cos(turn) / 1.25 + up * sin(turn) / 0.55).normalized()
 			for end in 2:
-				points.append(from + axis * (FAR * end) + out * (2.5 if end else 0.07) * Vector3(1.25, 0.55, 1.0))
-				normals.append((out - axis * 0.15).normalized())
+				points.append(from + axis * (FAR * end) + out * (2.5 if end else 0.07))
+				normals.append((face - axis * 0.12).normalized())
 				uv.append(Vector2(0, end))
 				uv2.append(Vector2(lamp, 1))
 		for k in SEG:

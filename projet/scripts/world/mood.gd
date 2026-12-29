@@ -123,7 +123,8 @@ func follow(w: Weather, dusk: float) -> void:
 	_env.volumetric_fog_ambient_inject = lerpf(0.45, 0.08, w.night)
 	_env.volumetric_fog_anisotropy = lerpf(0.45, 0.72, dusk)
 	_sun.light_volumetric_fog_energy = lerpf(0.9, 2.4, dusk * clear)
-	beams.air(0.10 + 0.22 * w.rain + 0.62 * mist)
+	# en plein jour, un faisceau se voit à peine, même dans le brouillard
+	beams.air((0.10 + 0.22 * w.rain + 0.62 * mist) * lerpf(0.22, 1.0, maxf(w.night, dusk * 0.6)))
 
 
 func step() -> void:
