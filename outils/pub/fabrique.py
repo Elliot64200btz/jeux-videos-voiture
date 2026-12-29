@@ -1,7 +1,8 @@
 """fabrique.py : range les scènes de la vidéo dans scenes.pck, à poser par-dessus le jeu le temps du tournage."""
 import hashlib, os, struct
 ICI = os.path.dirname(os.path.abspath(__file__)); TESTS = os.path.join(ICI, "../../projet/tests")
-noms = ["_boulots.gd", "_carton.gd", "_pub.gd", "_pub.tscn", "_pub_boulots.gd", "_pub_film.gd"]
+noms = ["_boulots.gd", "_carton.gd", "_cascade.gd", "_prepa_moteurs.gd", "_prises.gd", "_pub.gd", "_pub.tscn", "_pub2.gd", "_pub2.tscn", "_pub_banc.gd", "_pub_boulots.gd",
+    "_pub_film.gd", "_pub_taxi.gd", "_pub_ville.res"]
 s = bytearray(struct.pack("<4sIIIIIQQ", b"GDPC", 4, 4, 7, 2, 2, 0, 0) + b"\0" * 64)
 s += b"\0" * (-len(s) % 32); base = len(s); table = []
 for n in noms:
