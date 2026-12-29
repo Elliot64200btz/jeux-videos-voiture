@@ -50,6 +50,7 @@ const LINES := {
 
 var card: CanvasLayer
 var _lines := {}
+var _cut := false                        # vidéos de la 1.1 : pas de fondu au début d'un morceau
 var _tall := false                       # vidéo verticale
 
 
@@ -57,7 +58,7 @@ var _tall := false                       # vidéo verticale
 func pick(part: String) -> void:
 	for a: String in ["survie", "accident"]:       # une nuit qu'on voit encore sur un téléphone en plein jour
 		acts[a]["exposure"] = 3.0
-	acts["nuit"] = {"hour": 22.4, "sky": "pluie", "take": "../../tests/_pub_ville", "cast": "nuit", "exposure": 1.45, "beams": 0.30, "rim": [Vector3(3.0, 3.4, 4.0), 1.6]}
+	acts["nuit"] = {"hour": 22.4, "sky": "pluie", "take": "../../tests/_pub_ville", "cast": "nuit", "exposure": 1.45, "beams": 0.15, "rim": [Vector3(3.0, 3.4, 4.0), 1.6]}
 	for s: Dictionary in NIGHT:
 		shots.append((s as Dictionary).merged({"act": "nuit"}))
 	var by_name := {}
@@ -79,7 +80,8 @@ func pick(part: String) -> void:
 	for a: String in acts.keys():          # les autres voitures du film ne servent pas : inutile de les construire
 		if not shots.any(func(s: Dictionary) -> bool: return s["act"] == a):
 			acts.erase(a)
-	_lines = LINES if PARTS.has(part) else LINES2
+	_cut = PARTS2.has(part)
+	_lines = LINES2 if _cut else LINES
 
 
 static func get_tall() -> bool:
@@ -119,12 +121,15 @@ func _extra(s: Dictionary, u: float, real: float) -> void:
 		_title.visible = true
 		_title.play_at(_shot_time - 0.15)
 		_black.color.a = 0.42 * smoothstep(0.0, 0.3, _shot_time) + 0.58 * smoothstep(0.93, 1.0, u)
+	elif _cut and not s.get("title", false):
+		_black.color.a = 0.0                  # chaque morceau s'enchaîne sur le précédent
 	if s["act"] == "nuit":
 		world.region.track(cam.global_position)
 		# la pluie porte la lumière : face à la caméra, les phares feraient un mur blanc
-		world.environment.volumetric_fog_density = 0.0035
+		world.environment.volumetric_fog_density = 0.0020
 		for car: GameCar in _cars.values():
 			for spot: SpotLight3D in car._spots:
 				spot.light_volumetric_fog_energy = 0.15
+				spot.light_specular = 0.12
 	if card != null:
 		card.play_at(_shot_time)
