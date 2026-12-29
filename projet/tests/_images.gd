@@ -1,7 +1,7 @@
 extends Node3D
 ## Le monde seul, à toute heure et par tous les temps : juger la lumière, les matières et les reflets sans lancer une partie.
 ## Arguments : dossier, puis nom:x,y,z:x,y,z:angle:heure:temps[:qualité[:voiture,x,z,cap]]   (hauteurs au-dessus du sol)
-## SONDES=1 calcule les reflets de l'atelier et du village (lent).
+## SONDES=1 calcule les reflets de l'atelier et du village (lent). NEUVE=1 : la voiture a toutes ses pièces, phares compris.
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -38,7 +38,10 @@ func _ready() -> void:
 			var c := q[7].split(",")
 			car = ParkedCar.new()
 			add_child(car)
-			car.setup(c[0], State.wreck_slots(c[0]), State.wreck_look(c[0]), State.wreck_impacts(c[0]))
+			if OS.get_environment("NEUVE") != "":
+				car.setup(c[0], State.stock_slots(c[0], 1.0), State.wreck_look(c[0]), [])
+			else:
+				car.setup(c[0], State.wreck_slots(c[0]), State.wreck_look(c[0]), State.wreck_impacts(c[0]))
 			var x := float(c[1])
 			var z := float(c[2])
 			car.global_transform = Transform3D(Basis(Vector3.UP, deg_to_rad(float(c[3]))), Vector3(x, world.ground_at(x, z), z))

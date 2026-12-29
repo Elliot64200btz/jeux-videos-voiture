@@ -47,11 +47,11 @@ void vertex() {
 	spot = vec2(0.0);
 	if (beam > 1.5) {
 		vec3 lamp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-		vec3 at = streak(lamp, 0.66, CAMERA_POSITION_WORLD, UV, 0.10, fall);
+		vec3 at = streak(lamp, 0.66, CAMERA_POSITION_WORLD, UV, 0.15, fall);
 		spot = at.xz;
 		float gain = mirror * power * smoothstep(0.25, 0.9, wetness) * smoothstep(140.0, 70.0, d) * smoothstep(0.0, 0.35, facing);
 		POSITION = gain > 0.001 ? PROJECTION_MATRIX * (VIEW_MATRIX * vec4(at, 1.0)) : vec4(0.0, 0.0, 2.0, 1.0);
-		tone = (front ? vec3(1.0, 0.92, 0.78) * 0.55 : vec3(1.0, 0.05, 0.02) * 0.45) * gain;
+		tone = (front ? vec3(1.0, 0.92, 0.78) * 0.42 : vec3(1.0, 0.05, 0.02) * 0.36) * gain;
 	} else if (beam > 0.5) {
 		seen = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 		out_ = n;
@@ -67,7 +67,9 @@ void fragment() {
 	if (beam > 1.5) {
 		float x = UV.x * 2.0 - 1.0;
 		ALBEDO = tone * exp(-x * x * 5.0) * exp(-fall * fall * 3.2);
-		ALBEDO *= (1.0 - sheltered(spot)) * mix(1.0, smoothstep(5.0, 9.0, distance(spot, CAMERA_POSITION_WORLD.xz)), indoors);
+		// le grain du bitume casse le trait
+		float wave = 0.5 + 0.25 * sin(spot.x * 23.0 + spot.y * 11.0) + 0.25 * sin(spot.y * 31.0 - spot.x * 17.0);
+		ALBEDO *= mix(0.45, 1.0, wave) * (1.0 - sheltered(spot)) * mix(1.0, smoothstep(5.0, 9.0, distance(spot, CAMERA_POSITION_WORLD.xz)), indoors);
 	} else if (beam > 0.5) {
 		float face = abs(dot(normalize(out_), normalize(seen)));
 		ALBEDO = tone * pow(face, 2.4) * pow(clamp(1.0 - UV.y, 0.0, 1.0), 2.4) * smoothstep(0.0, 0.02, UV.y) * smoothstep(0.4, 3.0, -seen.z);

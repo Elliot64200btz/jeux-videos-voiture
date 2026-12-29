@@ -661,7 +661,7 @@ Le feu d'une voiture, du premier filet de fumée sous le capot à l'embrasement 
 - 438 `func _char(delta: float) -> void` : Le feu gagne la tôle de l'avant vers l'arrière ; les vitres puis les pneus éclatent l'un après l'autre.
 - 454 `func _pop(what: String, index: int) -> void`
 
-## scripts/car/car_model.gd (1200 lignes)
+## scripts/car/car_model.gd (1203 lignes)
 Apparence complète d'une voiture : panneaux, matières, optiques, ouvrants et chocs visibles. Sert à la fois aux voitures conduites, garées, exposées à l'atelier et aux épaves. Pièces extérieures : elles se froissent, rouillent et se salissent.
 - 81 `func setup(id: String, car_slots: Dictionary, appearance: Dictionary, dents := []) -> void`
 - 111 `func _notification(what: int) -> void`
@@ -685,57 +685,57 @@ Apparence complète d'une voiture : panneaux, matières, optiques, ouvrants et c
 - 381 `func blow(wind: Vector3, delta: float) -> void` : Vent de la route sur les herbes, dans le repère de la voiture ; à bonne allure les feuilles mortes s'envolent.
 - 393 `func lighten(share: float, bias: float, wheels := [], sealed := true) -> void` : Voiture secondaire : le modèle simplifié prend le relais plus tôt. wheels : roues qui ne sont pas accrochées au modèle ; sealed : rien ne s'y démonte, la structure cachée ne sert pas.
 - 410 `func _add_halos() -> void`
-- 467 `static func _halo_material() -> ShaderMaterial`
-- 475 `func _cast_shadow(source: MeshInstance3D) -> void` : L'ombre portée vient d'une seule coque simplifiée, un peu rentrée : cinquante fois moins de calcul.
-- 488 `func mat(material_name: String) -> ShaderMaterial`
-- 492 `func _set_all(parameter: String, value: Variant, names := []) -> void`
-- 500 `func cond(slot: String) -> float`
-- 505 `func has_part(slot: String) -> bool`
-- 509 `func refresh() -> void`
-- 515 `func refresh_look() -> void`
-- 560 `func refresh_glass() -> void` : Vitres : étoiles du pare-brise feuilleté, vitres trempées tombées en miettes.
-- 575 `func window_broken(id: int) -> bool`
-- 580 `func has_window(id: int) -> bool`
-- 584 `func break_window(id: int) -> void`
-- 588 `func set_window(id: int, broken_: float) -> void`
-- 598 `func window_of(slot: String) -> int` : Vitre portée par une pièce démontable : 0 s'il n'y en a pas.
-- 606 `func star_windshield(at: Vector3, radius: float) -> void` : Impact sur le pare-brise ; un choc voisin agrandit l'étoile existante.
-- 622 `func refresh_stickers() -> void` : Autocollants : dessinés une fois sur une image, qui sert ensuite de décor à la peinture.
-- 651 `func _wear(texture: Texture2D) -> void`
-- 656 `func refresh_parts() -> void`
-- 727 `func _overgrow(slot: String) -> void`
-- 736 `func _place_panels() -> void` : Un panneau abîmé ne tombe plus juste : pare-chocs qui pend, capot bâillant, porte affaissée.
-- 778 `func _own_interior() -> void` : Toit ou flanc enfoncé : le ciel de toit, les pare-soleil, la planche de bord et les sièges suivent la tôle. Leurs matières sont communes à toutes les voitures ; celle-ci reçoit donc les siennes.
-- 796 `func refresh_impacts() -> void`
-- 837 `func _crumpled(node: MeshInstance3D) -> bool` : Un choc peut-il déformer cette pièce ? L'habitacle ne bouge que si ses matières lui sont propres.
-- 855 `func crush_at(p: Vector3) -> Vector3` : Enfoncement ressenti en un point de la voiture : même calcul que dans car_deform.gdshaderinc.
-- 875 `func add_impact(at: Vector3, toward: Vector3, depth: float, radius: float, wide := 0.0) -> void` : Ajoute un choc visible (repère de la voiture). Deux chocs voisins s'additionnent. wide : demi-largeur de ce qu'on a touché (0 : un poteau, 0,7 : un mur).
-- 896 `func rattle(push: float, delta: float) -> void` : Pièces mal fixées qui battent en roulant. push : secousse latérale et longitudinale (m/s²).
-- 907 `func scratch(at: Vector3, radius: float, toward := Vector3.ZERO, much := 0.12, way := Vector3.BACK) -> void` : Tôle râpée : le bitume (en tonneau) ou un mur emporte la peinture dans le sens de la glissade. much : force du passage, de 0 à 1 ; way : vitesse dans le repère de la voiture.
-- 926 `static func _full(h: Array) -> Array` : Colonnes d'un choc : position, rayon, sens, profondeur, demi-largeur, tôle râpée, sens de la glissade. Les parties enregistrées avec une ancienne version en ont moins : on complète.
-- 934 `func set_signals(lights: bool, brake: bool, reverse: bool) -> void`
-- 943 `func lamp_works(slot: String) -> bool`
-- 947 `func _update_glow() -> void`
-- 976 `func _process(delta: float) -> void`
-- 994 `func _show_blink(on: bool) -> void`
-- 1001 `func blink_lit() -> bool` : Le clignotant est-il allumé à cet instant ?
-- 1005 `func open_amount(n: String) -> float`
-- 1010 `func closer() -> CarDetail` : Modèles détaillés de cette voiture (moteur, habitacle).
-- 1018 `func rest_of(part: String) -> Transform3D` : Place d'une pièce montée et fermée, dans le repère de la voiture.
-- 1023 `func animate_cockpit(steer: float, kmh: float, rpm: float, delta: float) -> void` : Volant et aiguilles des compteurs.
-- 1036 `static func rim_mesh(style: String) -> Mesh`
-- 1046 `func make_wheel(side: float, index := 0) -> Node3D` : Pneu et jante d'un côté (-1 gauche, 1 droite).
-- 1072 `func make_caliper(side: float) -> MeshInstance3D`
-- 1084 `func _paint_wheel(holder: Node3D) -> void`
-- 1125 `func wheel_positions() -> Array` : Position des quatre roues, dans l'ordre avant gauche, avant droite, arrière gauche, arrière droite.
-- 1133 `func tire_sag() -> float` : Affaissement des vieux pneus sous-gonflés, en mètres.
-- 1138 `func add_static_wheels(steer := 0.0) -> void` : Roues posées au sol, pour une voiture immobile.
-- 1149 `func static_wheels() -> Array`
-- 1154 `func turn_static_wheels(angle: float, steer: float) -> void` : Fait tourner et braquer ces roues-là, pour une voiture qu'un script déplace.
-- 1161 `func refresh_wheels(wheels: Array) -> void`
-- 1169 `static func random_plate() -> String` : Numéro inventé, au format actuel.
-- 1176 `func _build_plates(root: Node) -> void`
-- 1190 `func set_plate(text: String) -> void`
+- 470 `static func _halo_material() -> ShaderMaterial`
+- 478 `func _cast_shadow(source: MeshInstance3D) -> void` : L'ombre portée vient d'une seule coque simplifiée, un peu rentrée : cinquante fois moins de calcul.
+- 491 `func mat(material_name: String) -> ShaderMaterial`
+- 495 `func _set_all(parameter: String, value: Variant, names := []) -> void`
+- 503 `func cond(slot: String) -> float`
+- 508 `func has_part(slot: String) -> bool`
+- 512 `func refresh() -> void`
+- 518 `func refresh_look() -> void`
+- 563 `func refresh_glass() -> void` : Vitres : étoiles du pare-brise feuilleté, vitres trempées tombées en miettes.
+- 578 `func window_broken(id: int) -> bool`
+- 583 `func has_window(id: int) -> bool`
+- 587 `func break_window(id: int) -> void`
+- 591 `func set_window(id: int, broken_: float) -> void`
+- 601 `func window_of(slot: String) -> int` : Vitre portée par une pièce démontable : 0 s'il n'y en a pas.
+- 609 `func star_windshield(at: Vector3, radius: float) -> void` : Impact sur le pare-brise ; un choc voisin agrandit l'étoile existante.
+- 625 `func refresh_stickers() -> void` : Autocollants : dessinés une fois sur une image, qui sert ensuite de décor à la peinture.
+- 654 `func _wear(texture: Texture2D) -> void`
+- 659 `func refresh_parts() -> void`
+- 730 `func _overgrow(slot: String) -> void`
+- 739 `func _place_panels() -> void` : Un panneau abîmé ne tombe plus juste : pare-chocs qui pend, capot bâillant, porte affaissée.
+- 781 `func _own_interior() -> void` : Toit ou flanc enfoncé : le ciel de toit, les pare-soleil, la planche de bord et les sièges suivent la tôle. Leurs matières sont communes à toutes les voitures ; celle-ci reçoit donc les siennes.
+- 799 `func refresh_impacts() -> void`
+- 840 `func _crumpled(node: MeshInstance3D) -> bool` : Un choc peut-il déformer cette pièce ? L'habitacle ne bouge que si ses matières lui sont propres.
+- 858 `func crush_at(p: Vector3) -> Vector3` : Enfoncement ressenti en un point de la voiture : même calcul que dans car_deform.gdshaderinc.
+- 878 `func add_impact(at: Vector3, toward: Vector3, depth: float, radius: float, wide := 0.0) -> void` : Ajoute un choc visible (repère de la voiture). Deux chocs voisins s'additionnent. wide : demi-largeur de ce qu'on a touché (0 : un poteau, 0,7 : un mur).
+- 899 `func rattle(push: float, delta: float) -> void` : Pièces mal fixées qui battent en roulant. push : secousse latérale et longitudinale (m/s²).
+- 910 `func scratch(at: Vector3, radius: float, toward := Vector3.ZERO, much := 0.12, way := Vector3.BACK) -> void` : Tôle râpée : le bitume (en tonneau) ou un mur emporte la peinture dans le sens de la glissade. much : force du passage, de 0 à 1 ; way : vitesse dans le repère de la voiture.
+- 929 `static func _full(h: Array) -> Array` : Colonnes d'un choc : position, rayon, sens, profondeur, demi-largeur, tôle râpée, sens de la glissade. Les parties enregistrées avec une ancienne version en ont moins : on complète.
+- 937 `func set_signals(lights: bool, brake: bool, reverse: bool) -> void`
+- 946 `func lamp_works(slot: String) -> bool`
+- 950 `func _update_glow() -> void`
+- 979 `func _process(delta: float) -> void`
+- 997 `func _show_blink(on: bool) -> void`
+- 1004 `func blink_lit() -> bool` : Le clignotant est-il allumé à cet instant ?
+- 1008 `func open_amount(n: String) -> float`
+- 1013 `func closer() -> CarDetail` : Modèles détaillés de cette voiture (moteur, habitacle).
+- 1021 `func rest_of(part: String) -> Transform3D` : Place d'une pièce montée et fermée, dans le repère de la voiture.
+- 1026 `func animate_cockpit(steer: float, kmh: float, rpm: float, delta: float) -> void` : Volant et aiguilles des compteurs.
+- 1039 `static func rim_mesh(style: String) -> Mesh`
+- 1049 `func make_wheel(side: float, index := 0) -> Node3D` : Pneu et jante d'un côté (-1 gauche, 1 droite).
+- 1075 `func make_caliper(side: float) -> MeshInstance3D`
+- 1087 `func _paint_wheel(holder: Node3D) -> void`
+- 1128 `func wheel_positions() -> Array` : Position des quatre roues, dans l'ordre avant gauche, avant droite, arrière gauche, arrière droite.
+- 1136 `func tire_sag() -> float` : Affaissement des vieux pneus sous-gonflés, en mètres.
+- 1141 `func add_static_wheels(steer := 0.0) -> void` : Roues posées au sol, pour une voiture immobile.
+- 1152 `func static_wheels() -> Array`
+- 1157 `func turn_static_wheels(angle: float, steer: float) -> void` : Fait tourner et braquer ces roues-là, pour une voiture qu'un script déplace.
+- 1164 `func refresh_wheels(wheels: Array) -> void`
+- 1172 `static func random_plate() -> String` : Numéro inventé, au format actuel.
+- 1179 `func _build_plates(root: Node) -> void`
+- 1193 `func set_plate(text: String) -> void`
 
 ## scripts/car/cockpit.gd (282 lignes)
 Repères d'un modèle de voiture pour ceux qui s'y assoient : plancher, pédales, siège, volant, levier de vitesses, toit, portière. Mesurés une fois par modèle, par des rayons tirés dans ses propres maillages : l'habitacle peut être redessiné sans toucher aux personnages. Tout est dans le repère de la voiture (avant = -Z, conducteur à gauche).
@@ -3634,14 +3634,15 @@ Atelier en 3D : on tourne autour de la voiture, on choisit une pièce, on dévis
 - 1447 `func _serve(id: String) -> void`
 - 1515 `func _fix_panel(slot: String) -> void`
 
-## scripts/world/beams.gd (79 lignes)
+## scripts/world/beams.gd (85 lignes)
 Cônes de lumière et halos des lampadaires : tous dessinés en une seule fois (instancing), seulement quand ils sont allumés. En « Élevée » et « Ultra », la vraie brume éclairée les remplace ; le halo reste.
 - 11 `func setup(world: World) -> void`
 - 35 `static func _shape() -> ArrayMesh` : Un cône ouvert vers le bas, haut et large d'un mètre, puis le carré du halo (UV2.y = 1) et celui du reflet au sol (UV2.y = 2).
 - 58 `func air(share: float) -> void` : Part de brume, d'eau ou de poussière que la lumière éclaire.
 - 63 `func light(on: float) -> void`
-- 68 `func set_quality(_level: int) -> void`
-- 72 `func _show() -> void`
+- 69 `func roofed(share: float) -> void` : L'œil est-il sous un toit ? Le sol y est sec : pas de reflet de lampe tout près de lui.
+- 74 `func set_quality(_level: int) -> void`
+- 78 `func _show() -> void`
 
 ## scripts/world/city.gd (611 lignes)
 Grandval, la grande ville : rues, trottoirs, feux, arbres, place et parc. Les immeubles sont dans city_block.gd, le plan (rues, îlots, feux) dans city_plan.gd. Tout est posé à l'altitude Plan.Y : ici, y = 0 est la chaussée.
@@ -3874,15 +3875,15 @@ Regroupe la géométrie par matériau pour limiter le nombre d'objets à dessine
 - 89 `func beam(mat: Material, a: Vector3, b: Vector3, thickness: float) -> void` : Poutre droite entre deux points (fils, gouttières...).
 - 102 `func commit(parent: Node3D) -> void`
 
-## scripts/world/mood.gd (152 lignes)
+## scripts/world/mood.gd (153 lignes)
 Le « rendu cinéma » : étalonnage des couleurs, halo des lumières et air éclairé, accordés à l'heure et au temps qu'il fait. La météo appelle follow() quand la lumière change et step() à chaque image. Cinq ambiances. shadow : teinte ajoutée aux ombres ; high : multiplie les clartés ; curve : contraste ; sat : vivacité ; lift : noirs voilés.
 - 29 `func setup(world: World) -> void`
 - 52 `static func grade(c: Vector3, look: Dictionary) -> Vector3` : Une couleur affichée, vue à travers une ambiance.
 - 69 `static func _table(look: Dictionary) -> Array[PackedFloat32Array]`
 - 89 `static func shares(night: float, dusk: float, cover: float, fog: float) -> Dictionary` : Part de chaque ambiance ; leur somme fait toujours un.
 - 102 `func follow(w: Weather, dusk: float) -> void` : La lumière a changé. rain, wet, cover, dusk, night : de 0 à 1.
-- 129 `func step() -> void`
-- 139 `func _mix(z: int) -> Image`
+- 130 `func step() -> void`
+- 140 `func _mix(z: int) -> Image`
 
 ## scripts/world/pallet.gd (66 lignes)
 Palette en bois de 120 x 80 cm, planche par planche : une seule forme pour toutes les piles de la casse.
@@ -4067,7 +4068,7 @@ Trottoirs du village : enrobé rapiécé, bordures de granit, caniveau pavé, av
 - 119 `func low_wall(center: Vector3, size: Vector3, tint: Color) -> void` : Muret de pierre et sa tablette (sans collision : le village s'en charge).
 - 126 `func finish(mat: Material) -> void`
 
-## scripts/world/weather.gd (378 lignes)
+## scripts/world/weather.gd (381 lignes)
 L'heure et le temps qu'il fait : course du soleil, crépuscule, lune, nuages, brume, pluie, orage, routes mouillées, lampadaires et fenêtres allumées.
 - 62 `func setup(owner_world: World) -> void`
 - 94 `func _rain() -> void`
@@ -4084,7 +4085,7 @@ L'heure et le temps qu'il fait : course du soleil, crépuscule, lune, nuages, br
 - 290 `func _renew_reflections(delta: float, here: Vector3) -> void` : Reprend le reflet figé le plus proche quand la lumière a changé : la nuit, la rue mouillée montre les fenêtres et les lampadaires allumés. En « Équilibrée », seulement à l'arrêt : le calcul ne se sent pas.
 - 309 `func _under_roof(here: Vector3) -> bool`
 - 314 `func _process(delta: float) -> void`
-- 361 `func _storm(delta: float) -> void`
+- 364 `func _storm(delta: float) -> void`
 
 ## scripts/world/world.gd (1167 lignes)
 Le quartier : boucle de course, rues, maisons, place, garage, casse et décor. Repère : x vers l'est, z vers le sud.
