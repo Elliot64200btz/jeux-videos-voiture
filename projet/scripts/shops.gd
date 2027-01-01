@@ -196,7 +196,7 @@ func _buy(m: Modal, entry: Dictionary, take: bool) -> void:
 # --- Pièces ------------------------------------------------------------------------------------------
 
 func _open_seller() -> void:
-	seller.converse(3.5)
+	seller.converse(3.5, "content")
 	var m := Modal.new("Auto-Pièces 107", "", 660.0, 440.0)
 	main._open_modal(m)
 	_seller_home(m)
@@ -262,7 +262,7 @@ func _buy_part(m: Modal, group: String, tiers: Array, back: Callable, slot: Stri
 # --- La voiture de Firmin -----------------------------------------------------------------------------
 
 func _open_barn() -> void:
-	farmer.converse(5.0)
+	farmer.converse(5.0, "amuse" if State.barn > 0 else "inquiet")
 	var m := Modal.new("La voiture de Firmin", "", 680.0, 330.0)
 	main._open_modal(m)
 	if State.barn > 0:

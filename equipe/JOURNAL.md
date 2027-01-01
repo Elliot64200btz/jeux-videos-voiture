@@ -3,6 +3,18 @@
 La plus récente en haut. Une entrée par passage : la date, le domaine, ce que le joueur verra, les chiffres de fluidité, ce qui n'est pas vérifié,
 et ce que le passage suivant doit savoir.
 
+## 1er janvier 2027 : 1.1.2, les regards et les visages dans les dialogues (passage de la semaine)
+- Domaine : `personnages`.
+- Pour le joueur : les gens le regardent dans les yeux (les yeux partent, la tête suit) et leur visage change selon ce qu'ils disent : content, amusé, étonné,
+  inquiet, sérieux. La bouche suit des syllabes et des silences. Deux passants qui discutent se répondent. Les yeux des hommes ne divergent plus.
+- Défaut corrigé : les expressions existaient depuis la 0.5, mais rien dans le jeu ne les demandait.
+- Fluidité en « Équilibrée » (`poids3.sh`, en alternant) : 802 et 802 appels avant, 804 et 806 après (525,322) ; 1,21 M de triangles avant, 1,23 M après, l'écart
+  venant de la voiture tirée au hasard. Aucun objet ajouté. Calcul : environ 0,01 ms de plus par personne proche qui parle (0,4 ms pour 40).
+- Pas vérifié : le mouvement en vidéo, un dialogue de nuit dans le vrai monde, le regard des amis en ligne, la fluidité sur un vrai Mac.
+- À savoir : pour faire parler quelqu'un, `NPC.converse(secondes, humeur)` et non `body.talk` ; humeurs dans `FaceLife.FEELINGS`. Essai : `regard` (« -- piege » doit
+  échouer). Photos : `_dialogue.tscn`. `poids3.sh` demande cinq nombres par vue (x,z,cap,heure,vue) : avec deux, il attend sans rien dire jusqu'au bout.
+  Sur une machine neuve, le premier `suivante.sh` a dépassé ses 280 s (images calculées à froid) et réussi au second essai : mettre `LIMITE=500` la première fois.
+
 ## 29 décembre 2026 : 1.1.1, défauts vus en filmant les vidéos (hors passage)
 - Domaine : `decor` et `voitures`.
 - Pour le joueur : voitures neuves sans taches claires à la concession ; flammes sans carré pâle dans la brume ; phares d'en face moins éblouissants sous la pluie en

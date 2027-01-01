@@ -86,7 +86,8 @@ Un joueur ouvre la partie et relaie tout ; pas de serveur. Chacun calcule sa voi
   - Plis des vêtements : `plis.py` (tissu simulé dans Blender, puis cartes de relief et d'ombre). Il ajoute aussi à la peau les zones
     du visage (`zones_<sexe>.png`), l'avant-bras et la minceur (UV2), et les curseurs « fronce » et « inquiet ».
   - Combinaison de pilote et casque intégral : `pilote.py`, dans `tenues/`. `Humanoid.racer(look)` habille quelqu'un en pilote.
-  - `Humanoid.expression(nom, secondes)` et le regard : `scripts/people/face_life.gd`. Essai : `tests/personnages.tscn`.
+  - `Humanoid.expression(nom, secondes)` et le regard : `scripts/people/face_life.gd`. `look_toward` donne aussi le point que visent les yeux ;
+    pour faire parler quelqu'un, `NPC.converse(secondes, humeur)`. Essais : `personnages`, `regard`. Photos : `_dialogue.tscn`.
 - Arbres : `dev/pose_arbres.sh`. Région : `monde.py`. Sons et musiques : `sons.py`, `musique.py`.
 
 ## Moteurs et habitacles vus de près

@@ -263,7 +263,7 @@ func _answer() -> void:
 		_said = "Un mot sur la porte : « Parti au jardin. Laissez tout sur le seuil, merci ! »"
 		return
 	var scene := DoorScene.new()
-	scene.open(self, d, Village.face_of(who))
+	scene.open(self, d, Village.face_of(who), "etonne" if s.is_empty() else "content")
 	_open = {"door": d, "scene": scene, "time": 0.0}
 	if s.is_empty():
 		_wrong += 1
@@ -353,7 +353,7 @@ func _given(pile: Dictionary) -> void:
 			for i in int(pile[g]):
 				JobProps.put(self, g, d["sill"] + Basis(Vector3.UP, d["yaw"]) * Vector3(0.35 - 0.22 * i, 0.16, 0.24), float(d["yaw"]) + 0.4 * i)
 	elif _open.has("scene"):
-		(_open["scene"] as DoorScene).npc.converse(2.0)
+		(_open["scene"] as DoorScene).npc.converse(2.0, "inquiet" if wrong > 0 else ("serieux" if s["late"] else "content"))
 	Son.play("ui_succes" if wrong == 0 else "ui_refus", -10.0, 1.0, "Interface")
 	_open["time"] = 0.0
 	_open["closing"] = 4.5 if who[3] == "bavard" else 1.8

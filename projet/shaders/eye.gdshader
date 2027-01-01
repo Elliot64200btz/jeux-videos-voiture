@@ -8,11 +8,12 @@ const vec2 CENTER = vec2(0.5, 0.498);
 const float IRIS = 0.209;
 
 instance uniform vec2 gaze = vec2(0.0);      // où l'œil regarde, en écart sur la texture (voir FaceLife)
+uniform float straight = 0.0;                 // ce qui manque à l'œil du modèle pour regarder droit devant (vers le nez)
 varying vec2 turned;
 
 void vertex() {
-	// les deux yeux tournent du même côté, même si leur texture est retournée
-	turned = vec2(gaze.x * (TANGENT.x < 0.0 ? -1.0 : 1.0), gaze.y);
+	// les deux yeux tournent du même côté, même si leur texture est retournée ; vrai aussi quand la tête est tournée
+	turned = vec2(gaze.x * (dot(cross(NORMAL, TANGENT), BINORMAL) < 0.0 ? -1.0 : 1.0) + straight, gaze.y);
 }
 
 void fragment() {

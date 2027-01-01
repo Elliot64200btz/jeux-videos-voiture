@@ -148,7 +148,6 @@ var _smile := 0.0
 var _mood := 0.0
 var _mouth := 0.0
 var _lips := Vector2.ZERO                   # bouche et sourire affichés
-var _time := 0.0
 var _life: FaceLife                         # regard et expressions
 var _zoom := 1.0                            # détails gardés plus loin (voir close_up)
 
@@ -158,36 +157,47 @@ class HeadTurn extends SkeletonModifier3D:
 	var yaw := 0.0
 	var tilt := 0.0                          # hauteur du regard voulue (radians)
 	var hold := 0.0                          # part du regard imposée (0 : l'animation décide)
+	var followed := false                    # les yeux ont besoin de savoir où va la tête (de près seulement)
+	var facing := Basis()                    # rotation de la tête depuis le repos, une fois tournée (repère du squelette)
+	var eyes := Vector3.ZERO                 # point entre les deux yeux, même repère
 	var _ahead := Vector3.ZERO
+	var _neck := -1                          # os cherchés une seule fois : ce code passe à chaque image
+	var _head := -1
+	var _upright := Basis()
 
 	func _process_modification_with_delta(_delta: float) -> void:
 		var skeleton := get_skeleton()
-		if skeleton == null or (absf(yaw) < 0.001 and hold < 0.01):
+		if skeleton == null:
 			return
-		for entry in [["Neck1", 0.35], ["Head", 0.65]]:
-			var bone := skeleton.find_bone(entry[0])
-			if bone < 0:
-				continue
-			var pose := skeleton.get_bone_global_pose(bone)
-			pose.basis = Basis(Vector3.UP, yaw * float(entry[1])) * pose.basis
-			skeleton.set_bone_global_pose(bone, pose)
+		if _head < 0:
+			_neck = skeleton.find_bone("Neck1")
+			_head = skeleton.find_bone("Head")
+			_upright = skeleton.get_bone_global_rest(_head).basis.inverse()
+			_ahead = _upright * Vector3(0, 0, 1)
+		if absf(yaw) >= 0.001 or hold >= 0.01:
+			_bend(skeleton)
+		if followed:
+			var pose := skeleton.get_bone_global_pose(_head)
+			facing = (pose.basis * _upright).orthonormalized()
+			eyes = pose.origin + facing * Vector3(0, 0.07, 0.09)
+
+	func _bend(skeleton: Skeleton3D) -> void:
+		_spin(skeleton, _neck, Vector3.UP, yaw * 0.35)
+		_spin(skeleton, _head, Vector3.UP, yaw * 0.65)
 		if hold > 0.01:
-			var head := skeleton.find_bone("Head")
-			var neck := skeleton.find_bone("Neck1")
-			if _ahead == Vector3.ZERO:
-				_ahead = skeleton.get_bone_global_rest(head).basis.inverse() * Vector3(0, 0, 1)
-			var sight := (skeleton.get_bone_global_pose(head).basis * _ahead).normalized()
+			var sight := (skeleton.get_bone_global_pose(_head).basis * _ahead).normalized()
 			var gap := clampf(tilt - asin(clampf(sight.y, -1.0, 1.0)), -0.6, 0.6) * hold
 			var axis := sight.cross(Vector3.UP)
 			if axis.length() < 0.1:
 				return
 			axis = axis.normalized()
-			for entry in [[neck, 0.4], [head, 0.6]]:
-				if entry[0] < 0:
-					continue
-				var pose := skeleton.get_bone_global_pose(entry[0])
-				pose.basis = Basis(axis, gap * float(entry[1])) * pose.basis
-				skeleton.set_bone_global_pose(entry[0], pose)
+			_spin(skeleton, _neck, axis, gap * 0.4)
+			_spin(skeleton, _head, axis, gap * 0.6)
+
+	func _spin(skeleton: Skeleton3D, bone: int, axis: Vector3, angle: float) -> void:
+		var pose := skeleton.get_bone_global_pose(bone)
+		pose.basis = Basis(axis, angle) * pose.basis
+		skeleton.set_bone_global_pose(bone, pose)
 
 
 ## Apparence d'une personne connue, en gros plan possible.
@@ -322,7 +332,8 @@ static func _material(role: String, gender: String, look: Dictionary, outfit: St
 			"gloves": 1.0 if outfit == "pilote" else 0.0, "shaved": 1.0 if hairy == "ras" else 0.0, "crown": 1.0 if crown else 0.0,
 			"helmet": 1.0 if style == HELMET else 0.0, "hair_color": HAIRS[hair].darkened(0.12), "fair": [1.0, 0.92, 0.68, 0.42, 0.24, 0.80][skin]})
 	elif role == "eyes":
-		m = _shader("eye", {"eye": "eye_%s.jpg" % EYES[eyes], "lids": "eye_ombre_%s.png" % gender}, {})
+		m = _shader("eye", {"eye": "eye_%s.jpg" % EYES[eyes], "lids": "eye_ombre_%s.png" % gender},
+			{"straight": -0.035 if gender == "male" else 0.0})    # l'œil du modèle homme regarde un peu vers l'extérieur
 	elif role.begins_with("brows"):
 		m = _base("brows_%s_%s.png" % [gender, role.trim_prefix("brows_")], 0.8, HAIRS[hair].darkened(0.25))
 		_cutout(m, true)
@@ -493,9 +504,9 @@ func build(look: Dictionary) -> void:
 	if _life == null:
 		_life = FaceLife.new()
 		add_child(_life)
-	_life.setup(self, _skeleton)
 	_turn = HeadTurn.new()
 	_skeleton.add_child(_turn)
+	_life.setup(self, _skeleton, _turn)
 	_idle = "idle" if randf() < 0.6 else "idle2"
 	_seated = false
 	_gesture = 0.0
@@ -524,6 +535,8 @@ func reshape(look: Dictionary) -> void:
 	tall = 1.0 + 0.065 * clampf(float(shapes.get("taille", 0.0)), -1.0, 1.0)
 	fatness = weight
 	resize(tall)
+	if _life != null:
+		_life.rest_here()
 
 
 func _ready() -> void:
@@ -545,7 +558,7 @@ func close_up(zoom := 3.0) -> void:
 	set_quality(Graphics.level)
 
 
-## Une expression passe sur le visage : « concentre », « etonne », « content » ou « inquiet » (voir FaceLife.FEELINGS).
+## Une expression passe sur le visage : « concentre », « etonne », « content », « inquiet », « serieux » ou « amuse » (voir FaceLife.FEELINGS).
 func expression(nom: String, seconds := 2.5) -> void:
 	if _life != null:
 		_life.feel(nom, seconds)
@@ -559,7 +572,6 @@ func _process(delta: float) -> void:
 		driving.look_after(delta)
 	if _faces.is_empty():
 		return
-	_time += delta
 	_blink -= delta
 	_smile = maxf(0.0, _smile - delta)
 	var camera := get_viewport().get_camera_3d()
@@ -573,8 +585,10 @@ func _process(delta: float) -> void:
 	var talking: bool = _player != null and _gesture > 0.0 and _player.current_animation == "talk"
 	var open := 0.0
 	if talking:
-		open = clampf(sin(_time * 11.0) * 0.5 + sin(_time * 17.3 + 1.0) * 0.4 + 0.15, 0.0, 1.0) * (0.55 if sin(_time * 1.7) > -0.6 else 0.05)
-	_lips = _lips.lerp(Vector2(open, maxf(_mood, 0.85 if _smile > 0.0 else 0.0)), minf(1.0, delta * 14.0 if talking else delta * 5.0))
+		open = _life.speak(delta)
+	lids = maxf(lids, _life.lids)
+	_lips.x = lerpf(_lips.x, maxf(open, _life.worn(FaceLife.MOUTH)), minf(1.0, delta * 22.0 if talking else delta * 5.0))
+	_lips.y = lerpf(_lips.y, maxf(_mood, maxf(0.85 if _smile > 0.0 else 0.0, _life.worn(FaceLife.SMILE))), minf(1.0, delta * 5.0))
 	for entry in _faces:
 		var part: MeshInstance3D = entry[0]
 		var ids: Dictionary = entry[1]
@@ -760,6 +774,7 @@ func look_toward(world_point: Vector3, delta: float) -> void:
 	var rise := atan2(local.y - eye_height(), Vector2(local.x, local.z).length())
 	_turn.tilt = lerpf(_turn.tilt, clampf(rise, -0.4, 0.5), minf(1.0, delta * 3.5))
 	_turn.hold = move_toward(_turn.hold, 0.85, delta * 1.5)
+	_life.watch(world_point)                   # les yeux partent devant, la tête suit
 
 
 ## Pose calme et droite, pour l'éditeur de personnage.

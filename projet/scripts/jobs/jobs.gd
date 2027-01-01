@@ -292,7 +292,7 @@ static func place_of(id: String) -> Vector3:
 
 
 func talk() -> void:
-	_paulette.converse(3.0)
+	_paulette.converse(3.0, "content")
 	var m := Modal.new("Paulette, la boulangère", "", 640.0, 330.0)
 	game._open_modal(m)
 	work_menu(m, "paulette")
