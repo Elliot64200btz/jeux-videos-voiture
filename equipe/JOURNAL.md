@@ -3,6 +3,13 @@
 La plus récente en haut. Une entrée par passage : la date, le domaine, ce que le joueur verra, les chiffres de fluidité, ce qui n'est pas vérifié,
 et ce que le passage suivant doit savoir.
 
+## 1er janvier 2027 : 1.1.3, film d'ouverture et reflets vus d'en haut (hors passage)
+- Domaine : `decor`.
+- Pour le joueur : le film d'ouverture ne clignote plus dans les scènes sombres ; les reflets des lampes sur le sol mouillé ne s'étirent plus vus d'en haut.
+- Cause : la météo remet l'exposition toutes les 2,5 s, après le film dans la même image. Un film passe maintenant par `Weather.film_exposure` (0 : la météo décide).
+  L'essai `ouverture` compte les images où la météo reprend la main. Aucun objet ajouté.
+- Pas vérifié : l'image sur un vrai Mac et un vrai iPhone.
+
 ## 1er janvier 2027 : 1.1.2, les regards et les visages dans les dialogues (passage de la semaine)
 - Domaine : `personnages`.
 - Pour le joueur : les gens le regardent dans les yeux (les yeux partent, la tête suit) et leur visage change selon ce qu'ils disent : content, amusé, étonné,

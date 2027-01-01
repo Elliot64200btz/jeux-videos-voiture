@@ -959,7 +959,7 @@ Projette le film d'ouverture dans le jeu : prépare le plateau, lance la musique
 - 72 `func _input(event: InputEvent) -> void`
 - 84 `func stop() -> void` : Fin ou passage du film : on remet le monde comme il était.
 
-## scripts/cine/film.gd (494 lignes)
+## scripts/cine/film.gd (497 lignes)
 Rejoue des cascades enregistrées (CineTake) devant des caméras de cinéma : rails, travellings, vues embarquées, ralentis. Les voitures sont celles du jeu : mêmes modèles, mêmes dégâts, mêmes sons, même fumée. Le film avance en vraies secondes.  Un plan : {"act", "at" (instant de la cascade), "for" (secondes à l'écran), "speed" (1 normal, 0,2 ralenti, ou [début, fin]), "cam" (nom d'un mouvement ci-dessous) et ses réglages : "pos", "look", "fov", "on" (voiture visée), "shake"…} Une valeur donnée deux fois, [a, b], passe de l'une à l'autre pendant le plan.
 - 45 `func setup(owner_world: World) -> void`
 - 59 `func _projector(color: Color, reach: float) -> OmniLight3D`
@@ -975,23 +975,23 @@ Rejoue des cascades enregistrées (CineTake) devant des caméras de cinéma : ra
 - 186 `func start_time(shot: int) -> float`
 - 193 `func play(from := 0) -> void`
 - 204 `func stop() -> void`
-- 213 `func _begin(n: int) -> void`
-- 234 `func _enter(name_: String) -> void` : Lumière, temps, voitures et décor d'un acte.
-- 254 `func _dress(_name: String, _on: bool) -> void` : À compléter par chaque film : figurants, portiques, accessoires d'un acte.
-- 259 `func _changed(_shot: Dictionary) -> void` : À compléter par chaque film : ce qui se passe au début d'un plan.
-- 263 `static func between(v: Variant, k: float) -> Variant`
-- 267 `func _process(delta: float) -> void`
-- 309 `func _slow_sounds(rate: float) -> void` : Au ralenti, les bruits descendent dans les graves.
-- 325 `func _exit_tree() -> void`
-- 336 `func _pose_all(_delta: float) -> void`
-- 350 `func _happen(car: GameCar, e: Array) -> void` : Rejoue un choc ou un frottement noté pendant la cascade.
-- 364 `func _pose(car: GameCar, r: PackedFloat32Array, at: float) -> void`
-- 407 `func car_of(k: int) -> GameCar`
-- 411 `func driver_of(k: int) -> Humanoid`
-- 418 `func _frame_of(k: int, at := -1.0) -> Transform3D` : Repère adouci d'une voiture : avance avec elle, sans ses secousses.
-- 429 `func _film(u: float, real: float) -> void`
-- 481 `func _projectors(s: Dictionary, on: int) -> void` : "rim" et "fill" d'un acte ou d'un plan : [place autour de la voiture, force].
-- 492 `func _extra(_shot: Dictionary, _u: float, _real: float) -> void` : À compléter par chaque film : titres, fondus, personnages.
+- 214 `func _begin(n: int) -> void`
+- 235 `func _enter(name_: String) -> void` : Lumière, temps, voitures et décor d'un acte.
+- 255 `func _dress(_name: String, _on: bool) -> void` : À compléter par chaque film : figurants, portiques, accessoires d'un acte.
+- 260 `func _changed(_shot: Dictionary) -> void` : À compléter par chaque film : ce qui se passe au début d'un plan.
+- 264 `static func between(v: Variant, k: float) -> Variant`
+- 268 `func _process(delta: float) -> void`
+- 312 `func _slow_sounds(rate: float) -> void` : Au ralenti, les bruits descendent dans les graves.
+- 328 `func _exit_tree() -> void`
+- 339 `func _pose_all(_delta: float) -> void`
+- 353 `func _happen(car: GameCar, e: Array) -> void` : Rejoue un choc ou un frottement noté pendant la cascade.
+- 367 `func _pose(car: GameCar, r: PackedFloat32Array, at: float) -> void`
+- 410 `func car_of(k: int) -> GameCar`
+- 414 `func driver_of(k: int) -> Humanoid`
+- 421 `func _frame_of(k: int, at := -1.0) -> Transform3D` : Repère adouci d'une voiture : avance avec elle, sans ses secousses.
+- 432 `func _film(u: float, real: float) -> void`
+- 484 `func _projectors(s: Dictionary, on: int) -> void` : "rim" et "fill" d'un acte ou d'un plan : [place autour de la voiture, force].
+- 495 `func _extra(_shot: Dictionary, _u: float, _real: float) -> void` : À compléter par chaque film : titres, fondus, personnages.
 
 ## scripts/cine/opening.gd (255 lignes)
 Le film d'ouverture : une épave dans la brume, la course, le drift, la survie, l'accident… et le titre. Le montage tombe sur la musique : 126 temps par minute, une mesure dure 1,905 s.
@@ -4076,24 +4076,24 @@ Trottoirs du village : enrobé rapiécé, bordures de granit, caniveau pavé, av
 - 119 `func low_wall(center: Vector3, size: Vector3, tint: Color) -> void` : Muret de pierre et sa tablette (sans collision : le village s'en charge).
 - 126 `func finish(mat: Material) -> void`
 
-## scripts/world/weather.gd (381 lignes)
+## scripts/world/weather.gd (382 lignes)
 L'heure et le temps qu'il fait : course du soleil, crépuscule, lune, nuages, brume, pluie, orage, routes mouillées, lampadaires et fenêtres allumées.
-- 62 `func setup(owner_world: World) -> void`
-- 94 `func _rain() -> void`
-- 121 `func label() -> String`
-- 125 `func clock_text() -> String`
-- 130 `func change_hour() -> float` : Heure du prochain changement, au rythme du moment.
-- 135 `func choose(what: String, at_once := false) -> void` : Change le temps, d'un coup ou progressivement.
-- 150 `func set_hour(h: float) -> void`
-- 155 `func _next_kind() -> String`
-- 176 `func sun_height() -> float`
-- 180 `func sun_direction() -> Vector3`
-- 188 `func apply() -> void` : Met l'éclairage en accord avec l'heure et le temps.
-- 268 `func _place_lights(here: Vector3) -> void` : Les vraies lumières suivent la caméra : seuls les lampadaires proches éclairent.
-- 290 `func _renew_reflections(delta: float, here: Vector3) -> void` : Reprend le reflet figé le plus proche quand la lumière a changé : la nuit, la rue mouillée montre les fenêtres et les lampadaires allumés. En « Équilibrée », seulement à l'arrêt : le calcul ne se sent pas.
-- 309 `func _under_roof(here: Vector3) -> bool`
-- 314 `func _process(delta: float) -> void`
-- 364 `func _storm(delta: float) -> void`
+- 63 `func setup(owner_world: World) -> void`
+- 95 `func _rain() -> void`
+- 122 `func label() -> String`
+- 126 `func clock_text() -> String`
+- 131 `func change_hour() -> float` : Heure du prochain changement, au rythme du moment.
+- 136 `func choose(what: String, at_once := false) -> void` : Change le temps, d'un coup ou progressivement.
+- 151 `func set_hour(h: float) -> void`
+- 156 `func _next_kind() -> String`
+- 177 `func sun_height() -> float`
+- 181 `func sun_direction() -> Vector3`
+- 189 `func apply() -> void` : Met l'éclairage en accord avec l'heure et le temps.
+- 269 `func _place_lights(here: Vector3) -> void` : Les vraies lumières suivent la caméra : seuls les lampadaires proches éclairent.
+- 291 `func _renew_reflections(delta: float, here: Vector3) -> void` : Reprend le reflet figé le plus proche quand la lumière a changé : la nuit, la rue mouillée montre les fenêtres et les lampadaires allumés. En « Équilibrée », seulement à l'arrêt : le calcul ne se sent pas.
+- 310 `func _under_roof(here: Vector3) -> bool`
+- 315 `func _process(delta: float) -> void`
+- 365 `func _storm(delta: float) -> void`
 
 ## scripts/world/world.gd (1167 lignes)
 Le quartier : boucle de course, rues, maisons, place, garage, casse et décor. Repère : x vers l'est, z vers le sud.
