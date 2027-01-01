@@ -161,7 +161,7 @@ Pour savoir s'il y a du nouveau, le jeu lit un petit fichier sur GitHub quand tu
 partie. Sans Internet, il marche pareil.
 
 - **1.1.3** : le film d'ouverture ne clignote plus dans les scènes sombres, et les reflets des lampes sur le sol mouillé ne s'étirent plus
-  quand on les regarde d'en haut. Tu peux jouer avec un ami resté en 1.0.0 ou plus récent.
+  quand on les regarde d'en haut. Au garage, la batterie à changer reste au milieu de l'image. Tu peux jouer avec un ami resté en 1.0.0 ou plus récent.
 - **1.1.2** : les gens te regardent dans les yeux quand tu leur parles, et leur visage change selon ce qu'ils disent : content, amusé, étonné,
   inquiet ou sérieux. Tu peux jouer avec un ami resté en 1.0.0, 1.1.0 ou 1.1.1.
 - **1.1.1** : corrections d'image. Les voitures neuves de la concession n'ont plus de taches claires, les flammes plus de carré pâle autour

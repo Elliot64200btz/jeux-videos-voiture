@@ -1270,75 +1270,75 @@ Coup de main chez Marcel : la voiture d'un client est sur le pont. Roue, plaquet
 - 91 `func quality() -> float`
 - 100 `func done() -> void`
 
-## scripts/jobs/garage_screen.gd (1012 lignes)
+## scripts/jobs/garage_screen.gd (1016 lignes)
 L'écran du garage : une suite d'étapes, chacune avec son geste (clé, pont, piston, bac, bidon, brosse).
-- 37 `func open() -> void`
-- 50 `func _begin_order() -> void`
-- 69 `func _wheel_off() -> Array`
-- 78 `func _wheel_on() -> Array`
-- 86 `func _pads() -> Array`
-- 96 `func _oil_change() -> Array`
-- 106 `func _battery() -> Array`
-- 117 `func _next() -> void`
-- 154 `func _rows() -> Array`
-- 161 `func _mark(score: float, note := "") -> void`
-- 167 `func _order_done() -> void`
-- 186 `func _scold(id: String, text: String) -> void` : Une phrase de Marcel, une seule fois par travail.
-- 194 `func _look(view: String) -> void`
-- 224 `func _stand(at: Vector3, toward: Vector3) -> void` : Le joueur se tient là, tourné vers son travail (repère de la voiture, au sol).
-- 233 `func _sump() -> Vector3`
-- 237 `func _battery_box() -> AABB`
-- 242 `func _count() -> int`
-- 248 `func _add_nut(at: Vector3, axis: Vector3, goal: float, tight: bool, size := 1.0) -> JobNut`
-- 256 `func _clear_nuts() -> void`
-- 262 `func _make_wheel_nuts(tight: bool) -> void`
-- 271 `func _clamp() -> Vector3` : Milieu de l'étrier, à cheval sur le bord du disque.
-- 276 `func _make_caliper_nuts(tight: bool) -> void`
-- 282 `func _make_plug() -> void`
-- 298 `func _plug_back() -> void`
-- 304 `func _make_terminals(tight: bool) -> void`
-- 329 `func _terminal(k: int) -> Vector3` : Borne moins (0) ou plus (1), sur le dessus de la batterie.
-- 334 `func _pending(i: int) -> bool`
-- 343 `func _nearest() -> int`
-- 359 `func _work_nuts() -> void`
-- 380 `func _turn_nut(n: JobNut) -> void`
-- 427 `func _star() -> float` : Étoile respectée : jamais deux vis voisines à la suite.
-- 442 `func _nuts_done() -> void`
-- 473 `func _spark(n: JobNut) -> void` : La clé touche la carrosserie : étincelle.
-- 481 `func _flash(at: Vector3) -> void`
-- 495 `func _work_lift(delta: float) -> void`
-- 508 `func _work_press(delta: float) -> void` : Petite animation lancée par une pression : do(t) reçoit 0 à 1.
-- 519 `func _wheel_node() -> Node3D`
-- 523 `func _pull_wheel(t: float) -> void`
-- 538 `func _new_wheel(t: float) -> void`
-- 546 `func _spin_wheel(by: float) -> void`
-- 554 `func _align_error() -> float`
-- 559 `func _work_align(delta: float) -> void`
-- 581 `func _open_caliper(t: float) -> void`
-- 594 `func _shut_caliper(t: float) -> void`
-- 601 `func _pad_at(k: int) -> Vector3`
-- 606 `func _pad(mesh_name: String, k: int, right_way: bool) -> Node3D` : Une plaquette de part et d'autre du disque : k = 0 côté extérieur. right_way : garniture contre le disque.
-- 619 `func _work_zone(delta: float) -> void`
-- 636 `func _show_flip() -> void`
-- 672 `func _flip_button(id: String) -> void`
-- 709 `func _work_flip() -> void`
-- 720 `func _lift_battery(t: float) -> void`
-- 736 `func _work_rub() -> void`
-- 755 `func by_keys() -> bool` : Le stick ou les touches poussent : le geste compte même si le repère bute au bord.
-- 761 `func _begin_stream() -> void`
-- 785 `func _work_stream(delta: float) -> void` : L'huile jaillit loin, puis de moins en moins : le bac doit suivre.
-- 821 `func _draw_stream(flow: float) -> void`
-- 842 `func _begin_pour() -> void`
-- 851 `func _work_pour(delta: float) -> void`
-- 863 `func second() -> void`
-- 875 `func work(delta: float) -> void`
-- 910 `func by_mouse() -> bool`
-- 914 `func draw_on(on: Control) -> void`
-- 942 `func _pointer(on: Control) -> void`
-- 947 `func _draw_nuts(on: Control) -> void`
-- 984 `func _draw_way(on: Control, left: bool) -> void` : Flèche ronde : le sens dans lequel tourner.
-- 997 `func _star_rank(i: int) -> int` : Ordre conseillé en étoile : 1, 3, 5, 2, 4 pour cinq vis ; en croix pour quatre.
-- 1001 `func _draw_align(on: Control) -> void`
+- 38 `func open() -> void`
+- 51 `func _begin_order() -> void`
+- 70 `func _wheel_off() -> Array`
+- 79 `func _wheel_on() -> Array`
+- 87 `func _pads() -> Array`
+- 97 `func _oil_change() -> Array`
+- 107 `func _battery() -> Array`
+- 118 `func _next() -> void`
+- 155 `func _rows() -> Array`
+- 162 `func _mark(score: float, note := "") -> void`
+- 168 `func _order_done() -> void`
+- 187 `func _scold(id: String, text: String) -> void` : Une phrase de Marcel, une seule fois par travail.
+- 195 `func _look(view: String) -> void`
+- 225 `func _stand(at: Vector3, toward: Vector3) -> void` : Le joueur se tient là, tourné vers son travail (repère de la voiture, au sol).
+- 234 `func _sump() -> Vector3`
+- 239 `func _battery_box() -> AABB` : Mesurée une fois, avant que le capot s'ouvre : ensuite, la batterie a ses câbles, et leur milieu n'est plus le sien.
+- 246 `func _count() -> int`
+- 252 `func _add_nut(at: Vector3, axis: Vector3, goal: float, tight: bool, size := 1.0) -> JobNut`
+- 260 `func _clear_nuts() -> void`
+- 266 `func _make_wheel_nuts(tight: bool) -> void`
+- 275 `func _clamp() -> Vector3` : Milieu de l'étrier, à cheval sur le bord du disque.
+- 280 `func _make_caliper_nuts(tight: bool) -> void`
+- 286 `func _make_plug() -> void`
+- 302 `func _plug_back() -> void`
+- 308 `func _make_terminals(tight: bool) -> void`
+- 333 `func _terminal(k: int) -> Vector3` : Borne moins (0) ou plus (1), sur le dessus de la batterie.
+- 338 `func _pending(i: int) -> bool`
+- 347 `func _nearest() -> int`
+- 363 `func _work_nuts() -> void`
+- 384 `func _turn_nut(n: JobNut) -> void`
+- 431 `func _star() -> float` : Étoile respectée : jamais deux vis voisines à la suite.
+- 446 `func _nuts_done() -> void`
+- 477 `func _spark(n: JobNut) -> void` : La clé touche la carrosserie : étincelle.
+- 485 `func _flash(at: Vector3) -> void`
+- 499 `func _work_lift(delta: float) -> void`
+- 512 `func _work_press(delta: float) -> void` : Petite animation lancée par une pression : do(t) reçoit 0 à 1.
+- 523 `func _wheel_node() -> Node3D`
+- 527 `func _pull_wheel(t: float) -> void`
+- 542 `func _new_wheel(t: float) -> void`
+- 550 `func _spin_wheel(by: float) -> void`
+- 558 `func _align_error() -> float`
+- 563 `func _work_align(delta: float) -> void`
+- 585 `func _open_caliper(t: float) -> void`
+- 598 `func _shut_caliper(t: float) -> void`
+- 605 `func _pad_at(k: int) -> Vector3`
+- 610 `func _pad(mesh_name: String, k: int, right_way: bool) -> Node3D` : Une plaquette de part et d'autre du disque : k = 0 côté extérieur. right_way : garniture contre le disque.
+- 623 `func _work_zone(delta: float) -> void`
+- 640 `func _show_flip() -> void`
+- 676 `func _flip_button(id: String) -> void`
+- 713 `func _work_flip() -> void`
+- 724 `func _lift_battery(t: float) -> void`
+- 740 `func _work_rub() -> void`
+- 759 `func by_keys() -> bool` : Le stick ou les touches poussent : le geste compte même si le repère bute au bord.
+- 765 `func _begin_stream() -> void`
+- 789 `func _work_stream(delta: float) -> void` : L'huile jaillit loin, puis de moins en moins : le bac doit suivre.
+- 825 `func _draw_stream(flow: float) -> void`
+- 846 `func _begin_pour() -> void`
+- 855 `func _work_pour(delta: float) -> void`
+- 867 `func second() -> void`
+- 879 `func work(delta: float) -> void`
+- 914 `func by_mouse() -> bool`
+- 918 `func draw_on(on: Control) -> void`
+- 946 `func _pointer(on: Control) -> void`
+- 951 `func _draw_nuts(on: Control) -> void`
+- 988 `func _draw_way(on: Control, left: bool) -> void` : Flèche ronde : le sens dans lequel tourner.
+- 1001 `func _star_rank(i: int) -> int` : Ordre conseillé en étoile : 1, 3, 5, 2, 4 pour cinq vis ; en croix pour quatre.
+- 1005 `func _draw_align(on: Control) -> void`
 
 ## scripts/jobs/glass_job.gd (239 lignes)
 Laveur de vitres à la tour Horizon : une nacelle pendue sous la terrasse, trois étages, quatre vitres par étage, et le vide dessous.

@@ -219,9 +219,13 @@ func one_garage(orders: Array, well: bool) -> void:
 	release_all()
 	await wait(0.2)
 	var gain := State.money - money
-	check(label + " : fini et payé", jobs.current == null and main.modal != null, "étape %s" % (jobs.screen.step.get("title") if jobs.screen != null else "-"))
+	var at := "étape -"
+	if jobs.screen is GarageScreen:
+		var g: GarageScreen = jobs.screen
+		at = "étape %s, tenu %s, repère %s, écrou %d, état %s, sous la souris %s" % [g.step.get("title"), g.held, g.spot, g.grip, g._flags, get_viewport().gui_get_hovered_control()]
+	check(label + " : fini et payé", jobs.current == null and main.modal != null, at)
 	if well:
-		check(label + " : bonne paie", gain >= 40 and gain <= 150 and JobBook.rep("marcel") > rep, "%d € en %d s de robot, confiance %.1f" % [gain, frame / 60, JobBook.rep("marcel")])
+		check(label + " : bonne paie", gain >= 40 and gain <= (225 if JobBook.rush() == "garage" else 150) and JobBook.rep("marcel") > rep, "%d € en %d s de robot, confiance %.1f" % [gain, frame / 60, JobBook.rep("marcel")])
 	else:
 		check(label + " : mal payé", gain < 60 and JobBook.rep("marcel") <= rep + 0.5, "%d €, confiance %.1f -> %.1f" % [gain, rep, JobBook.rep("marcel")])
 	print("GAIN %s : %d € en %d s" % [label, gain, frame / 60])
@@ -294,6 +298,7 @@ func scrap() -> void:
 	for well in [true, false]:
 		JobBook.next_day()
 		var label := "tri, %s" % ("bien fait" if well else "mal fait")
+		var most := 225 if JobBook.rush() == "scrap" else 150      # une fois sur vingt, c'est le boulot qui paie moitié plus
 		var money := State.money
 		var rep := JobBook.rep("gerard")
 		jobs.start("scrap")
@@ -329,7 +334,7 @@ func scrap() -> void:
 		await tap("interact")
 		await wait(0.2)
 		var gain := State.money - money
-		check(label + " : payé", jobs.current == null and (gain >= 50 and gain <= 150 and JobBook.rep("gerard") > rep if well else gain < 60 and JobBook.rep("gerard") <= rep + 0.5), "%d €, confiance %.1f -> %.1f" % [gain, rep, JobBook.rep("gerard")])
+		check(label + " : payé", jobs.current == null and (gain >= 50 and gain <= most and JobBook.rep("gerard") > rep if well else gain < 60 and JobBook.rep("gerard") <= rep + 0.5), "%d €, confiance %.1f -> %.1f" % [gain, rep, JobBook.rep("gerard")])
 		print("GAIN %s : %d €" % [label, gain])
 		await free_after(label)
 	# trop loin : arrêt, ce qui est trié est payé

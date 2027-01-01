@@ -4,10 +4,14 @@ La plus récente en haut. Une entrée par passage : la date, le domaine, ce que 
 et ce que le passage suivant doit savoir.
 
 ## 1er janvier 2027 : 1.1.3, film d'ouverture et reflets vus d'en haut (hors passage)
-- Domaine : `decor`.
-- Pour le joueur : le film d'ouverture ne clignote plus dans les scènes sombres ; les reflets des lampes sur le sol mouillé ne s'étirent plus vus d'en haut.
+- Domaine : `decor` et `boulots`.
+- Pour le joueur : le film d'ouverture ne clignote plus dans les scènes sombres ; les reflets des lampes sur le sol mouillé ne s'étirent plus vus d'en haut ;
+  au garage, la batterie à changer reste au milieu de l'image.
 - Cause : la météo remet l'exposition toutes les 2,5 s, après le film dans la même image. Un film passe maintenant par `Weather.film_exposure` (0 : la météo décide).
   L'essai `ouverture` compte les images où la météo reprend la main. Aucun objet ajouté.
+- Batterie : capot ouvert, elle reçoit ses câbles et le milieu de son maillage bouge ; `GarageScreen` la mesure maintenant une seule fois, capot fermé.
+- À savoir : les essais sans image tournent dans une fenêtre carrée de 960 x 960, plus étroite qu'un vrai écran. Le boulot du jour qui paie moitié plus dépend de la
+  plaque, tirée au hasard : un essai qui vérifie une paie doit en tenir compte (`JobBook.rush`).
 - Pas vérifié : l'image sur un vrai Mac et un vrai iPhone.
 
 ## 1er janvier 2027 : 1.1.2, les regards et les visages dans les dialogues (passage de la semaine)

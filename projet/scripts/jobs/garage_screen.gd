@@ -16,6 +16,7 @@ var lift := 0.0
 
 var _root: Node3D                        # tout ce qu'on pose sur la voiture
 var _wrench: MeshInstance3D
+var _box := AABB()                       # la batterie, dans le repère de la voiture
 var _things := {}                        # objets de l'étape, par nom
 var _side := -1.0
 var _wheel := 0
@@ -234,9 +235,12 @@ func _sump() -> Vector3:
 	return Vector3(0.0, 0.175, float(car.model.wheel_positions()[0].z) - 0.12)
 
 
+## Mesurée une fois, avant que le capot s'ouvre : ensuite, la batterie a ses câbles, et leur milieu n'est plus le sien.
 func _battery_box() -> AABB:
-	var node: MeshInstance3D = car.model.nodes["battery"]
-	return car.global_transform.affine_inverse() * node.global_transform * node.mesh.get_aabb()
+	if _box.size == Vector3.ZERO:
+		var node: MeshInstance3D = car.model.nodes["battery"]
+		_box = car.global_transform.affine_inverse() * node.global_transform * node.mesh.get_aabb()
+	return _box
 
 
 func _count() -> int:
