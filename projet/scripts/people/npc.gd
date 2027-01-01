@@ -2,6 +2,8 @@ class_name NPC
 extends Node3D
 ## PNJ : passant qui se promène (avec pauses et réflexes) ou personnage à son poste.
 
+const CHAT_MOODS := ["content", "amuse", "etonne", "serieux", ""]
+
 var body: Humanoid
 var path := PackedVector3Array()
 var walk_speed := 1.25
@@ -22,6 +24,8 @@ var _greeted := false
 var _partner: NPC
 var _chat := 0.0
 var _chat_cooldown := 0.0
+var _reply := 0.0                        # dans la discussion, l'autre prend la parole quand il ne reste que ce temps
+var _answer := 0.0                       # il parle au joueur : il se tourne vers lui
 var _glance := 0.0
 var _glance_point := Vector3.ZERO
 
@@ -55,15 +59,18 @@ func pause_for(seconds: float) -> void:
 	_wait = maxf(_wait, seconds)
 
 
-## Répond quand on lui parle : se tourne vers le joueur et fait des gestes.
-func converse(seconds: float) -> void:
+## Répond quand on lui parle : se tourne vers le joueur, fait des gestes, et son visage dit son humeur (voir FaceLife.FEELINGS).
+func converse(seconds: float, mood := "") -> void:
 	pause_for(seconds)
 	_end_chat()
+	_answer = seconds
 	body.talk(seconds)
+	body.expression(mood, seconds + 1.5)
 
 
 func _end_chat() -> void:
 	_chat = 0.0
+	_reply = 0.0
 	_chat_cooldown = 25.0
 	_partner = null
 
@@ -83,6 +90,9 @@ func _meet() -> void:
 				npc._chat = duration
 				npc.pause_for(duration)
 			body.talk(duration * 0.55)
+			body.expression(CHAT_MOODS.pick_random(), duration * 0.55)
+			other.body.expression(CHAT_MOODS.pick_random(), duration)
+			other._reply = duration * 0.42
 			return
 
 
@@ -108,13 +118,19 @@ func _process(delta: float) -> void:
 			side = -side
 		_flee_dir = Vector3(side.x, 0, side.z).normalized()
 		_flee = 0.55
+		_answer = 0.0
 	var moving := 0.0
 	_chat_cooldown -= delta
 	if _chat > 0.0:
 		_chat -= delta
-		if _partner != null and is_instance_valid(_partner):
+		if not is_instance_valid(_partner) or _partner._partner != self:
+			_end_chat()                               # l'autre est parti, ou parle au joueur
+		else:
 			var to := _partner.global_position - global_position
 			body.rotation.y = lerp_angle(body.rotation.y, atan2(-to.x, -to.z) - rotation.y, delta * 4.0)
+		if _chat < _reply:
+			_reply = 0.0
+			body.talk(_chat)
 		if _chat <= 0.0:
 			_end_chat()
 	if _flee > 0.0:
@@ -133,7 +149,9 @@ func _process(delta: float) -> void:
 			var to := path[_index] - global_position
 			to.y = 0.0
 			_meet()
-			if to.length() < 0.35:
+			if _wait > 0.0:
+				pass                                  # il vient de s'arrêter pour discuter : un pas de plus couperait sa parole
+			elif to.length() < 0.35:
 				_index = (_index + 1) % path.size()
 				_at_curb = hold.is_valid()
 				crossing = false
@@ -151,12 +169,16 @@ func _process(delta: float) -> void:
 	var near := player != null and player.visible and global_position.distance_to(player.global_position) < 6.0
 	if player != null and global_position.distance_to(player.global_position) > 16.0:
 		_greeted = false
-	if near:
-		body.look_toward(player.global_position + Vector3.UP * 1.5, delta)
-		if path.is_empty() and _flee <= 0.0:
+	_answer -= delta
+	if _chat > 0.0 and is_instance_valid(_partner):
+		body.look_toward(_partner.global_position + Vector3.UP * _partner.body.eye_height(), delta)
+	elif near:
+		var face := player as PlayerAvatar
+		body.look_toward(player.global_position + Vector3.UP * (face.body.eye_height() if face != null and face.body != null else 1.5), delta)
+		if (path.is_empty() or _answer > 0.0) and _flee <= 0.0:
 			var to := player.global_position - global_position
 			body.rotation.y = lerp_angle(body.rotation.y, atan2(-to.x, -to.z) - rotation.y, delta * 2.5)
-			if not _greeted and to.length() < 5.0:
+			if path.is_empty() and not _greeted and to.length() < 5.0:
 				_greeted = true
 				body.wave()
 	else:

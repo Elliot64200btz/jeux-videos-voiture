@@ -94,6 +94,16 @@
     "Voitures neuves sans taches claires à la concession",
     "Flammes, phares et reflets plus justes la nuit et sous la pluie"
    ]
+  },
+  {
+   "version": "1.1.2",
+   "taille": 260056,
+   "sha256": "604f979deeb12925b5fe723c98ed740b59420a08528ca6f0b836bb82ea4107d4",
+   "nouveau": [
+    "Les gens te regardent dans les yeux quand tu leur parles.",
+    "Leur visage change selon ce qu'ils disent : content, amusé, étonné, inquiet ou sérieux.",
+    "Les passants qui discutent se répondent vraiment."
+   ]
   }
  ]
 }

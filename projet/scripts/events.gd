@@ -3,37 +3,37 @@ extends Node3D
 ## Les organisateurs d'épreuves : invitation, adversaires, grille, prix et pièces mises en jeu.
 
 const CAST := {
-	"course": {"name": "Kévin", "at": Vector3(-36, 0, 97.5), "turn": 0.0, "car": "kompakt", "car_at": Vector3(-41, 0, 100), "car_turn": -1.571,
+	"course": {"name": "Kévin", "mood": "amuse", "at": Vector3(-36, 0, 97.5), "turn": 0.0, "car": "kompakt", "car_at": Vector3(-41, 0, 100), "car_turn": -1.571,
 		"paint": Color(0.85, 0.66, 0.02), "deco": ["flammes", 0],
 		"map": "Course", "lines": ["Avec cette poubelle ? Je te laisse même partir devant… ou pas.", "OK, coup de chance. Cette fois j'y vais à fond.",
 			"T'as changé quoi, là ? Peu importe, on remet ça.", "Bon… tu commences à vraiment savoir conduire."],
 		"win": "J'ai raté un virage, ça compte pas !", "lose": "Reviens quand ta caisse aura des chevaux."},
-	"montee": {"name": "Inès", "at": Vector3(-88, 0, -112), "turn": -1.571, "car": "tsubame", "car_at": Vector3(-92, 0, -107.5), "car_turn": -1.2,
+	"montee": {"name": "Inès", "mood": "amuse", "at": Vector3(-88, 0, -112), "turn": -1.571, "car": "tsubame", "car_at": Vector3(-92, 0, -107.5), "car_turn": -1.2,
 		"paint": Color(0.02, 0.16, 0.50), "deco": ["course", 27],
 		"map": "Montée", "lines": ["Le col, c'est mon terrain de jeu. Tu crois que ta voiture arrivera en haut ?", "Pas mal ! Mais tu freines encore trop tard.",
 			"Tu connais les épingles, maintenant. Je sors le grand jeu."],
 		"win": "Chapeau. La vue est belle, là-haut, non ?", "lose": "Dans les épingles, entre large et sors large. Tu verras."},
-	"drift": {"name": "Sofia", "at": Vector3(760, 0, -438), "turn": 0.2, "car": "levant", "car_at": Vector3(766, 0, -436.5), "car_turn": 0.9,
+	"drift": {"name": "Sofia", "mood": "content", "at": Vector3(760, 0, -438), "turn": 0.2, "car": "levant", "car_at": Vector3(766, 0, -436.5), "car_turn": 0.9,
 		"paint": Color(0.80, 0.80, 0.78), "deco": ["drift", 0],
 		"map": "Drift", "lines": ["Ici on ne gagne pas en allant vite, on gagne en allant de travers.", "Ça glisse joliment. Essaie d'enchaîner les courbes.",
 			"Tu as le coup de volant. On monte la barre ?"],
 		"win": "Superbe ! J'ai encore de la fumée dans les yeux.", "lose": "Plus de vitesse à l'entrée, et tiens l'angle à l'accélérateur."},
-	"endurance": {"name": "Bernard", "at": Vector3(338, 0, 438), "turn": 0.5, "car": "berline", "car_at": Vector3(343.4, 0, 451.5), "car_turn": 0.0,
+	"endurance": {"name": "Bernard", "mood": "content", "at": Vector3(338, 0, 438), "turn": 0.5, "car": "berline", "car_at": Vector3(343.4, 0, 451.5), "car_turn": 0.0,
 		"paint": Color(0.05, 0.12, 0.35), "deco": ["", 0],
 		"map": "Endurance", "lines": ["Rouler vite, tout le monde sait. Rouler longtemps, c'est un métier.", "Bon train ! Mais ta consommation, mon ami…",
 			"Tu sais ménager ta monture. Voyons si tu tiens encore."],
 		"win": "Belle gestion. Du travail de professionnel.", "lose": "La course se gagne aussi à la pompe. Ménage tes pneus."},
-	"survie": {"name": "Karim", "at": Vector3(149, 0, 20.5), "turn": 0.0, "car": "rallye", "car_at": Vector3(154, 0, 22.5), "car_turn": 0.5,
+	"survie": {"name": "Karim", "mood": "serieux", "at": Vector3(149, 0, 20.5), "turn": 0.0, "car": "rallye", "car_at": Vector3(154, 0, 22.5), "car_turn": 0.5,
 		"paint": Color(0.01, 0.07, 0.36), "deco": ["rallye", 5],
 		"map": "Survie", "lines": ["À chaque borne, le dernier rentre à pied. Et ta voiture va te trahir, c'est promis.", "Tu as survécu ? Alors on recommence, en pire.",
 			"Les pannes ne te font plus peur. Les autres non plus, on dirait."],
 		"win": "Dernier debout. Respect.", "lose": "Fallait garder un kit pour la fin…"},
-	"arene": {"name": "Momo", "at": Vector3(-292, 0, 308), "turn": 1.2, "car": "fourgon", "car_at": Vector3(-287, 0, 303), "car_turn": 0.6,
+	"arene": {"name": "Momo", "mood": "amuse", "at": Vector3(-292, 0, 308), "turn": 1.2, "car": "fourgon", "car_at": Vector3(-287, 0, 303), "car_turn": 0.6,
 		"paint": Color(0.45, 0.10, 0.02), "deco": ["derby", 13],
 		"map": "Casse-tôle", "lines": ["Ta voiture te plaît ? Dis-lui au revoir. Hé hé.", "Encore toi ? J'ai plus de voitures à casser, moi !",
 			"Bon, les gars veulent leur revanche."],
 		"win": "Quel massacre ! J'adore.", "lose": "Allez, un coup de marteau et ça repart."},
-	"grandval": {"name": "Naïma", "at": Vector3(470, 0, 210.6), "turn": 0.0, "car": "sechs", "car_at": Vector3(476.5, 0, 211.4), "car_turn": 1.25,
+	"grandval": {"name": "Naïma", "mood": "serieux", "at": Vector3(470, 0, 210.6), "turn": 0.0, "car": "sechs", "car_at": Vector3(476.5, 0, 211.4), "car_turn": 1.25,
 		"paint": Color(0.10, 0.02, 0.22), "deco": ["course", 7],
 		"map": "Course de nuit", "lines": ["La nuit, cette ville est à nous. Tu connais la route, ou tu suis mes feux arrière ?", "Joli. Mais les feux sont repassés au vert, et moi aussi.",
 			"Tu connais chaque trottoir, maintenant. Alors je ne lève plus le pied."],
@@ -145,7 +145,7 @@ func _prize(id: String) -> Dictionary:
 func invite(id: String) -> void:
 	var c: Dictionary = CAST[id]
 	var spec: Dictionary = Race.EVENTS[id]
-	hosts[id].npc.body.talk(3.5)
+	hosts[id].npc.converse(3.5, c.mood)
 	var m := Modal.new(spec.title, spec.rules, 680.0, 330.0)
 	m.add_text("%s : « %s »" % [c.name, c.lines[mini(level(id), c.lines.size() - 1)]], UIKit.TEXT)
 	m.add_text("Prix : %s €" % " € · ".join(spec.prizes.map(func(p): return str(p))))

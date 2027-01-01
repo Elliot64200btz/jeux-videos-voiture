@@ -124,7 +124,7 @@ func _boot() -> Vector3:
 func _listen_to() -> void:
 	_heard = true
 	_state = 1
-	_npc.converse(4.0)
+	_npc.converse(4.0, "inquiet")
 	said = "%s : %s" % [_calls[_now]["who"][0], pick(TROUBLES[_calls[_now]["trouble"]][4])]
 
 

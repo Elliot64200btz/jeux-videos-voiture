@@ -132,7 +132,7 @@ func _deliver(s: Dictionary) -> void:
 		if _open != null:
 			_open.shut()
 		_open = DoorScene.new()
-		_open.open(self, s["door"], Village.face_of(s["door"]["who"]))
+		_open.open(self, s["door"], Village.face_of(s["door"]["who"]), "content" if _heat > 0.6 and calm >= 0.5 else "serieux")
 		_shut_in = 3.2
 		words = "« Elle fume encore ! Merci ! »" if _heat > 0.6 else ("« Tiède… Bon, j'ai un four. »" if _heat > 0.3 else "« Je l'avais commandée pour ce soir, pas pour cet été. »")
 		if calm < 0.5:

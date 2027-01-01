@@ -6,8 +6,8 @@ var _leaf: Node3D
 var _yaw := 0.0
 
 
-## door : une porte de Village.doors (place du seuil et orientation).
-func open(job: Job, door: Dictionary, look: Dictionary) -> void:
+## door : une porte de Village.doors (place du seuil et orientation) ; mood : l'humeur de l'habitant.
+func open(job: Job, door: Dictionary, look: Dictionary, mood := "content") -> void:
 	job.add_child(self)
 	_yaw = door["yaw"]
 	var face := Basis(Vector3.UP, _yaw)
@@ -23,7 +23,7 @@ func open(job: Job, door: Dictionary, look: Dictionary) -> void:
 	_leaf.create_tween().tween_property(_leaf, "rotation:y", _yaw - 1.75, 0.5).set_trans(Tween.TRANS_SINE)
 	Son.play_at("porte_ouvre", door["at"], -4.0, 0.8)
 	npc = job.person("", look, door["sill"] + face * Vector3(0.05, 0.10, 0.22), _yaw + PI)
-	npc.converse(3.0)
+	npc.converse(3.0, mood)
 
 
 func shut() -> void:

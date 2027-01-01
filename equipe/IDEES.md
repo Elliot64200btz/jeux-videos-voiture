@@ -15,7 +15,7 @@ L'équipe y puise chaque semaine, en ajoute et raye ce qui est fait. Les plus ut
 ## Images
 - Garage de Marcel : les textes parlent d'un miroir et d'un canapé qui n'existent pas ; un liseré clair en dents de scie apparaît en haut des murs
   vers 10 h (lumière qui passe entre mur et plafond) ; les poteaux jaunes du pont ne ressemblent pas à un vrai pont élévateur.
-- Visages de près : regard et expressions pendant les dialogues.
+- Le geste « parler » penche beaucoup la tête sur le côté : à calmer.
 - Intérieurs visibles derrière les vitrines et les fenêtres la nuit.
 - Traces de boue et de poussière qui s'accumulent en roulant, puis partent au lavage.
 

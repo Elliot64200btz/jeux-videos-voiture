@@ -350,7 +350,7 @@ func offer(at: Vector3, driving: bool) -> Array:
 
 
 func _open_host() -> void:
-	_nina.converse(4.0)
+	_nina.converse(4.0, "content")
 	var m := Modal.new("Rassemblement du Relais", "", 700.0, 360.0)
 	main._open_modal(m)
 	_host_home(m)
@@ -370,7 +370,7 @@ func _host_home(m: Modal) -> void:
 
 
 func _open_owner(k: int) -> void:
-	_owners[k].converse(5.0)
+	_owners[k].converse(5.0, "amuse")
 	var c: Array = _crew[k]
 	var info: Dictionary = Data.CARS[c[0].car_id]
 	var m := Modal.new(c[2], info.name, 660.0, 300.0)

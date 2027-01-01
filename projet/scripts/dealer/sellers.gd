@@ -102,13 +102,13 @@ func markers() -> Array:
 
 # --- Face au vendeur --------------------------------------------------------------------------------------------
 
-func open(ad: Dictionary, said := "") -> void:
+func open(ad: Dictionary, said := "", mood := "content") -> void:
 	var row: Array = Private.SPOTS[int(ad["spot"])]
 	var e: Dictionary = ad["entry"]
 	var m := Modal.new(Data.CARS[e["car_id"]]["name"], "", 660.0, 450.0)
 	game._open_modal(m)
 	if _stands.has(int(ad["spot"])):
-		(_stands[int(ad["spot"])][2] as NPC).converse(4.0)
+		(_stands[int(ad["spot"])][2] as NPC).converse(4.0, mood)
 	m.set_subtitle("%s en demande %s €.      Tu as %s €." % [row[4], Shops.spaced(int(ad["price"])), Shops.spaced(State.money)])
 	m.add_text(said if said != "" else "« %s »" % Private.PITCH[int(ad["talk"])], UIKit.TEXT)
 	m.add_text("%d ch      %s km au compteur      cote : environ %s €" % [int(Data.CARS[e["car_id"]]["power"]), Shops.spaced(int(e["odometer"])), Shops.spaced(int(_quoted(e)))], UIKit.TEXT)
@@ -233,9 +233,9 @@ func _propose(m: Modal, ad: Dictionary, sum: int) -> void:
 	if answer[0]:
 		open(ad, "« Bon… d'accord pour %s €. Mais vous l'emmenez aujourd'hui. »" % Shops.spaced(int(answer[1])))
 	elif int(answer[1]) < before:
-		open(ad, "« Vous plaisantez ? Je peux descendre à %s €. »" % Shops.spaced(int(answer[1])))
+		open(ad, "« Vous plaisantez ? Je peux descendre à %s €. »" % Shops.spaced(int(answer[1])), "etonne")
 	else:
-		open(ad, "« Non. C'est mon dernier prix. »" if int(ad["tries"]) >= 3 else "« À ce prix-là, je la garde ! »")
+		open(ad, "« Non. C'est mon dernier prix. »" if int(ad["tries"]) >= 3 else "« À ce prix-là, je la garde ! »", "serieux")
 	game._save()
 
 

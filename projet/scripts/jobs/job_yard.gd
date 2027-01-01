@@ -93,7 +93,7 @@ func boss_near(at: Vector3) -> String:
 
 
 func greet(id: String) -> void:
-	(_people[id] as NPC).converse(3.0)
+	(_people[id] as NPC).converse(3.0, "content")
 
 
 # --- Jardinières ------------------------------------------------------------------------------------------------

@@ -113,7 +113,7 @@ func offer(at: Vector3) -> Array:
 
 
 func _talk() -> void:
-	seller.converse(6.0)
+	seller.converse(6.0, "content")
 	var m := Modal.new("Solène", "« %s »" % LINES.pick_random(), 620.0, 330.0)
 	game._open_modal(m)
 	for id: String in Order.models():

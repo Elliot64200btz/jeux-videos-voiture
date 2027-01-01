@@ -17,15 +17,16 @@ const Sellers := preload("res://scripts/dealer/sellers.gd")
 const Finds := preload("res://scripts/dealer/finds.gd")
 const CAR_START := Vector3(-75, 0.1, 58)
 const SETTINGS_PATH := "user://settings.cfg"
-const PASSERBY_LINES := [
-	"Belle journée pour bricoler, non ?",
-	"Votre voiture fait un de ces bruits…",
-	"Gérard, à la casse, il a de tout. Il suffit de fouiller.",
-	"Kévin se vante encore au départ de la course. Quelqu'un devrait le calmer.",
-	"Doucement près de la place, il y a des enfants.",
-	"Ma première voiture, c'était une petite rouge. Rouillée aussi.",
-	"Marcel répare tout. Sauf sa cafetière.",
-]
+## Ce que disent les passants, et de quel air.
+const PASSERBY_LINES := {
+	"Belle journée pour bricoler, non ?": "content",
+	"Votre voiture fait un de ces bruits…": "etonne",
+	"Gérard, à la casse, il a de tout. Il suffit de fouiller.": "content",
+	"Kévin se vante encore au départ de la course. Quelqu'un devrait le calmer.": "amuse",
+	"Doucement près de la place, il y a des enfants.": "serieux",
+	"Ma première voiture, c'était une petite rouge. Rouillée aussi.": "content",
+	"Marcel répare tout. Sauf sa cafetière.": "amuse",
+}
 
 var world: World
 var camera: CameraRig
@@ -1416,8 +1417,9 @@ func _open_workshop(first := "Moteur") -> void:
 
 
 func _talk(walker: NPC) -> void:
-	walker.converse(4.0)
-	hud.toast("Passant : « %s »" % PASSERBY_LINES[randi() % PASSERBY_LINES.size()])
+	var line: String = PASSERBY_LINES.keys().pick_random()
+	walker.converse(4.0, PASSERBY_LINES[line])
+	hud.toast("Passant : « %s »" % line)
 
 
 func _buy_junk(entry: Dictionary) -> void:
@@ -1441,7 +1443,7 @@ func _buy_junk(entry: Dictionary) -> void:
 # --- Garage et casse -----------------------------------------------------------------------
 
 func _open_garage() -> void:
-	marcel.body.talk(3.5)
+	marcel.converse(3.5, "content")
 	var m := Modal.new("Garage Marcel", "", 640.0, 440.0)
 	_open_modal(m)
 	_garage_home(m)
@@ -1619,7 +1621,7 @@ func _sell(m: Modal, index: int, price: int, rate: float, back: Callable) -> voi
 
 
 func _open_junk_dealer() -> void:
-	gerard.body.talk(3.5)
+	gerard.converse(3.5, "amuse")
 	var m := Modal.new("Casse Gérard", "", 620.0, 360.0)
 	_open_modal(m)
 	_junk_home(m)

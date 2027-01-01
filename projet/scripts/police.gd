@@ -386,4 +386,4 @@ func _talk() -> void:
 		m.close())
 	m.closed.connect(func(): _call = {})
 	main._open_modal(m)
-	_officer.converse(4.0)
+	_officer.converse(4.0, "serieux")
